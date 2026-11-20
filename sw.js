@@ -3,7 +3,7 @@
  * Handles push notifications. Requires HTTPS to activate.
  */
 
-const CACHE = 'quantquiz-v14';
+const CACHE = 'quantquiz-v15';
 
 // Cache core files on install
 self.addEventListener('install', event => {
@@ -12,7 +12,7 @@ self.addEventListener('install', event => {
         caches.open(CACHE).then(cache => cache.addAll([
             '/', '/index.html', '/impressum.html', '/datenschutz.html', '/css/style.css', '/manifest.webmanifest',
             '/icons/qq.svg', '/icons/qq-mark.svg', '/icons/icon-192.png',
-            '/fonts/big-shoulders-display.woff2', '/fonts/atkinson-hyperlegible-next.woff2',
+            '/fonts/lilita-one.woff2', '/fonts/atkinson-hyperlegible-next.woff2',
             '/js/config.js', '/js/analytics.js', '/js/db.js', '/js/sound.js',
             '/js/game.js', '/js/daily.js', '/js/bot-duel.js', '/js/duel-client.js',
             '/js/ui.js', '/js/share-card.js', '/js/main.js',

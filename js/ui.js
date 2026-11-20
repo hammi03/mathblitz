@@ -382,7 +382,7 @@ const UI = (() => {
     function confetti() {
         if (reduceMotion()) return;
         const origin = document.getElementById('res-hero').getBoundingClientRect();
-        const colors = ['var(--ball)', 'var(--line)', 'var(--amber)', 'var(--rally)'];
+        const colors = ['var(--ball)', 'var(--text)', 'var(--amber)', 'var(--rally)'];
         const layer  = document.createElement('div');
         layer.className = 'confetti';
         for (let i = 0; i < 46; i++) {

@@ -9,7 +9,7 @@ const ShareCard = (() => {
         court: '#0C2340', court2: '#13335C', line: '#F4F7FB',
         haze: '#9FB4D1', ball: '#DCFF4A', clay: '#FF7A50',
     };
-    const NUM = '"Big Shoulders Display", "Arial Narrow", sans-serif';
+    const NUM = '"Lilita One", "Arial Rounded MT Bold", sans-serif';
     const UI  = '"Atkinson Hyperlegible Next", system-ui, sans-serif';
 
     let markImg = null;

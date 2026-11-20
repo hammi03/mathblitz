@@ -292,7 +292,7 @@ const App = (() => {
 
     // "This email already has an account. Sign in or reset your password."
     function showEmailTaken(errEl, email) {
-        errEl.style.color = 'var(--line)';
+        errEl.style.color = 'var(--text)';
         errEl.innerHTML = 'This email already has an account. ' +
             '<button type="button" class="link-btn" data-go="signin">Sign in</button> or ' +
             '<button type="button" class="link-btn" data-go="forgot">reset your password</button>.';

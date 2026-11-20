@@ -1,0 +1,71 @@
+// AK-01.1 / AK-01.5: colours, fonts, radii and shadows live only in :root; fonts are self-hosted.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { ROOT } = require('./helpers');
+
+const css = fs.readFileSync(path.join(ROOT, 'css', 'style.css'), 'utf8');
+
+// Splits the stylesheet into the first :root block and everything else
+function splitRoot(src) {
+    const start = src.indexOf(':root');
+    const open  = src.indexOf('{', start);
+    let depth = 0, end = open;
+    for (let i = open; i < src.length; i++) {
+        if (src[i] === '{') depth++;
+        if (src[i] === '}' && --depth === 0) { end = i; break; }
+    }
+    return { root: src.slice(open + 1, end), rest: src.slice(0, start) + src.slice(end + 1) };
+}
+
+test('AK-01.1 no colour values outside :root (comments ignored)', () => {
+    const { rest } = splitRoot(css);
+    const code = rest.replace(/\/\*[\s\S]*?\*\//g, '');
+    const hits = code.split('\n')
+        .map((line, i) => ({ line: line.trim(), n: i + 1 }))
+        .filter(({ line }) => /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(|\bhwb\(|\blab\(|\blch\(/.test(line));
+    assert.deepEqual(hits, [], 'colour literals outside :root');
+});
+
+test('AK-01.1 the :root block defines the spec tokens', () => {
+    const { root } = splitRoot(css);
+    for (const t of ['bg', 'surface', 'surface-2', 'inset', 'text', 'muted', 'hit', 'miss', 'spark', 'duel', 'violet'])
+        assert.match(root, new RegExp(`--${t}:\\s*#[0-9A-Fa-f]{6}`), `--${t} missing`);
+    assert.match(root, /--font-num:/);
+    assert.match(root, /--r-lg:\s*24px/);
+    assert.match(root, /--r-md:\s*18px/);
+});
+
+test('AK-01.5 fonts are self-hosted with OFL text, swap, and small enough', () => {
+    const faces = [...css.matchAll(/@font-face\s*{([^}]*)}/g)].map(m => m[1]);
+    assert.ok(faces.length >= 2);
+    let total = 0;
+    for (const f of faces) {
+        assert.match(f, /font-display:\s*swap/);
+        const file = f.match(/url\('\.\.\/(fonts\/[^']+\.woff2)'\)/)?.[1];
+        assert.ok(file, 'font must come from fonts/');
+        assert.ok(fs.existsSync(path.join(ROOT, file)), `${file} missing`);
+        total += fs.statSync(path.join(ROOT, file)).size;
+    }
+    assert.ok(fs.readdirSync(path.join(ROOT, 'fonts')).filter(n => /^OFL-/.test(n)).length >= faces.length, 'OFL text per font');
+    const display = faces.find(f => !/Atkinson/.test(f)).match(/fonts\/([^']+)/)[1];
+    assert.ok(fs.statSync(path.join(ROOT, 'fonts', display)).size <= 120 * 1024, 'new display font over 120 kB');
+    assert.ok(total > 0);
+});
+
+test('AK-01.5 no Google Fonts link anywhere', () => {
+    for (const f of ['index.html', 'impressum.html', 'datenschutz.html', 'css/style.css']) {
+        assert.doesNotMatch(fs.readFileSync(path.join(ROOT, f), 'utf8'), /fonts\.(googleapis|gstatic)\.com/, f);
+    }
+});
+
+test('AK-01.6 manifest and theme-color match --bg', () => {
+    const { root } = splitRoot(css);
+    const bg = root.match(/--bg:\s*(#[0-9A-Fa-f]{6})/)[1].toLowerCase();
+    const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.webmanifest'), 'utf8'));
+    assert.equal(manifest.theme_color.toLowerCase(), bg);
+    assert.equal(manifest.background_color.toLowerCase(), bg);
+    const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    assert.equal(html.match(/<meta name="theme-color" content="(#[0-9A-Fa-f]{6})"/)[1].toLowerCase(), bg);
+});
