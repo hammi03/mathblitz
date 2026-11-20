@@ -233,15 +233,14 @@ body {
     width: 100%;
     padding: 1rem 1.2rem;
     background: var(--surface);
-    border: none;
-    border-left: 4px solid var(--hit);     /* yellow = something to start */
+    border: 2px solid var(--hit);          /* mint = something to start */
     border-radius: var(--r-md);
     text-align: left;
     cursor: pointer;
     transition: background 0.15s;
 }
 .daily-card:hover { background: var(--surface-2); }
-.daily-card.done  { cursor: default; border-left-color: var(--duel); }   /* blue = info */
+.daily-card.done  { cursor: default; border-color: var(--duel); }   /* blue = info; the Done badge says it in words too */
 .daily-card.done:hover { background: var(--surface); }
 .daily-top   { display: flex; align-items: baseline; gap: 0.6rem; }
 .daily-title { font-family: var(--font-num); font-size: 1.9rem; font-weight: 900; line-height: 1; }
@@ -1213,7 +1212,7 @@ h1[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
 .legal li { margin-bottom: 0.3rem; }
 .legal .summary {
     background: var(--surface);
-    border-left: 4px solid var(--duel);
+    border: 2px solid var(--hairline-2);
     border-radius: var(--r-md);
     padding: 1rem 1.2rem;
     margin-bottom: 1.5rem;
