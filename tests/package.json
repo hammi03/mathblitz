@@ -1,0 +1,11 @@
+{
+  "name": "quantquiz-tests",
+  "private": true,
+  "description": "Isolated test setup. Lives here so the repo root stays a plain static site for Vercel.",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 ."
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0"
+  }
+}
