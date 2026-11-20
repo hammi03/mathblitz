@@ -1070,7 +1070,7 @@ const App = (() => {
                 el.addEventListener('click', () => showProfile(el.dataset.username));
             });
         } catch (e) {
-            list.innerHTML = `<p class="lb-empty" style="color:var(--red)">Failed to load: ${escapeHtml(e.message)}</p>`;
+            list.innerHTML = `<p class="lb-empty" style="color:var(--red)">Could not load the leaderboard. Check your connection and try again.</p>`;
         }
     }
 

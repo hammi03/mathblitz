@@ -83,6 +83,8 @@ button {
 }
 input { -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 2px solid var(--hit); outline-offset: 2px; }
+/* Headings are focused by script for screen readers; they are not controls, so no ring */
+[tabindex="-1"]:focus { outline: none; }
 
 /* ── Base: top-aligned, so the menu is visible without scrolling ── */
 html { background: var(--bg); font-synthesis: none; }   /* the display font has one weight: never fake a bold */
@@ -588,7 +590,7 @@ input::placeholder { color: var(--muted); opacity: 1; }
 @keyframes typed { 50% { transform: scale(1.04); } }
 
 /* Answer verdict on the scoreboard card */
-.question-card { position: relative; border: 2px solid transparent; }
+.question-card { position: relative; border: 2px solid transparent; width: 100%; }
 .question-card.hit  { animation: hit 0.35s ease-out; }
 .question-card.miss { animation: miss 0.32s ease-in-out; }
 @keyframes hit {
@@ -620,7 +622,7 @@ input::placeholder { color: var(--muted); opacity: 1; }
     transition: opacity 0.15s, transform 0.15s;
 }
 .combo.on  { opacity: 1; transform: scale(1); }
-.combo.pop { animation: comboPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.combo.pop { animation: comboPop 0.35s var(--spring); }
 @keyframes comboPop { 0% { transform: scale(0.5); } 100% { transform: scale(1); } }
 
 /* Streak fire: heats up in the multiplier steps */
@@ -692,7 +694,7 @@ input::placeholder { color: var(--muted); opacity: 1; }
 .res-delta { font-size: 0.95rem; font-weight: 700; color: var(--text); min-height: 1.4rem; }
 
 .is-best .result-hero  { border-color: var(--hit); animation: heroGlow 1.6s ease-out 0.3s; }
-.is-best .results-title { color: var(--hit); font-size: 2.6rem; animation: comboPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.is-best .results-title { color: var(--hit); font-size: 2.6rem; animation: comboPop 0.5s var(--spring); }
 .is-best .res-delta    { color: var(--hit); }
 .is-close .results-title { color: var(--spark); }
 @keyframes heroGlow {
@@ -999,6 +1001,7 @@ input::placeholder { color: var(--muted); opacity: 1; }
 
 .duel-found-label   { font-size: 0.95rem; color: var(--muted); text-align: center; }
 .duel-opp-found     { font-family: var(--font-num); font-size: 2rem; font-weight: 900; color: var(--duel); text-align: center; }
+#duel-pre-countdown { display: flex; flex-direction: column; align-items: center; gap: 1rem; width: 100%; padding-top: 2rem; text-align: center; }
 .duel-countdown-big { font-family: var(--font-num); font-size: 8rem; font-weight: 900; line-height: 1; color: var(--hit); }
 
 .duel-scores {
@@ -1025,9 +1028,9 @@ input::placeholder { color: var(--muted); opacity: 1; }
 
 .duel-result-icon  { font-size: 3.5rem; }
 .duel-result-title { font-family: var(--font-num); font-size: 3rem; font-weight: 900; line-height: 1; text-align: center; }
-.duel-result-scores { display: flex; align-items: center; justify-content: center; gap: 1.5rem; width: 100%; }
-.duel-result-player { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; }
-.duel-result-name   { font-size: 0.85rem; color: var(--muted); }
+.duel-result-scores { display: flex; align-items: center; justify-content: center; gap: 1rem; width: 100%; }
+.duel-result-player { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; flex: 1 1 0; min-width: 0; }
+.duel-result-name   { font-size: 0.85rem; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .duel-result-pts    { font-family: var(--font-num); font-size: 2.8rem; font-weight: 900; line-height: 1; }
 
 .reaction-bar { display: flex; gap: 0.5rem; justify-content: center; }
@@ -1069,7 +1072,7 @@ input::placeholder { color: var(--muted); opacity: 1; }
     z-index: 300;
 }
 .rankup-overlay.active { display: flex; }
-.rankup-content { position: relative; text-align: center; animation: rankUpPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+.rankup-content { position: relative; text-align: center; animation: rankUpPop 0.55s var(--spring) forwards; }
 .rankup-ring {
     position: absolute;
     left: 50%;
@@ -1203,7 +1206,7 @@ h1[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
 .legal-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
 .legal-top .logo h1, .legal-brand { font-family: var(--font-num); font-size: 1.8rem; font-weight: 900; line-height: 1; color: var(--text); text-decoration: none; display: flex; align-items: center; gap: 0.45rem; }
 .legal-back { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
-.legal h1 { font-family: var(--font-num); font-size: clamp(2rem, 10vw, 2.6rem); font-weight: 900; line-height: 1.05; margin-bottom: 1rem; overflow-wrap: anywhere; hyphens: auto; }
+.legal h1 { font-family: var(--font-num); font-size: clamp(1.5rem, 7.5vw, 2.4rem); font-weight: 900; line-height: 1.05; margin-bottom: 1rem; overflow-wrap: anywhere; hyphens: auto; }
 .legal .legal-brand { color: var(--text); }
 .legal h2 { font-size: 1.15rem; font-weight: 800; color: var(--text); margin: 2rem 0 0.5rem; }
 .legal h3 { font-size: 1rem; font-weight: 700; margin: 1.2rem 0 0.3rem; }
