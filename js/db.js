@@ -3,9 +3,12 @@
  * Scores, XP and streaks are computed server-side (see supabase-security.sql).
  */
 
+// Also false when the supabase-js script did not load (CDN down, blocked): the app then
+// runs as a guest instead of failing on load and leaving DB undefined.
 const SUPABASE_CONFIGURED =
     typeof SUPABASE_URL !== 'undefined' &&
-    SUPABASE_URL !== 'YOUR_PROJECT_URL';
+    SUPABASE_URL !== 'YOUR_PROJECT_URL' &&
+    typeof window.supabase?.createClient === 'function';
 
 // Read before the client starts: it handles and then clears the link's
 // #access_token…&type=recovery (or #error=… for an expired link) on its own.
