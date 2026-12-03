@@ -3,7 +3,7 @@
  * Handles push notifications. Requires HTTPS to activate.
  */
 
-const CACHE = 'quantquiz-v17';
+const CACHE = 'quantquiz-v18';
 
 // Cache core files on install
 self.addEventListener('install', event => {
