@@ -804,6 +804,7 @@ const App = (() => {
         }
 
         document.getElementById('answer-input').focus();
+        if (document.hidden) pauseForBackground();   // the app was left during the 3-2-1
     }
 
     // Polls the game clock; the display and the tick sound change once per second.
@@ -1766,6 +1767,21 @@ const App = (() => {
         finishGame(state);
     }
 
+    // ── App or tab in the background (WP2.3) ──────────────────────────────────
+    // Practice rounds and bot duels pause behind their leave dialog, so the player
+    // comes back to "Keep playing". Ranked rounds keep running: the server keeps the
+    // time (E12); a classic round that ran out meanwhile ends on the next clock tick.
+
+    function pauseForBackground() {
+        const active = document.querySelector('.screen.active')?.id;
+        if (active === 'screen-game' && Game.isRunning() && !Game.snapshot().ranked) confirmLeaveRound();
+        else if (active === 'screen-duel' && currentDuelPhase() === 'active') confirmForfeit();
+    }
+
+    function initBackground() {
+        document.addEventListener('visibilitychange', () => { if (document.hidden) pauseForBackground(); });
+    }
+
     // ── Browser back / swipe back during play ─────────────────────────────────
     // Starting a round or duel pushes one history entry. Back then lands on
     // popstate instead of leaving the page: a running round or duel opens the
@@ -1848,6 +1864,7 @@ const App = (() => {
         initAnswerInput();
         initNav();
         initBackButton();
+        initBackground();
         initAuth();
         initLeaderboard();
         initDuel();

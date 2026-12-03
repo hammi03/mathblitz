@@ -57,6 +57,21 @@ async function leaveDialog(page) {
     return text(page, '#app-dialog-body');
 }
 
+async function goBackground(page) {
+    await page.evaluate(() => {
+        Object.defineProperty(document, 'hidden', { value: true, configurable: true });
+        Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+        document.dispatchEvent(new Event('visibilitychange'));
+    });
+}
+async function comeBack(page) {
+    await page.evaluate(() => {
+        Object.defineProperty(document, 'hidden', { value: false, configurable: true });
+        Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+        document.dispatchEvent(new Event('visibilitychange'));
+    });
+}
+
 // ── Classic (practice) ──────────────────────────────────────────────────────
 
 test('L-01 classic practice: answer, leave and keep playing, time runs out, result, play again starts fresh', async () => {
@@ -291,6 +306,71 @@ test('L-13 ranked submit rejected: the result stays on screen with the reason', 
     for (let i = 0; i < 10; i++) await answer(page);
     await page.waitForSelector('#screen-results.active');
     await page.waitForFunction(() => /humanly possible/.test(document.getElementById('save-status').textContent));
+    await context.close();
+});
+
+// ── Background (WP2.3) ──────────────────────────────────────────────────────
+
+test('L-14 WP2.3 practice round in the background: paused behind the leave dialog, nothing lost', async () => {
+    const { page, context } = await open();
+    await choose(page, 'classic', 30);
+    await startRound(page);
+    await page.clock.runFor(5000);
+    await goBackground(page);
+    await page.clock.runFor(60_000);
+    await comeBack(page);
+    assert.equal(await page.isVisible('#app-dialog.active'), true);
+    assert.equal((await snapshot(page)).paused, true);
+    await page.click('#app-dialog-primary');
+    await page.clock.runFor(1000);
+    assert.equal(await text(page, '#timer-display'), '24');
+    await context.close();
+});
+
+test('L-15 WP2.3 ranked round in the background: the clock keeps running, one submit when it ends', async () => {
+    const { page, context, log } = await open({ signed: { rpc: {
+        start_game: () => ({ session_id: 's', questions: PROBLEMS(150) }),
+        submit_game: () => RANKED_OK,
+    } } });
+    await choose(page, 'classic', 30);
+    await startRound(page);
+    await answer(page);
+    await goBackground(page);
+    assert.equal(await page.isVisible('#app-dialog.active'), false, 'no pause dialog for a ranked round');
+    await page.clock.runFor(31_000);
+    await comeBack(page);
+    await page.waitForSelector('#screen-results.active');
+    await page.waitForFunction(() => /saved/.test(document.getElementById('save-status').textContent));
+    assert.deepEqual(log.rpc.map(c => c.name), ['start_game', 'submit_game']);
+    await context.close();
+});
+
+test('L-16 WP2.3 bot duel in the background: paused behind the give-up dialog', async () => {
+    const { page, context } = await open();
+    await page.click('#duel-btn');
+    for (let i = 0; i < 100 && !(await page.isVisible('#duel-active')); i++) await page.clock.runFor(100);
+    await page.clock.runFor(2000);
+    const before = await text(page, '#duel-timer');
+    await goBackground(page);
+    await page.clock.runFor(20_000);
+    await comeBack(page);
+    assert.equal(await page.isVisible('#app-dialog.active'), true);
+    assert.equal(await text(page, '#duel-timer'), before);
+    await context.close();
+});
+
+test('L-17 WP2.3 sent to the background during the 3-2-1: the practice round starts paused', async () => {
+    const { page, context } = await open();
+    await choose(page, 'classic', 30);
+    await page.click('#start-btn');
+    await page.clock.runFor(500);
+    await goBackground(page);
+    await page.clock.runFor(20_000);
+    await comeBack(page);
+    assert.equal(await page.isVisible('#app-dialog.active'), true);
+    assert.equal((await snapshot(page)).paused, true);
+    await page.click('#app-dialog-primary');
+    assert.equal(await text(page, '#timer-display'), '30');
     await context.close();
 });
 
