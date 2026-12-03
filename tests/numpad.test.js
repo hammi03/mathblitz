@@ -111,3 +111,30 @@ test('WP4.5 with a mouse (fine pointer) there is no pad and the field keeps the 
     assert.equal(await page.getAttribute('#answer-input', 'inputmode'), 'numeric');
     await context.close();
 });
+
+// B-53 (WP4.1.4 finish review): after a round started from a scrolled menu, the results opened
+// scrolled down on short phones: our own history.back() on the results let the browser restore
+// the menu's old scroll offset. Fixed with history.scrollRestoration = 'manual'.
+for (const [w, h] of [[360, 640], [320, 568]]) {
+    test(`B-53 at ${w}x${h} the results start at the top when the last answer is tapped on the pad`, async () => {
+        const { page, context } = await phone({ width: w, height: h });
+        await page.click('#options-toggle');
+        await page.click('.mode-btn[data-mode="sprint"]');
+        await page.click('#options-toggle');
+        await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+        assert.ok(await page.evaluate(() => scrollY > 0), 'the round must start from a scrolled menu');
+        await startRound(page);
+        for (let i = 0; i < 10; i++) {
+            const [a, b] = (await page.textContent('#question-display')).split('×').map(x => parseInt(x, 10));
+            for (const d of String(a * b)) await page.tap(`#screen-game .numpad .key[data-key="${d}"]`);
+            await page.tap('#screen-game .numpad .key[data-key="enter"]');
+            await page.clock.runFor(200);
+        }
+        await page.waitForSelector('#screen-results.active');
+        await page.clock.runFor(500);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollHeight > innerHeight), 'the results must be taller than the screen for this test');
+        assert.equal(await page.evaluate(() => scrollY), 0);
+        assert.ok(await page.evaluate(() => document.getElementById('results-sub').getBoundingClientRect().top >= 0), 'mode plate on screen');
+        await context.close();
+    });
+}

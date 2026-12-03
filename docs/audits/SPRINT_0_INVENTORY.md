@@ -95,6 +95,7 @@ Schwere: Critical / High / Medium / Low. Status: offen · ✔ erledigt (Commit) 
 | B-50 | Review Sprint 4 (Soll): Score-Pop lag auf dem Label „Score“ und stieg auf kleinen Handys aus dem Bild | Low | WP4.6 | ✔ `801253d` (Pop an der linken Kartenkante; Test prüft jedes sichtbare Bild bei 3 Größen; auf altem Code rot) |
 | B-51 | Review Sprint 4 (Hinweis): Tippen während „Loading problems…“ löschte den Hinweis; der Combo-Reiter der Vorrunde blieb beim Laden stehen | Low | WP4.6 | ✔ `801253d` (L-46, auf altem Code rot) |
 | B-52 | Nachprüfung Review: Score-Pop verdeckte auf 320/360 px das linke Ende der Fortschrittsleiste (bis 5 px) | Low | WP4.6 | ✔ Folge-Commit (Pop mittig zwischen Leiste und Aufgabe, ohne Aufstieg; Test um die Leiste erweitert, auf altem Code rot) |
+| B-53 | Finish-Review Sprint 4.1: Nach einer Runde, die aus einem gescrollten Menü gestartet wurde, öffnete das Ergebnis auf kurzen Handys nach unten gescrollt (Titelschild „New best!“ abgeschnitten). Ursache: das eigene `history.back()` auf dem Ergebnis ließ den Browser die Scroll-Position des Menüs wiederherstellen | Medium | WP4.1.4 | ✔ `history.scrollRestoration = 'manual'`; Test B-53 in `numpad.test.js` (360×640, 320×568), auf altem Code rot |
 
 ## Mobile-Architektur: Vergleich (Kurzfassung)
 

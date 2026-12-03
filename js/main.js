@@ -1928,6 +1928,10 @@ const App = (() => {
     }
 
     function initBackButton() {
+        // Every screen starts at the top (UI.showScreen). With the default 'auto', our own
+        // back() on the results restored the menu's scroll offset from before the round, and
+        // the results opened scrolled down on short phones (B-53)
+        if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
         document.addEventListener('screenchange', e => {
             if (e.detail === 'menu' || e.detail === 'results') leavePlay();
         });

@@ -97,8 +97,8 @@
     --hairline-2:   rgba(243, 244, 240, 0.34);   /* --text at 34 %: quiet key outlines     */
     --scrim:        rgba(11, 12, 14, 0.78);      /* --inset at 78 %: behind dialogs        */
     --scrim-strong: rgba(11, 12, 14, 0.9);       /* --inset at 90 %: behind overlays       */
-    --shadow-key:   0 4px 8px rgba(8, 20, 46, 0.35);    /* soft drop under a key           */
-    --shadow-pop:   0 12px 28px rgba(8, 20, 46, 0.55);  /* lifts plates, toasts, dialogs   */
+    --shadow-key:   0 4px 8px rgba(0, 0, 0, 0.28);      /* soft drop under a key           */
+    --shadow-pop:   0 12px 28px rgba(0, 0, 0, 0.45);    /* lifts plates, toasts, dialogs   */
     --shadow-well:  inset 0 2px 6px rgba(0, 0, 0, 0.85);  /* a window set into the housing */
 
     --font-ui:    'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -485,6 +485,7 @@ h2 {
 
 /* Options: difficulty, folded away */
 .options {
+    padding: 0.15rem 0;
     border-top: 2px solid var(--hairline);
     border-bottom: 2px solid var(--hairline);
 }
@@ -505,15 +506,15 @@ h2 {
 .options summary::-webkit-details-marker { display: none; }
 .options summary::after {
     content: '';
-    width: 0.65rem;
-    height: 0.65rem;
+    width: 0.9rem;
+    height: 0.55rem;
     margin-right: 0.35rem;
-    border-right: 3px solid var(--muted);
-    border-bottom: 3px solid var(--muted);
-    transform: rotate(45deg) translate(-2px, -2px);
+    background: var(--muted);
+    /* a chevron cut from a filled box */
+    clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 42%, 50% 100%, 0 42%);
     transition: transform 0.2s;
 }
-.options[open] summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
+.options[open] summary::after { transform: rotate(180deg); }
 .options-body { display: flex; flex-direction: column; gap: 0.8rem; padding-bottom: 0.9rem; }
 .options .settings-row { flex-direction: column; gap: 0.8rem; }
 .pill-btn small { display: block; font-family: var(--font-plate); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.02em; color: var(--muted); }
@@ -1548,7 +1549,7 @@ input::placeholder { color: var(--ink-muted); opacity: 1; }
     outline: none;
     -moz-appearance: textfield;
 }
-.submit-equation input::placeholder { color: var(--led-ghost); }
+.submit-equation input::placeholder { color: var(--led-dim); }
 .submit-equation input::-webkit-outer-spin-button,
 .submit-equation input::-webkit-inner-spin-button { -webkit-appearance: none; }
 .submit-equation input:focus { box-shadow: inset 0 0 0 2px var(--spark); }
@@ -1863,7 +1864,7 @@ h1[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
     .answer-well::before { font-size: 1.5rem; }
     .hud-value { font-size: 1.05rem; min-height: 1.9rem; }
     .hud-value.accent { font-size: 1.25rem; }
-    .hud-label { font-size: 0.66rem; padding-block: 0.1rem; }
+    .hud-label { font-size: 0.72rem; padding-block: 0.1rem; }
     .game-footer .btn-ghost, .game-footer .icon-btn, #forfeit-btn { min-height: 44px; height: 44px; }
     .feedback { font-size: 0.95rem; min-height: 1.5rem; }
     .progress-bar { height: 8px; }

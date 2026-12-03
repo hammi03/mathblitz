@@ -8,7 +8,8 @@ const { chromium } = require('playwright');
 const { startServer, openApp, signedIn, answer } = require('./helpers');
 
 const OUT = path.join(__dirname, 'screenshots', 'acceptance');
-const VIEWPORTS = [[390, 844], [360, 640]];
+// Default: two phones. VP=320x568 or VP=1440x900 for one other size (widths over 800 are a desktop: mouse, no touch)
+const VIEWPORTS = process.env.VP ? [process.env.VP.split('x').map(Number)] : [[390, 844], [360, 640]];
 
 const BOARD = [
     ['mira_k', 1840, 14], ['tester', 1610, 11], ['numbercrunch', 1530, 9], ['Lukas_7', 1290, 8],
@@ -16,7 +17,8 @@ const BOARD = [
 ].map(([username, score, best_streak]) => ({ username, score, best_streak, correct: Math.round(score / 20), wrong: 2, elapsed_seconds: 60 }));
 
 async function phone(browser, [w, h], init) {
-    const app = await openApp(browser, { viewport: { width: w, height: h }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+    const phoneSize = w <= 800;
+    const app = await openApp(browser, { viewport: { width: w, height: h }, isMobile: phoneSize, hasTouch: phoneSize, deviceScaleFactor: phoneSize ? 2 : 1 });
     if (init) await init(app);
     await app.page.clock.install({ time: new Date('2026-12-03T12:00:00Z') });
     return app;
@@ -32,6 +34,12 @@ async function chooseMode(page, mode) {
     await page.click('#options-toggle');
     await page.click(`.mode-btn[data-mode="${mode}"]`);
     await page.click('#options-toggle');
+}
+
+// One key the way a player presses it: the number pad on a phone, the keyboard on a desktop
+async function key(page, k) {
+    if (await page.isVisible(`#screen-game .numpad .key[data-key="${k}"]`)) await page.tap(`#screen-game .numpad .key[data-key="${k}"]`);
+    else await page.keyboard.press(k === 'enter' ? 'Enter' : k);
 }
 
 async function startRound(page) {
@@ -71,14 +79,14 @@ async function startRound(page) {
             await shot(page, 'game-start');
             for (let i = 0; i < 4; i++) await answer(page);
             const [a, b] = (await page.textContent('#question-display')).split('×').map(x => parseInt(x, 10));
-            for (const d of String(a * b).slice(0, -1)) await page.tap(`#screen-game .numpad .key[data-key="${d}"]`);
+            for (const d of String(a * b).slice(0, -1)) await key(page, d);
             await shot(page, 'game-combo-typing');
-            for (const d of String(a * b).slice(-1)) await page.tap(`#screen-game .numpad .key[data-key="${d}"]`);
-            await page.tap('#screen-game .numpad .key[data-key="enter"]');
+            for (const d of String(a * b).slice(-1)) await key(page, d);
+            await key(page, 'enter');
             await shot(page, 'game-correct');
             await page.clock.runFor(800);
-            await page.tap('#screen-game .numpad .key[data-key="1"]');
-            await page.tap('#screen-game .numpad .key[data-key="enter"]');
+            await key(page, '1');
+            await key(page, 'enter');
             await page.waitForTimeout(120);   // mid-shake
             await shot(page, 'game-wrong');
             await page.clock.runFor(800);
@@ -90,13 +98,17 @@ async function startRound(page) {
 
             await chooseMode(page, 'sprint');
             await startRound(page);
-            for (let i = 0; i < 10; i++) await answer(page);
+            for (let i = 0; i < 9; i++) await answer(page);
+            const [c, d] = (await page.textContent('#question-display')).split('×').map(x => parseInt(x, 10));
+            for (const k of String(c * d)) await key(page, k);
+            await key(page, 'enter');
             await page.waitForSelector('#screen-results.active');
+            console.log(`${vp.join('x')} results open at scrollY ${await page.evaluate(() => scrollY)}`);
             await page.clock.runFor(450);
             await page.waitForTimeout(250);   // confetti in flight
             await shot(page, 'results-new-best');
             await page.clock.runFor(2500);
-            await page.waitForTimeout(1200);
+            await page.waitForFunction(() => document.getElementById('res-hero').getAnimations().length === 0);
             await shot(page, 'results-new-best-settled');
             await page.click('#menu-btn');
 
@@ -116,6 +128,9 @@ async function startRound(page) {
             await page.clock.runFor(300);
             await page.waitForTimeout(300);
             await shot(page, 'toast');
+            await page.clock.runFor(6000);
+            await page.waitForFunction(() => !document.getElementById('toast').classList.contains('show'));
+            await page.waitForTimeout(300);   // fade-out runs on real time
 
             // Bot duel
             await page.click('#duel-btn');
