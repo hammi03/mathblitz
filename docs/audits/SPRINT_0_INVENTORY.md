@@ -45,14 +45,14 @@ Schwere: Critical / High / Medium / Low. Status: offen · ✔ erledigt (Commit) 
 |---|---|---|---|---|
 | B-01 | Aufgabengenerator 5-fach dupliziert (`game.js`, `daily.js`, `bot-duel.js`, `server/duel.js`, SQL), kein Paritätstest | Medium | WP1.1, WP1.2 | ✔ `1f200c6` |
 | B-02 | **Verdacht:** Pause (Verlassen-Dialog) in gewerteter Classic-Runde > ~7 s → Server lehnt ab (`elapsed > time_limit + 10`). In Sprint/Daily fließt die Pausenzeit in die Server-Zeit. **Bestätigt** (Browser-Test war auf dem alten Code rot). | High | WP1.5 | ✔ `423cdd0` |
-| B-03 | Gast-Daily-Set ≠ Konto-Daily-Set; „Beat me“-Vergleich irreführend | Medium | WP2.4, WP3.1 | ✔ `1f6e693` (L-30–L-32, S-40, S-41; live erst nach Migration) |
+| B-03 | Gast-Daily-Set ≠ Konto-Daily-Set; „Beat me“-Vergleich irreführend | Medium | WP2.4, WP3.1 | ✔ `1f6e693` (L-30–L-32, S-40, S-41; Migration live 2026-12-03, Live-Probe T15/T28) |
 | B-04 | Streaks mischen UTC (Daily/Server) und lokales Datum (Tagesziel/Spiel-Streak) | Medium | WP3.4 | ✔ `5b746d9` (L-40, auf altem Code rot) |
 | B-05 | Kommentare zur Schwierigkeit in `js/game.js` widersprechen den Werten | Low | WP1.1 | ✔ `1f200c6` |
 | B-06 | Keine Pause bei Tab- oder App-Hintergrund (`visibilitychange` fehlt) | Medium | WP2.3, WP5.3 | ✔ Web `a1a8b68` (L-14–L-17); native App-Events folgen in WP5.3 |
 | B-07 | `npm test` auf Node 22 kaputt | Medium | WP0.2 | ✔ `d201cdc` |
 | B-08 | Kein Lint, kein Typecheck | Medium | WP0.2 | ✔ `d201cdc` |
-| B-09 | Supabase-Projekt pausiert | Blocker | WP3.2 | reaktiviert 2026-12-03 (D-024); Pause nach 7 Tagen ohne Zugriff bleibt ein Release-Risiko (E7, Owner) |
-| B-10 | Keine Kontolöschung in der App (Store-Pflicht: Apple 5.1.1(v), Google Play) | High | WP3.3 | ✔ `29b6dab` (S-50–S-52, A-01–A-03; live erst nach Migration, E2E gegen echte Instanz NOT RUN) |
+| B-09 | Supabase-Projekt pausiert | Blocker | WP3.2 | reaktiviert 2026-12-03 (D-024); Keep-alive alle 3 Tage (D-026); Risiko bleibt, falls GitHub den Workflow abschaltet |
+| B-10 | Keine Kontolöschung in der App (Store-Pflicht: Apple 5.1.1(v), Google Play) | High | WP3.3 | ✔ `29b6dab` (S-50–S-52, A-01–A-04; live seit 2026-12-03, Live-Probe T30–T33; Löschen über die echte App-Oberfläche NOT RUN) |
 | B-11 | SMTP und Redirect-URLs für Auth-Mails nicht konfiguriert (Supabase-Standard-SMTP stellt nur an Team-Adressen zu) | Blocker | WP3.7 | extern; Checkliste in `docs/RELEASE_CHECKLIST.md` §3 (Auth-Konfiguration per MCP nicht lesbar: NOT RUN) |
 | B-12 | Aufgaben liegen im Client; ein Skript kann bis zur Plausibilitätsgrenze punkten | Low | WP3.6 (dokumentieren) | akzeptiert, dokumentiert (`docs/ARCHITECTURE.md` §4) |
 | B-13 | Zen hat kein sichtbares „Finish“ | Low | WP2.2 | ✔ `f943cce` (L-04, L-05) |
@@ -64,7 +64,7 @@ Schwere: Critical / High / Medium / Low. Status: offen · ✔ erledigt (Commit) 
 | B-19 | Service Worker in der Capacitor-WebView unnötig und unzuverlässig | Low | WP5.2 | offen |
 | B-20 | Impressum und Datenschutz sind auf das Web ausgerichtet (Vercel Analytics, jsDelivr) | Medium | WP6.3 | offen |
 | B-21 | Vercel liefert Repo-Interna mit aus (Docs, Tests, Server, SQL) | Low | WP0.4 | offen |
-| B-22 | Benutzernamen sind nutzergenerierte Inhalte ohne Filter oder Meldeweg (Apple 1.2) | Medium | WP3.5 | ✔ `e468cb6` (U-01–U-04, S-60, S-61, A-10, A-11; live erst nach Migration) |
+| B-22 | Benutzernamen sind nutzergenerierte Inhalte ohne Filter oder Meldeweg (Apple 1.2) | Medium | WP3.5 | ✔ `e468cb6` (U-01–U-04, S-60, S-61, A-10, A-11; live seit 2026-12-03, Live-Probe T01/T16) |
 | B-23 | Gewertete Classic-Runde: mehr als 150 Antworten → lokale Ersatzfragen → `submit_game` lehnt ab (`too_many_answers`). **Korrigiert (Sprint 2):** Die frühere Begründung zählte nur richtige Antworten; die Grenze gilt aber für alle Antworten. Erreichbar nur mit über 150 Versuchen in höchstens 90 s, also durch Spammen. | Low | WP1.4, WP3.1 | ✔ geprüft `38b6432`: Ablehnung gewollt (D-015), Meldung präzisiert; SQL-Seite prüft der PGlite-Test in Sprint 3 |
 | B-24 | Vercel Analytics funktioniert in der App nicht (`/_vercel/insights`) | Low | WP5.2 | offen |
 | B-25 | `flashLevelUp` und `setSaveStatus` nutzen Alias-Tokens per Inline-Style | Low | WP4.4 | offen |

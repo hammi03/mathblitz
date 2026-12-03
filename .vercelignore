@@ -6,6 +6,7 @@
 /server
 /mobile
 /supabase
+/.github
 /supabase-*.sql
 /graphify-out
 /screenshots
