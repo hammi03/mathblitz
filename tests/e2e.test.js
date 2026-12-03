@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
-const { startServer, openApp } = require('./helpers');
+const { startServer, openApp, signedIn } = require('./helpers');
 
 let server, browser;
 test.before(async () => { server = await startServer(); browser = await chromium.launch(); });
@@ -82,6 +82,68 @@ test('WP1.3 the answer field keeps only an integer; text is never graded', async
     await page.clock.runFor(500);
     assert.equal(await page.textContent('#question-display'), question);
     assert.equal(await page.evaluate(() => Game.snapshot().questionIdx), 0);
+    await context.close();
+});
+
+// ── B-02 ranked vs practice: the leave dialog and the clock ────────────────
+
+async function chooseClassic30(page) {
+    await page.click('#options-toggle');
+    await page.click('.mode-btn[data-mode="classic"]');
+    await page.click('[data-time="30"]');
+    await page.click('#options-toggle');
+}
+
+async function openLeaveDialog(page) {
+    await page.evaluate(() => history.back());
+    await page.waitForSelector('#app-dialog.active');
+    return page.textContent('#app-dialog-body');
+}
+
+test('B-02 practice classic (guest): the leave dialog pauses the clock', async () => {
+    const { page, context } = await fresh();
+    await chooseClassic30(page);
+    await page.click('#start-btn');
+    await page.clock.runFor(3500);
+    await page.waitForSelector('#answer-input');
+    await page.clock.runFor(5000);
+    const before = await page.textContent('#timer-display');
+    assert.match(await openLeaveDialog(page), /The clock is paused while you decide\./);
+    await page.clock.runFor(10_000);
+    assert.equal(await page.textContent('#timer-display'), before);
+    await page.click('#app-dialog-primary');
+    await page.clock.runFor(2000);
+    assert.equal(Number(await page.textContent('#timer-display')), Number(before) - 2);
+    await context.close();
+});
+
+test('B-02 ranked classic (signed in, fake backend): the clock keeps running, the round ends on time, the score is submitted', async () => {
+    const app = await openApp(browser);
+    await signedIn(app, { rpc: {
+        start_game:  () => ({ session_id: 'session-1', questions: Array.from({ length: 150 }, () => ({ a: 12, b: 13 })) }),
+        submit_game: () => ({ ok: true, score: 20, correct: 2, wrong: 0, best_streak: 2, elapsed: 30.4,
+                              old_xp: 0, total_xp: 20, current_streak: 1, longest_streak: 1 }),
+    } });
+    const { page, context, log } = app;
+    await page.clock.install({ time: new Date('2026-11-20T12:00:00Z') });
+    await page.goto(server.url + '/');
+    await page.waitForSelector('#user-loggedin:not(.hidden)');
+    await chooseClassic30(page);
+    await page.click('#start-btn');
+    await page.clock.runFor(3500);
+    await page.waitForFunction(() => document.getElementById('question-display').textContent.includes('12 × 13'));
+    await answer(page);
+    await answer(page);
+    const before = Number(await page.textContent('#timer-display'));
+    assert.match(await openLeaveDialog(page), /Ranked round: the clock keeps running\./);
+    await page.clock.runFor(10_000);
+    assert.equal(Number(await page.textContent('#timer-display')), before - 10);
+    await page.clock.runFor(30_000);                       // time runs out with the dialog still open
+    await page.waitForSelector('#screen-results.active');
+    assert.equal(await page.isVisible('#app-dialog.active'), false, 'the leave dialog closes when the round ends');
+    await page.waitForFunction(() => document.getElementById('save-status').textContent.includes('saved'));
+    assert.deepEqual(log.rpc.map(c => c.name), ['start_game', 'submit_game']);
+    assert.deepEqual(log.rpc[1].body, { p_session: 'session-1', p_answers: [156, 156] });
     await context.close();
 });
 

@@ -757,6 +757,7 @@ const App = (() => {
             difficulty: settings.mode === 'daily' ? 'mixed' : settings.difficulty,
             time:       settings.mode === 'classic' ? settings.timeLimit : 0,
         });
+        gameSettings.ranked = session !== null;   // server-scored: the clock cannot be paused
         const state = Game.start(gameSettings);
         UI.updateHUD(state);
         UI.showQuestion(Game.getCurrentQuestion());
@@ -863,6 +864,7 @@ const App = (() => {
     }
 
     async function finishGame(state) {
+        if (UI.isDialogOpen()) UI.closeDialog('dismiss');   // the leave dialog of a ranked round
         const elapsed   = Game.elapsedSeconds();
         const submitBtn = document.getElementById('submit-problem-btn');
 
@@ -1697,24 +1699,28 @@ const App = (() => {
     }
 
     // ── Leaving a running round ───────────────────────────────────────────────
-    // The clock pauses while the dialog is open and resumes with the exact time
-    // that was left. "Keep playing" is the main action.
+    // Practice rounds: the clock pauses while the dialog is open and resumes with the
+    // exact time that was left. Ranked rounds: the server times the round, so the clock
+    // keeps running and the dialog says so. "Keep playing" is the main action.
 
     async function confirmLeaveRound() {
         if (UI.isDialogOpen() || !Game.isRunning()) return;
-        Game.pause();
+        const ranked = Game.snapshot().ranked;
+        Game.pause();                                   // no-op for ranked rounds
         const screen = document.getElementById('screen-game');
         screen.classList.add('paused');
         const daily = settings.mode === 'daily';
+        const clock = ranked ? 'Ranked round: the clock keeps running.' : 'The clock is paused while you decide.';
         const choice = await UI.dialog({
             title:     daily ? 'Quit the daily challenge?' : 'Leave this round?',
-            body:      daily ? `<span class="warn">Today's attempt will be used up. The next daily starts in ${timeToNextDaily()}.</span>`
+            body:      daily ? `<span class="warn">Today's attempt will be used up. The next daily starts in ${timeToNextDaily()}.</span> ${clock}`
                              : settings.mode === 'zen' ? 'Your practice session ends here.'
-                             : "This round won't count. The clock is paused while you decide.",
+                             : `This round won't count. ${clock}`,
             primary:   'Keep playing',
             secondary: 'Give up',
         });
         screen.classList.remove('paused');
+        if (!Game.isRunning()) return;                  // a ranked round ran out while the dialog was open
         if (choice === 'secondary') {
             session = null;
             Game.stop();

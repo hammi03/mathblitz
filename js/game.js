@@ -22,6 +22,7 @@ const Game = (() => {
             null;
         return {
             mode:        settings.mode,
+            ranked:      !!settings.ranked,   // server-scored: its clock runs from start to submit
             difficulty:  settings.difficulty  ?? 'medium',
             operations:  ['mul'],
             score:       0,
@@ -88,7 +89,10 @@ const Game = (() => {
 
     function now() { return state.pausedAt ?? Date.now(); }
 
+    // A ranked round cannot be paused: the server times it from start to submit, so a
+    // paused client clock would disagree with it (and the score could be rejected)
     function pause() {
+        if (state.ranked) return;
         if (state.active && state.pausedAt === null) state.pausedAt = Date.now();
     }
 

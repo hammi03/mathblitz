@@ -65,4 +65,47 @@ async function openApp(browser, { viewport = { width: 390, height: 844 }, blockC
     return { page, context, log };
 }
 
-module.exports = { ROOT, startServer, loadModule, openApp };
+// A signed-in player against a fake Supabase that runs inside the test: every request to
+// *.supabase.co is answered here and never leaves the machine (no production access).
+// rpc: { name: body => response }; every RPC call is recorded in app.log.rpc.
+const SUPABASE_REF = /https:\/\/(\w+)\.supabase\.co/.exec(fs.readFileSync(path.join(ROOT, 'js', 'config.js'), 'utf8'))[1];
+const TEST_USER = {
+    id: '00000000-0000-4000-8000-000000000001', email: 'player@example.test',
+    aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {},
+};
+
+async function signedIn(app, { rpc = {}, profile = {} } = {}) {
+    const session = {
+        access_token: 'test-access-token', refresh_token: 'test-refresh-token', token_type: 'bearer',
+        expires_in: 3600, expires_at: 4102444800,   // 2100: never refreshed during a test
+        user: TEST_USER,
+    };
+    const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
+    app.log.rpc = [];
+    // Registered after openApp's blocking route, so it takes precedence
+    await app.context.route(SUPABASE, async route => {
+        const req  = route.request();
+        const url  = new URL(req.url());
+        const json = (body, status = 200) => route.fulfill({ status, headers: cors, contentType: 'application/json', body: JSON.stringify(body) });
+        if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+        if (url.pathname === '/auth/v1/user') return json(TEST_USER);
+        if (url.pathname.startsWith('/auth/v1/')) return json({});
+        const call = /^\/rest\/v1\/rpc\/(\w+)$/.exec(url.pathname);
+        if (call) {
+            const body = req.postDataJSON();
+            app.log.rpc.push({ name: call[1], body });
+            return rpc[call[1]] ? json(rpc[call[1]](body)) : json({ message: `rpc ${call[1]} not mocked` }, 404);
+        }
+        const single = (req.headers()['accept'] || '').includes('vnd.pgrst.object');
+        if (url.pathname === '/rest/v1/profiles') {
+            const row = { id: TEST_USER.id, username: 'tester', total_xp: 0, current_streak: 0, longest_streak: 0, ...profile };
+            return json(single ? row : [row]);
+        }
+        return json(single ? null : []);
+    });
+    await app.page.addInitScript(([key, value]) => localStorage.setItem(key, value),
+        [`sb-${SUPABASE_REF}-auth-token`, JSON.stringify(session)]);
+    return app;
+}
+
+module.exports = { ROOT, startServer, loadModule, openApp, signedIn, TEST_USER };
