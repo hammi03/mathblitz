@@ -3,3 +3,8 @@ node_modules/
 *.log
 .DS_Store
 Thumbs.db
+
+# Local tool output (graphify index, agent worktrees, ad-hoc screenshots)
+graphify-out/
+.claude/worktrees/
+/screenshots/
