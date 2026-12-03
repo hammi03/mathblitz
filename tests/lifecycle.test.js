@@ -1,0 +1,278 @@
+// WP2.1 lifecycle matrix: every 1.0 mode from start to result, leaving, playing again,
+// background, full storage. Guests play locally; signed-in rounds run against a fake
+// Supabase inside the test (helpers.signedIn), nothing leaves the machine.
+// The matrix with the test for each cell is in docs/QA_CHECKLIST.md (section Lifecycle).
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+const { startServer, openApp, signedIn, failRpc, answer } = require('./helpers');
+
+let server, browser;
+test.before(async () => { server = await startServer(); browser = await chromium.launch(); });
+test.after(async () => { await browser?.close(); await server?.close(); });
+
+const T0 = new Date('2026-11-20T12:00:00Z');
+const PROBLEMS = n => Array.from({ length: n }, () => ({ a: 12, b: 13 }));
+const RANKED_OK = { ok: true, score: 100, correct: 10, wrong: 0, best_streak: 10, elapsed: 21.5,
+                    old_xp: 0, total_xp: 100, current_streak: 1, longest_streak: 1 };
+
+// options: signed = signedIn() options (omit for a guest), init = script before the app loads
+async function open({ signed, init } = {}) {
+    const app = await openApp(browser);
+    if (signed) await signedIn(app, signed);
+    if (init) await app.page.addInitScript(init);
+    await app.page.clock.install({ time: T0 });
+    await app.page.goto(server.url + '/');
+    await app.page.waitForSelector('#start-btn');
+    if (signed) await app.page.waitForSelector('#user-loggedin:not(.hidden)');
+    return app;
+}
+
+async function choose(page, mode, time) {
+    await page.click('#options-toggle');
+    await page.click(`.mode-btn[data-mode="${mode}"]`);
+    if (time) await page.click(`[data-time="${time}"]`);
+    await page.click('#options-toggle');
+}
+
+async function startRound(page, starter = '#start-btn') {
+    await page.click(starter);
+    await page.clock.runFor(3500);                                    // 3-2-1-GO
+    await page.waitForFunction(() => /×/.test(document.getElementById('question-display').textContent));
+}
+
+// Console errors except failed resource loads (/_vercel/insights is missing locally)
+const scriptErrors = log => log.errors.filter(e => !e.startsWith('Failed to load resource'));
+const text     = (page, sel) => page.textContent(sel);
+const history  = page => page.evaluate(() => JSON.parse(localStorage.getItem('quantquiz_history') || '[]'));
+const snapshot = page => page.evaluate(() => {
+    const s = Game.snapshot();
+    return { mode: s.mode, ranked: s.ranked, running: Game.isRunning(), paused: Game.isPaused(),
+             score: s.score, answers: s.answers.length };
+});
+
+async function leaveDialog(page) {
+    await page.click('#quit-btn');
+    await page.waitForSelector('#app-dialog.active');
+    return text(page, '#app-dialog-body');
+}
+
+// ── Classic (practice) ──────────────────────────────────────────────────────
+
+test('L-01 classic practice: answer, leave and keep playing, time runs out, result, play again starts fresh', async () => {
+    const { page, context } = await open();
+    await choose(page, 'classic', 30);
+    await startRound(page);
+    await answer(page);
+    await answer(page, { wrong: true });
+    assert.match(await leaveDialog(page), /The clock is paused/);
+    await page.click('#app-dialog-primary');
+    await page.clock.runFor(31_000);
+    await page.waitForSelector('#screen-results.active');
+    assert.equal(await text(page, '#res-time'), '30.00s');
+    assert.equal((await history(page)).length, 1);
+
+    await page.click('#play-again-btn');
+    await page.clock.runFor(3500);
+    assert.deepEqual(await snapshot(page), { mode: 'classic', ranked: false, running: true, paused: false, score: 0, answers: 0 });
+    assert.equal(await text(page, '#timer-display'), '30');
+    assert.equal(await text(page, '#score-display'), '0');
+    await page.clock.runFor(5000);
+    assert.equal(await text(page, '#timer-display'), '25');
+    await context.close();
+});
+
+test('L-02 classic practice: Give up ends the round without a result, best or history entry', async () => {
+    const { page, context } = await open();
+    await startRound(page);
+    await answer(page);
+    await leaveDialog(page);
+    await page.click('#app-dialog-secondary');
+    await page.waitForSelector('#screen-menu.active');
+    assert.equal((await snapshot(page)).running, false);
+    assert.equal((await history(page)).length, 0);
+    assert.equal(await page.evaluate(() => localStorage.getItem('quantquiz_best_classic_easy_60s')), null);
+    await page.clock.runFor(70_000);                                  // no stale timer finishes it later
+    assert.equal(await page.isVisible('#screen-results.active'), false);
+    await context.close();
+});
+
+// ── Sprint (practice) ───────────────────────────────────────────────────────
+
+test('L-03 sprint practice: 10 answers end the round; the time is the time of the last answer', async () => {
+    const { page, context } = await open();
+    await choose(page, 'sprint');
+    await startRound(page);
+    for (let i = 0; i < 9; i++) await answer(page);
+    const before = await page.evaluate(() => Game.elapsedSeconds());
+    await page.fill('#answer-input', '1');
+    await page.press('#answer-input', 'Enter');
+    const atLast = await page.evaluate(() => Game.elapsedSeconds());
+    await page.clock.runFor(1000);
+    await page.waitForSelector('#screen-results.active');
+    assert.ok(parseFloat(atLast) >= parseFloat(before));
+    assert.equal(await text(page, '#res-time'), `${atLast}s`, 'B-30: the 400 ms feedback pause is not counted');
+    assert.equal((await history(page))[0].elapsed, parseFloat(atLast));
+    await page.click('#play-again-btn');
+    await page.clock.runFor(3500);
+    assert.equal(await text(page, '#score-display'), '0');
+    assert.equal((await snapshot(page)).answers, 0);
+    await context.close();
+});
+
+// ── Daily (guest practice set) ──────────────────────────────────────────────
+
+test('L-06 daily as a guest: 20 answers, result without Play again, the attempt is used up', async () => {
+    const { page, context } = await open();
+    await startRound(page, '#daily-mode-btn');
+    for (let i = 0; i < 20; i++) await answer(page);
+    await page.waitForSelector('#screen-results.active');
+    assert.equal(await page.isVisible('#play-again-btn'), false);
+    await page.click('#menu-btn');
+    assert.equal(await page.isVisible('#daily-done-badge'), true);
+    await page.click('#daily-mode-btn');
+    await page.clock.runFor(3500);
+    assert.equal(await page.isVisible('#screen-menu.active'), true, 'no second attempt today');
+    await context.close();
+});
+
+test('L-07 daily as a guest: giving up uses the attempt; the dialog says so', async () => {
+    const { page, context } = await open();
+    await startRound(page, '#daily-mode-btn');
+    await answer(page);
+    assert.match(await leaveDialog(page), /Today's attempt will be used up\. .*The clock is paused/);
+    await page.click('#app-dialog-secondary');
+    await page.waitForSelector('#screen-menu.active');
+    assert.equal(await page.isVisible('#daily-done-badge'), true);
+    await context.close();
+});
+
+// ── Ranked rounds (signed in, fake backend) ─────────────────────────────────
+
+test('L-08 ranked sprint: the leave dialog does not stop the clock; one submit with all 10 answers', async () => {
+    const { page, context, log } = await open({ signed: { rpc: {
+        start_game: () => ({ session_id: 's-sprint', questions: PROBLEMS(10) }),
+        submit_game: () => RANKED_OK,
+    } } });
+    await choose(page, 'sprint');
+    await startRound(page);
+    assert.equal((await snapshot(page)).ranked, true);
+    await answer(page);
+    assert.match(await leaveDialog(page), /Ranked round: the clock keeps running/);
+    const before = parseFloat(await page.evaluate(() => Game.elapsedSeconds()));
+    await page.clock.runFor(10_000);
+    await page.click('#app-dialog-primary');
+    assert.ok(parseFloat(await page.evaluate(() => Game.elapsedSeconds())) >= before + 10, 'dialog time counts');
+    for (let i = 0; i < 9; i++) await answer(page);
+    await page.waitForSelector('#screen-results.active');
+    await page.waitForFunction(() => /saved/.test(document.getElementById('save-status').textContent));
+    assert.deepEqual(log.rpc.map(c => c.name), ['start_game', 'submit_game']);
+    assert.equal(log.rpc[1].body.p_answers.length, 10);
+    assert.equal(await text(page, '#res-time'), '21.5s', 'the server time is shown');
+    await context.close();
+});
+
+test('L-09 ranked daily: start_daily on start, dialog warns and keeps the clock running, Give up submits nothing', async () => {
+    const { page, context, log } = await open({ signed: { rpc: {
+        start_daily: () => ({ session_id: 's-daily', questions: PROBLEMS(20) }),
+        submit_game: () => RANKED_OK,
+    } } });
+    await startRound(page, '#daily-mode-btn');
+    assert.equal((await snapshot(page)).ranked, true);
+    await answer(page);
+    assert.match(await leaveDialog(page), /Today's attempt will be used up\. .*Ranked round: the clock keeps running/);
+    await page.clock.runFor(5000);
+    assert.equal((await snapshot(page)).paused, false);
+    await page.click('#app-dialog-secondary');
+    await page.waitForSelector('#screen-menu.active');
+    assert.deepEqual(log.rpc.map(c => c.name), ['start_daily']);
+    assert.equal(await page.isVisible('#daily-done-badge'), true);
+    await context.close();
+});
+
+test('L-10 ranked daily: 20 answers, one submit, saved', async () => {
+    const { page, context, log } = await open({ signed: { rpc: {
+        start_daily: () => ({ session_id: 's-daily', questions: PROBLEMS(20) }),
+        submit_game: () => ({ ...RANKED_OK, correct: 20 }),
+    } } });
+    await startRound(page, '#daily-mode-btn');
+    for (let i = 0; i < 20; i++) await answer(page);
+    await page.waitForSelector('#screen-results.active');
+    await page.waitForFunction(() => /Daily score saved/.test(document.getElementById('save-status').textContent));
+    assert.deepEqual(log.rpc.map(c => c.name), ['start_daily', 'submit_game']);
+    assert.equal(log.rpc[1].body.p_answers.length, 20);
+    await context.close();
+});
+
+test('L-11 ranked classic: Give up submits nothing', async () => {
+    const { page, context, log } = await open({ signed: { rpc: {
+        start_game: () => ({ session_id: 's-classic', questions: PROBLEMS(150) }),
+    } } });
+    await startRound(page);
+    await answer(page);
+    await leaveDialog(page);
+    await page.click('#app-dialog-secondary');
+    await page.waitForSelector('#screen-menu.active');
+    await page.clock.runFor(70_000);
+    assert.deepEqual(log.rpc.map(c => c.name), ['start_game']);
+    await context.close();
+});
+
+test('L-12 signed in but the server cannot start a session: the round is practice (pausable), the result says not saved', async () => {
+    const { page, context, log } = await open({ signed: { rpc: { start_game: () => failRpc(503) } } });
+    await choose(page, 'classic', 30);
+    await startRound(page);
+    assert.equal((await snapshot(page)).ranked, false);
+    assert.match(await leaveDialog(page), /The clock is paused/);
+    await page.click('#app-dialog-primary');
+    await answer(page);
+    await page.clock.runFor(31_000);
+    await page.waitForSelector('#screen-results.active');
+    assert.equal(await text(page, '#save-status'), 'Offline: score not saved.');
+    assert.deepEqual(log.rpc.map(c => c.name), ['start_game']);
+    await context.close();
+});
+
+test('L-13 ranked submit rejected: the result stays on screen with the reason', async () => {
+    const { page, context } = await open({ signed: { rpc: {
+        start_game: () => ({ session_id: 's', questions: PROBLEMS(10) }),
+        submit_game: () => ({ ok: false, reason: 'implausible_speed' }),
+    } } });
+    await choose(page, 'sprint');
+    await startRound(page);
+    for (let i = 0; i < 10; i++) await answer(page);
+    await page.waitForSelector('#screen-results.active');
+    await page.waitForFunction(() => /humanly possible/.test(document.getElementById('save-status').textContent));
+    await context.close();
+});
+
+// ── Storage (B-26) ──────────────────────────────────────────────────────────
+
+test('L-18 B-26 storage full: the round still ends with its result', async () => {
+    const { page, context, log } = await open({ init: () => {
+        Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError'); };
+    } });
+    await choose(page, 'sprint');
+    await startRound(page);
+    for (let i = 0; i < 10; i++) await answer(page);
+    await page.waitForSelector('#screen-results.active', { timeout: 3000 });
+    assert.deepEqual(scriptErrors(log), []);
+    await context.close();
+});
+
+test('L-19 B-26 broken data in storage: result and history still open', async () => {
+    const { page, context, log } = await open({ init: () => {
+        localStorage.setItem('quantquiz_history', '{broken');
+        localStorage.setItem('quantquiz_best_sprint_easy', 'NaN');
+    } });
+    await choose(page, 'sprint');
+    await startRound(page);
+    for (let i = 0; i < 10; i++) await answer(page);
+    await page.waitForSelector('#screen-results.active', { timeout: 3000 });
+    await page.click('#menu-btn');
+    await page.click('#history-btn');
+    await page.waitForSelector('#screen-history.active', { timeout: 3000 });
+    assert.equal((await history(page)).length, 1, 'the broken list is replaced by the new round');
+    assert.deepEqual(scriptErrors(log), []);
+    await context.close();
+});

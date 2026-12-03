@@ -51,11 +51,35 @@ const App = (() => {
         badge.className   = `rank-badge ${rank.cls}`;
     }
 
+    // ── Device storage ────────────────────────────────────────────────────────
+    // localStorage can be full, switched off (private mode, some WebViews) or hold broken
+    // data. None of that may stop a round from ending (B-26): reads fall back, failed
+    // writes are skipped.
+
+    function readStored(key, fallback) {
+        try {
+            const v = JSON.parse(localStorage.getItem(key));
+            return v ?? fallback;
+        } catch {
+            return fallback;
+        }
+    }
+
+    function writeStored(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* full or unavailable */ }
+    }
+
     // ── History helpers ───────────────────────────────────────────────────────
 
+    const HISTORY_KEY = 'quantquiz_history';
+
+    function loadHistory() {
+        const hist = readStored(HISTORY_KEY, []);
+        return Array.isArray(hist) ? hist : [];
+    }
+
     function saveGameHistory(state, elapsed) {
-        const key  = 'quantquiz_history';
-        const hist = JSON.parse(localStorage.getItem(key) || '[]');
+        const hist = loadHistory();
         hist.unshift({
             ts:        Date.now(),
             mode:      state.mode,
@@ -67,8 +91,8 @@ const App = (() => {
             elapsed:   parseFloat(elapsed),
             questions: state.answeredQuestions ?? [],
         });
-        if (hist.length > 20) hist.pop();
-        localStorage.setItem(key, JSON.stringify(hist));
+        if (hist.length > 20) hist.length = 20;
+        writeStored(HISTORY_KEY, hist);
     }
 
     // ── Daily goal + play streak (local, works for guests too) ────────────────
@@ -150,13 +174,13 @@ const App = (() => {
             : `quantquiz_best_${mode}_${diff}`;
     }
     function getBest(mode, diff, time) {
-        const v = localStorage.getItem(storageKey(mode, diff, time));
-        return v !== null ? parseFloat(v) : null;
+        const v = readStored(storageKey(mode, diff, time), null);
+        return typeof v === 'number' && Number.isFinite(v) ? v : null;
     }
     function setBest(mode, diff, time, value) {
         const cur    = getBest(mode, diff, time);
         const better = cur === null || (mode === 'sprint' ? value < cur : value > cur);
-        if (better) localStorage.setItem(storageKey(mode, diff, time), value);
+        if (better) writeStored(storageKey(mode, diff, time), value);
         return better;
     }
     function formatBest(mode, diff, time) {
@@ -1493,8 +1517,7 @@ const App = (() => {
     // ── History ───────────────────────────────────────────────────────────────
 
     function showHistory() {
-        const hist = JSON.parse(localStorage.getItem('quantquiz_history') || '[]');
-        UI.renderHistory(hist);
+        UI.renderHistory(loadHistory());
         UI.showScreen('history');
     }
 
