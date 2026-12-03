@@ -730,6 +730,7 @@ const App = (() => {
         countdownActive = true;
         stopTimers();
         session = null;
+        document.getElementById('finish-btn').classList.toggle('hidden', settings.mode !== 'zen');
         UI.showScreen('game');
         await runCountdown();
 
@@ -1737,7 +1738,7 @@ const App = (() => {
         const choice = await UI.dialog({
             title:     daily ? 'Quit the daily challenge?' : 'Leave this round?',
             body:      daily ? `<span class="warn">Today's attempt will be used up. The next daily starts in ${timeToNextDaily()}.</span> ${clock}`
-                             : settings.mode === 'zen' ? 'Your practice session ends here.'
+                             : settings.mode === 'zen' ? 'Your practice session ends without a result. Tap Finish to see how you did.'
                              : `This round won't count. ${clock}`,
             primary:   'Keep playing',
             secondary: 'Give up',
@@ -1754,6 +1755,15 @@ const App = (() => {
         }
         Game.resume();
         document.getElementById('answer-input').focus();
+    }
+
+    // Zen ends when the player says so, with the full result screen (WP2.2)
+    function finishZen() {
+        if (settings.mode !== 'zen' || UI.isDialogOpen()) return;
+        const state = Game.finish();   // null if the round already ended: one result only
+        if (!state) return;
+        stopTimers();
+        finishGame(state);
     }
 
     // ── Browser back / swipe back during play ─────────────────────────────────
@@ -1808,6 +1818,7 @@ const App = (() => {
 
     function initNav() {
         document.getElementById('quit-btn').addEventListener('click', confirmLeaveRound);
+        document.getElementById('finish-btn').addEventListener('click', finishZen);
         document.getElementById('play-again-btn').addEventListener('click', () => {
             // Don't allow replay of daily or community
             if (settings.mode === 'daily' || settings.mode === 'community') { UI.showScreen('menu'); return; }

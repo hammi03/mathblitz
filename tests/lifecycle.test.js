@@ -120,6 +120,54 @@ test('L-03 sprint practice: 10 answers end the round; the time is the time of th
     await context.close();
 });
 
+// ── Zen ─────────────────────────────────────────────────────────────────────
+
+test('L-04 WP2.2 zen: Finish ends the session with a full result; Quit still leaves without one', async () => {
+    const { page, context } = await open();
+    assert.equal(await page.isVisible('#finish-btn'), false, 'no Finish button before a zen round');
+    await choose(page, 'zen');
+    await startRound(page);
+    assert.equal(await page.isVisible('#finish-btn'), true);
+    await answer(page);
+    await answer(page);
+    await answer(page, { wrong: true });
+    await page.clock.runFor(4000);
+    await page.click('#finish-btn');
+    await page.waitForSelector('#screen-results.active');
+    assert.equal(await text(page, '#results-sub'), 'Zen session');
+    await page.clock.runFor(1500);                                    // count-up animation
+    assert.equal(await text(page, '#res-correct'), '2/3');
+    assert.equal(await text(page, '#res-hero'), '20');
+    assert.equal(await page.isVisible('#share-btn'), true);
+    assert.equal(await page.isVisible('#play-again-btn'), true);
+    const [entry] = await history(page);
+    assert.equal(entry.mode, 'zen');
+    assert.equal(entry.correct, 2);
+
+    await page.click('#play-again-btn');                              // a new zen session
+    await page.clock.runFor(3500);
+    assert.equal(await page.isVisible('#finish-btn'), true);
+    assert.match(await leaveDialog(page), /without a result/);
+    await page.click('#app-dialog-secondary');
+    await page.waitForSelector('#screen-menu.active');
+    assert.equal((await history(page)).length, 1, 'Quit does not add a result');
+    await context.close();
+});
+
+test('L-05 zen: Finish without an answer shows that the session did not count; Finish is hidden in other modes', async () => {
+    const { page, context } = await open();
+    await choose(page, 'zen');
+    await startRound(page);
+    await page.click('#finish-btn');
+    await page.waitForSelector('#screen-results.active');
+    assert.match(await text(page, '#screen-results .today-strip'), /No answers, so it didn't count/);
+    await page.click('#menu-btn');
+    await choose(page, 'classic');
+    await startRound(page);
+    assert.equal(await page.isVisible('#finish-btn'), false);
+    await context.close();
+});
+
 // ── Daily (guest practice set) ──────────────────────────────────────────────
 
 test('L-06 daily as a guest: 20 answers, result without Play again, the attempt is used up', async () => {
