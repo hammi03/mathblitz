@@ -30,6 +30,15 @@ const PAIRS = [
     ['violet', 'bg', 4.5], ['violet', 'surface', 4.5], ['violet', 'surface-2', 4.5],
     // dark text on the bright fills (buttons, badges)
     ['bg', 'hit', 4.5], ['bg', 'spark', 4.5], ['bg', 'duel', 4.5], ['bg', 'miss', 4.5], ['bg', 'violet', 4.5],
+    // Totem (WP4.1.3): ink lettering on the white plates and their input wells
+    ['ink', 'plate', 4.5], ['ink-muted', 'plate', 4.5], ['hit-ink', 'plate', 4.5], ['miss-ink', 'plate', 4.5],
+    ['warn-ink', 'plate', 4.5], ['ink', 'plate-well', 4.5], ['ink-muted', 'plate-well', 4.5],
+    // lit segments and labels inside the black windows
+    ['led', 'inset', 4.5], ['led-dim', 'inset', 4.5], ['led-red', 'inset', 4.5], ['led-go', 'inset', 4.5],
+    ['duel', 'inset', 4.5],
+    // lettering on the keys and on a lit (amber) plate
+    ['ink', 'steel', 4.5], ['ink', 'pump', 4.5], ['ink', 'spark', 4.5], ['plate', 'go', 4.5], ['plate', 'alarm', 4.5],
+    ['ink', 'rank-bronze', 4.5], ['ink', 'rank-silver', 4.5], ['ink', 'rank-silver2', 4.5], ['ink', 'rank-gold', 4.5],
 ];
 
 for (const [fg, bg, min] of PAIRS) {

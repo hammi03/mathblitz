@@ -8,7 +8,7 @@ const { ROOT, startServer } = require('./helpers');
 
 const css   = fs.readFileSync(path.join(ROOT, 'css', 'style.css'), 'utf8');
 const token = name => css.match(new RegExp(`--${name}:\\s*(#[0-9A-Fa-f]{6})`))[1];
-const BG = token('bg'), TEXT = token('text'), HIT = token('hit'), MUTED = token('muted');
+const BG = token('bg'), TEXT = token('text'), MUTED = token('muted'), INSET = token('inset');
 
 // Page with the fonts and the mark; `body` is the image at its exact size
 const page = (base, w, h, body) => `<!DOCTYPE html><html><head><meta charset="utf-8"><base href="${base}/">
@@ -31,13 +31,18 @@ const JOBS = [
     // Maskable: full bleed, the mark well inside the inner 80 % circle (AK-06.2)
     { file: 'icon-maskable-512.png', w: 512, h: 512, body: centred(512, 270, BG) },
     // Link preview 1200×630 (AK-06.3)
+    // Link preview 1200×630 (AK-06.3): the sign's name in enamel lettering, a problem in its window
     { file: 'og-image.png', w: 1200, h: 630, body: `
-      <div style="width:1200px;height:630px;background:${BG};display:flex;align-items:center;gap:56px;padding:0 96px;box-sizing:border-box">
-        <img src="icons/qq-mark.svg" style="width:250px;height:auto;flex:none">
+      <div style="width:1200px;height:630px;background:${BG};display:flex;align-items:center;gap:60px;padding:0 84px;box-sizing:border-box">
+        <img src="icons/qq-mark.svg" style="width:230px;height:230px;flex:none">
         <div>
-          <div style="font-family:var(--font-num);font-size:150px;line-height:1;color:${TEXT}">QuantQuiz</div>
-          <div style="font-family:var(--font-ui);font-weight:700;font-size:42px;margin-top:22px;white-space:nowrap;color:${MUTED}">Mental math in 60-second rounds</div>
-          <div style="font-family:var(--font-ui);font-weight:800;font-size:36px;margin-top:28px;white-space:nowrap;color:${HIT}">Daily challenge · Sprint · Bot duels</div>
+          <div style="font-family:var(--font-plate);font-style:italic;font-weight:800;font-size:168px;line-height:0.9;color:${TEXT}">QuantQuiz</div>
+          <div style="font-family:var(--font-plate);font-weight:600;font-size:46px;margin-top:18px;white-space:nowrap;color:${MUTED}">Mental math in 60-second rounds</div>
+          <div style="display:inline-flex;align-items:center;gap:18px;margin-top:30px;padding:16px 26px;background:${INSET};border-radius:8px">
+            <span class="led" data-ghost="88" style="font-size:64px">47</span>
+            <span style="font-family:var(--font-plate);font-weight:800;font-size:52px;line-height:1;color:${INSET};background:${TEXT};border-radius:5px;padding:0 10px">×</span>
+            <span class="led" data-ghost="88" style="font-size:64px">28</span>
+          </div>
         </div>
       </div>` },
 ];
@@ -54,11 +59,12 @@ const JOBS = [
             await p.goto(server.url + '/__icon.html', { waitUntil: 'networkidle' });
             // Load both faces explicitly: fonts.ready alone can resolve before a face is requested
             const loaded = await p.evaluate(async () => {
-                await Promise.all([document.fonts.load('400 150px "Lilita One"'), document.fonts.load('700 44px "Atkinson Hyperlegible Next"')]);
+                await Promise.all([document.fonts.load('italic 800 150px "Barlow Condensed"'), document.fonts.load('600 44px "Barlow Condensed"'),
+                    document.fonts.load('700 64px "DSEG7 Classic"', '0123456789')]);
                 await document.fonts.ready;
-                return document.fonts.check('400 150px "Lilita One"');
+                return document.fonts.check('italic 800 150px "Barlow Condensed"') && document.fonts.check('700 64px "DSEG7 Classic"', '0');
             });
-            if (!loaded) throw new Error('Lilita One did not load');
+            if (!loaded) throw new Error('Barlow Condensed or DSEG7 did not load');
             const out = path.join(ROOT, 'icons', job.file);
             await p.screenshot({ path: out, omitBackground: true, clip: { x: 0, y: 0, width: job.w, height: job.h } });
             console.log('wrote', job.file);

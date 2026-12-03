@@ -33,8 +33,9 @@ test('AK-01.1 the :root block defines the spec tokens', () => {
     for (const t of ['bg', 'surface', 'surface-2', 'inset', 'text', 'muted', 'hit', 'miss', 'spark', 'duel', 'violet'])
         assert.match(root, new RegExp(`--${t}:\\s*#[0-9A-Fa-f]{6}`), `--${t} missing`);
     assert.match(root, /--font-num:/);
-    assert.match(root, /--r-lg:\s*24px/);
-    assert.match(root, /--r-md:\s*18px/);
+    // Totem (WP4.1.3, D-037): enamel sign plates have tight corners; was 24px / 18px for Arcade Night
+    assert.match(root, /--r-lg:\s*8px/);
+    assert.match(root, /--r-md:\s*6px/);
 });
 
 test('AK-01.5 fonts are self-hosted with OFL text, swap, and small enough', () => {
@@ -48,9 +49,18 @@ test('AK-01.5 fonts are self-hosted with OFL text, swap, and small enough', () =
         assert.ok(fs.existsSync(path.join(ROOT, file)), `${file} missing`);
         total += fs.statSync(path.join(ROOT, file)).size;
     }
-    assert.ok(fs.readdirSync(path.join(ROOT, 'fonts')).filter(n => /^OFL-/.test(n)).length >= faces.length, 'OFL text per font');
-    const display = faces.find(f => !/Atkinson/.test(f)).match(/fonts\/([^']+)/)[1];
-    assert.ok(fs.statSync(path.join(ROOT, 'fonts', display)).size <= 120 * 1024, 'new display font over 120 kB');
+    // One SIL OFL text per font family (several weights of one family share it), and every
+    // file small: Totem (D-037) has three families in six files, so the old count per face
+    // and the size check on one "display font" became a check per family and per file
+    const licences = fs.readdirSync(path.join(ROOT, 'fonts')).filter(n => /^OFL-.+\.txt$/.test(n));
+    for (const f of faces) {
+        const family = f.match(/font-family:\s*'([^']+)'/)[1].replace(/\s+/g, '');
+        const own = licences.filter(n => family.startsWith(n.slice(4, -4))).sort((a, b) => b.length - a.length)[0];
+        assert.ok(own, `no OFL text for ${family}`);
+        assert.match(fs.readFileSync(path.join(ROOT, 'fonts', own), 'utf8'), /SIL Open Font License/i, own);
+        const file = f.match(/fonts\/([^']+)/)[1];
+        assert.ok(fs.statSync(path.join(ROOT, 'fonts', file)).size <= 120 * 1024, `${file} over 120 kB`);
+    }
     assert.ok(total > 0);
 });
 

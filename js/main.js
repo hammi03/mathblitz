@@ -41,13 +41,18 @@ const App = (() => {
 
     // ── XP & Rank helpers ─────────────────────────────────────────────────────
 
+    // A number in a seven-segment window, its unit lettered beside it
+    function led(value, unit) {
+        return `<span class="led">${escapeHtml(String(value))}</span> <span class="unit">${unit}</span>`;
+    }
+
     function canSubmit(xp)   { return xp >= RANKS[2].min; }  // Silver II+ (enforced server-side too)
 
     function updateRankBadge(xp) {
         const badge = document.getElementById('rank-badge');
         if (!currentUser) { badge.className = 'rank-badge hidden'; return; }
         const rank = getRankForXP(xp);
-        badge.innerHTML = `<span aria-hidden="true">${rank.icon}</span><span class="rank-name"> ${escapeHtml(rank.name)}</span>`;
+        badge.innerHTML = `<span class="rank-name">${escapeHtml(rank.name)}</span>`;
         badge.className   = `rank-badge ${rank.cls}`;
     }
 
@@ -149,7 +154,8 @@ const App = (() => {
             p.rounds === 0            ? `Today's goal: ${DAILY_GOAL} rounds` :
             p.rounds < DAILY_GOAL     ? `${DAILY_GOAL - p.rounds} more ${DAILY_GOAL - p.rounds === 1 ? 'round' : 'rounds'} to today's goal` :
                                         `Goal done for today`;
-        const streak = p.streak > 0 ? `<span class="today-streak">🔥 ${p.streak}</span>` : '';
+        const streak = p.streak > 0
+            ? `<span class="today-streak"><span class="led">${p.streak}</span> ${p.streak === 1 ? 'day' : 'days'}</span>` : '';
         el.classList.toggle('at-risk', atRisk && !restart);
         el.classList.toggle('empty-round', !!restart);
         el.classList.toggle('goal-done', p.rounds >= DAILY_GOAL);
@@ -262,7 +268,7 @@ const App = (() => {
                 if (data.session) {
                     closeAuthModal();
                 } else {
-                    errEl.style.color = 'var(--hit)';
+                    errEl.style.color = 'var(--hit-ink)';
                     errEl.textContent = 'Account created! Check your email to confirm, then sign in.';
                 }
             } catch (e) {
@@ -344,7 +350,7 @@ const App = (() => {
 
     // "This email already has an account. Sign in or reset your password."
     function showEmailTaken(errEl, email) {
-        errEl.style.color = 'var(--text)';
+        errEl.style.color = 'var(--ink)';
         errEl.innerHTML = 'This email already has an account. ' +
             '<button type="button" class="link-btn" data-go="signin">Sign in</button> or ' +
             '<button type="button" class="link-btn" data-go="forgot">reset your password</button>.';
@@ -667,7 +673,11 @@ const App = (() => {
     }
 
     function refreshMenu() {
-        document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === settings.mode));
+        document.querySelectorAll('.mode-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.mode === settings.mode);
+            b.setAttribute('aria-pressed', String(b.dataset.mode === settings.mode));
+        });
+        document.getElementById('classic-led').textContent = String(settings.timeLimit);
         document.querySelectorAll('[data-diff]').forEach(b => b.classList.toggle('active', b.dataset.diff === settings.difficulty));
         document.querySelectorAll('[data-time]').forEach(b => b.classList.toggle('active', parseInt(b.dataset.time, 10) === settings.timeLimit));
         document.getElementById('play-config').textContent = describeSettings();
@@ -1133,28 +1143,28 @@ const App = (() => {
                 const username  = row.username ?? 'anonymous';
                 const pos       = i + 1;
                 const isMe      = currentUsername && username === currentUsername;
-                const medal     = pos === 1 ? '🥇' : pos === 2 ? '🥈' : pos === 3 ? '🥉' : `#${pos}`;
+                const place     = `<span class="led">${pos}</span><span class="sr-only">. place</span>`;
 
                 let primary, secondary, rankBadge = '';
                 if (lb.mode === 'global') {
                     const r  = getRankForXP(row.total_xp ?? 0);
-                    rankBadge = `<span class="rank-badge ${r.cls}" style="font-size:0.62rem;margin-left:0.3rem">${r.icon} ${r.name}</span>`;
-                    primary   = (row.total_xp ?? 0) + ' XP';
+                    rankBadge = `<span class="rank-badge ${r.cls}">${r.name}</span>`;
+                    primary   = led(row.total_xp ?? 0, 'XP');
                     secondary = `streak ${row.current_streak ?? 0} days`;
                 } else if (lb.mode === 'sprint') {
-                    primary   = row.elapsed_seconds.toFixed(2) + 's';
+                    primary   = led(row.elapsed_seconds.toFixed(2), 's');
                     secondary = `${row.correct}/10 correct`;
                 } else if (lb.mode === 'daily') {
-                    primary   = row.score + ' pts';
+                    primary   = led(row.score, 'pts');
                     secondary = `${row.correct}/${row.correct + row.wrong} correct · ${row.elapsed_seconds.toFixed(1)}s`;
                 } else {
-                    primary   = row.score + ' pts';
+                    primary   = led(row.score, 'pts');
                     secondary = `streak ×${row.best_streak}`;
                 }
 
                 return `
                     <div class="lb-row ${isMe ? 'lb-row-me' : ''}">
-                        <span class="lb-rank">${medal}</span>
+                        <span class="lb-rank">${place}</span>
                         <span class="lb-name">
                             <button type="button" class="lb-name-link" data-username="${escapeHtml(username)}">${escapeHtml(username)}${isMe ? ' (you)' : ''}</button>${rankBadge}
                         </span>
@@ -1204,6 +1214,7 @@ const App = (() => {
         showDuelPhase('result');
         document.getElementById('duel-result-icon').textContent  = icon;
         document.getElementById('duel-result-title').textContent = title;
+        document.getElementById('duel-result-title').dataset.outcome = 'problem';
     }
 
     // No timer tick for a while = the connection died without a disconnect event
@@ -1308,7 +1319,7 @@ const App = (() => {
                 offline       ? 'Online duels are coming soon. Warm up against our bot!' :
                 opponentIsBot ? 'Nobody online right now. Warm up against a bot!' :
                                 'Opponent found!';
-            document.getElementById('duel-question').textContent  = firstQuestion.display;
+            UI.renderProblem(document.getElementById('duel-question'), firstQuestion.display);
 
             // Switch to countdown sub-phase
             document.getElementById('duel-pre-search').classList.add('hidden');
@@ -1362,7 +1373,7 @@ const App = (() => {
             }
 
             setTimeout(() => {
-                if (nextQuestion) document.getElementById('duel-question').textContent = nextQuestion.display;
+                if (nextQuestion) UI.renderProblem(document.getElementById('duel-question'), nextQuestion.display);
                 input.className = '';
                 // The verdict stays readable until the next answer is typed (AK-02.2)
                 _duelAwaiting   = false;
@@ -1375,14 +1386,14 @@ const App = (() => {
             document.getElementById('duel-opp-correct').textContent = correct + ' ✓';
             // Flash to show they answered
             const el = document.getElementById('duel-opp-score');
-            el.style.color = 'var(--duel)';
+            el.style.color = 'var(--text)';
             setTimeout(() => el.style.color = '', 350);
         });
 
         DuelClient.on('timer_tick', ({ timeLeft }) => {
             _duelLastTick = Date.now();
             document.getElementById('duel-timer').textContent = timeLeft;
-            document.getElementById('duel-clock').style.color = timeLeft <= 20 ? 'var(--spark)' : '';
+            document.getElementById('duel-clock').style.color = timeLeft <= 20 ? 'var(--led-red)' : '';
             document.getElementById('duel-progress').style.width = `${(timeLeft / _duelDuration) * 100}%`;
         });
 
@@ -1405,6 +1416,7 @@ const App = (() => {
             const oppLeft = isWin && (reason === 'disconnect' || reason === 'forfeit');
 
             document.getElementById('duel-result-icon').textContent  = isTie ? '🤝' : isWin ? '🏆' : '💀';
+            document.getElementById('duel-result-title').dataset.outcome = isTie ? 'tie' : isWin ? 'win' : 'loss';
             document.getElementById('duel-result-title').textContent =
                 isTie ? 'Draw!' : oppLeft ? 'Opponent left. You win!' : isWin ? 'Victory!' : 'Defeat';
 
@@ -1786,7 +1798,7 @@ const App = (() => {
         document.getElementById('profile-streak').textContent  = data.current_streak ?? 0;
         document.getElementById('profile-longest').textContent = data.longest_streak ?? 0;
         document.getElementById('profile-rank').innerHTML =
-            `<span class="rank-badge ${rank.cls}">${rank.icon} ${rank.name}</span>`;
+            `<span class="rank-badge ${rank.cls}">${rank.name}</span>`;
     }
 
     // ── Submit Problem ────────────────────────────────────────────────────────
@@ -1819,19 +1831,19 @@ const App = (() => {
             const a = parseInt(aInput.value, 10);
             const b = parseInt(bInput.value, 10);
             if (isNaN(a) || isNaN(b) || a < 2 || b < 2 || a > 999 || b > 999) {
-                msgEl.style.color = 'var(--miss)';
+                msgEl.style.color = 'var(--miss-ink)';
                 msgEl.textContent = 'Both numbers must be between 2 and 999.';
                 return;
             }
-            msgEl.style.color = 'var(--muted)';
+            msgEl.style.color = 'var(--ink-muted)';
             msgEl.textContent = 'Submitting...';
             try {
                 await DB.submitCommunityQuestion(a, b);
-                msgEl.style.color = 'var(--hit)';
+                msgEl.style.color = 'var(--hit-ink)';
                 msgEl.textContent = 'Submitted! It will appear after review ✓';
                 setTimeout(() => modal.classList.remove('active'), 1800);
             } catch (e) {
-                msgEl.style.color = 'var(--miss)';
+                msgEl.style.color = 'var(--miss-ink)';
                 msgEl.textContent = NETWORK_ERROR.test(e?.message ?? '') ? NO_CONNECTION : e.message;
             }
         });

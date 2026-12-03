@@ -14,6 +14,39 @@ const UI = (() => {
 
     const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
+    // ── Seven-segment windows ─────────────────────────────────────────────────
+    // Every .led shows its unlit segments behind the lit ones: the same text with each
+    // digit (and minus) as an 8, so both layers line up cell for cell. CSS draws it from
+    // data-ghost; screen readers skip it (empty alt text on the pseudo-element).
+    function ghostOf(text) { return text.replace(/[0-9-]/g, '8'); }
+    function syncGhost(el) {
+        const ghost = ghostOf(el.textContent);
+        if (el.dataset.ghost !== ghost) el.dataset.ghost = ghost;
+    }
+    document.querySelectorAll('.led').forEach(syncGhost);
+    new MutationObserver(records => {
+        const touched = new Set();
+        for (const rec of records) {
+            const node = rec.target.nodeType === 1 ? rec.target : rec.target.parentElement;
+            const led  = node?.closest?.('.led');
+            if (led) touched.add(led);
+            rec.addedNodes.forEach(n => {
+                if (n.nodeType !== 1) return;
+                if (n.matches('.led')) touched.add(n);
+                n.querySelectorAll('.led').forEach(l => touched.add(l));
+            });
+        }
+        touched.forEach(syncGhost);
+    }).observe(document.body, { subtree: true, childList: true, characterData: true });
+
+    // A problem "a × b": two windows with the operator plate between them. The text
+    // stays "a × b" for tests, the miss line and screen readers.
+    function renderProblem(el, display) {
+        const m = /^(\d+) × (\d+)$/.exec(display);
+        if (!m) { el.textContent = display; return; }
+        el.innerHTML = `<span class="led">${m[1]}</span><span class="op"> × </span><span class="led">${m[2]}</span>`;
+    }
+
     // Restart a CSS animation class on an element
     function replay(el, cls) {
         if (!el) return;
@@ -205,9 +238,10 @@ const UI = (() => {
         const fill = document.getElementById('progress-fill');
         fill.style.width = `${(timeLeft / totalTime) * 100}%`;
         const el = document.getElementById('timer-display');
-        const color = timeLeft <= 20 ? 'var(--spark)' : 'var(--hit)';   // orange is kept for mistakes
+        // The last ten seconds run in red segments
+        const color = timeLeft <= 10 ? 'var(--led-red)' : '';
         el.style.color = color;
-        fill.style.background = timeLeft <= 20 ? color : '';
+        fill.style.background = color;
         // Final seconds: the clock beats once per second
         if (timeLeft > 0 && timeLeft <= 5) replay(el, 'beat');
         else el.classList.remove('beat');
@@ -216,7 +250,7 @@ const UI = (() => {
     function updateSprintProgress(answered, total) {
         document.getElementById('timer-label').textContent   = 'Done';
         document.getElementById('timer-display').textContent = `${answered}/${total}`;
-        document.getElementById('timer-display').style.color = 'var(--hit)';
+        document.getElementById('timer-display').style.color = '';
         document.getElementById('progress-fill').style.background = '';
         document.getElementById('progress-fill').style.width = `${(answered / total) * 100}%`;
         document.getElementById('progress-fill').style.transition = 'width 0.2s ease';
@@ -225,7 +259,7 @@ const UI = (() => {
     function updateZenTimer(elapsed) {
         document.getElementById('timer-label').textContent   = 'Time';
         document.getElementById('timer-display').textContent = elapsed + 's';
-        document.getElementById('timer-display').style.color = 'var(--hit)';
+        document.getElementById('timer-display').style.color = '';
         document.getElementById('progress-fill').style.background = '';
     }
 
@@ -243,7 +277,7 @@ const UI = (() => {
 
     function showQuestion(question) {
         document.getElementById('question-card').setAttribute('aria-busy', 'false');
-        document.getElementById('question-display').textContent = question.display;
+        renderProblem(document.getElementById('question-display'), question.display);
         const input = document.getElementById('answer-input');
         input.value = '';
         input.className = '';
@@ -326,14 +360,12 @@ const UI = (() => {
         el.className   = 'score-pop';
         el.textContent = multiplier > 1 ? `+${points} ×${multiplier}` : `+${points}`;
 
-        // Sits on the card's top edge at the left, the twin of the combo tab on the right:
-        // the strip between progress bar and problem is free on every phone size
-        // (centred in that strip, so it touches neither the bar nor the problem)
+        // A small readout in the problem window's top left corner, the twin of the bonus
+        // lamps on the right: centred in the strip above the problem on every phone size
         const rect = document.getElementById('question-card').getBoundingClientRect();
-        const bar  = document.querySelector('#screen-game .progress-bar').getBoundingClientRect();
         const q    = document.getElementById('question-display').getBoundingClientRect();
-        el.style.left = `${rect.left + 16}px`;
-        el.style.top  = `${(bar.bottom + q.top) / 2}px`;
+        el.style.left = `${rect.left + 12}px`;
+        el.style.top  = `${rect.top + Math.min(18, (q.top - rect.top) / 2)}px`;
 
         document.body.appendChild(el);
         el.addEventListener('animationend', () => el.remove());
@@ -344,12 +376,8 @@ const UI = (() => {
 
     function flashLevelUp(level) {
         const el = document.getElementById('level-display');
-        el.style.color = 'var(--spark)';
-        el.style.transform = 'scale(1.4)';
-        setTimeout(() => {
-            el.style.color = '';
-            el.style.transform = '';
-        }, 600);
+        el.style.color = 'var(--led)';   // the dim level window lights up for a moment
+        setTimeout(() => { el.style.color = ''; }, 600);
     }
 
     // ── Results ───────────────────────────────────────────────────────────────
@@ -418,12 +446,12 @@ const UI = (() => {
         setTimeout(() => { el.textContent = text; }, 60);
     }
 
-    // ── Confetti: bits in the accent colours burst from the score ─────────────
+    // ── Confetti: segment shards in the LED colours burst from the score ──────
 
     function confetti() {
         if (reduceMotion()) return;
         const origin = document.getElementById('res-hero').getBoundingClientRect();
-        const colors = ['var(--hit)', 'var(--text)', 'var(--spark)', 'var(--violet)'];
+        const colors = ['var(--led)', 'var(--led-go)', 'var(--led-red)', 'var(--text)'];
         const layer  = document.createElement('div');
         layer.className = 'confetti';
         for (let i = 0; i < 46; i++) {
@@ -482,6 +510,7 @@ const UI = (() => {
     const coarse = () => window.matchMedia?.('(pointer: coarse)').matches;
 
     function mountNumpads() {
+        const DEL_ICON = '<svg viewBox="0 0 30 22" aria-hidden="true" focusable="false"><path d="M9 2h18a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H9L1 11z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M14 7l8 8m0-8l-8 8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
         document.querySelectorAll('.numpad').forEach(pad => {
             const input  = document.getElementById(pad.dataset.input);
             const submit = document.getElementById(pad.dataset.submit);
@@ -489,7 +518,7 @@ const UI = (() => {
 
             const keys = [
                 ['1'], ['2'], ['3'], ['4'], ['5'], ['6'], ['7'], ['8'], ['9'],
-                ['C', 'clear', 'Clear'], ['0'], ['⌫', 'del', 'Delete'],   // no minus: every answer is positive (B-27)
+                ['Clear', 'clear', 'Clear'], ['0'], [DEL_ICON, 'del', 'Delete'],   // no minus: every answer is positive (B-27)
             ];
             pad.innerHTML = keys.map(([label, key = label, aria]) =>
                 `<button type="button" class="key" data-key="${key}"${aria ? ` aria-label="${aria}"` : ''}>${label}</button>`
@@ -548,14 +577,14 @@ const UI = (() => {
                 : '';
 
             const toggleBtn = e.questions && e.questions.length
-                ? `<button class="history-toggle" data-idx="${i}">▼ Questions</button>`
+                ? `<button class="history-toggle" data-idx="${i}" aria-expanded="false">Show problems</button>`
                 : '';
 
             return `
                 <div class="history-entry" data-idx="${i}">
                     <div class="history-header">
                         <span class="history-mode">${mode} ${diff}</span>
-                        <span class="history-score">${escapeHtml(e.score)} pts</span>
+                        <span class="history-score"><span class="led">${escapeHtml(e.score)}</span> pts</span>
                     </div>
                     <span class="history-meta">${escapeHtml(`${e.correct}✓ ${e.wrong}✗ · ${acc}% · streak ×${e.streak}${elapsed} · ${date}`)}</span>
                     ${toggleBtn}
@@ -567,7 +596,8 @@ const UI = (() => {
             btn.addEventListener('click', () => {
                 const entry = btn.closest('.history-entry');
                 const open  = entry.classList.toggle('expanded');
-                btn.textContent = open ? '▲ Questions' : '▼ Questions';
+                btn.textContent = open ? 'Hide problems' : 'Show problems';
+                btn.setAttribute('aria-expanded', String(open));
             });
         });
     }
@@ -589,6 +619,7 @@ const UI = (() => {
         updateZenTimer,
         showLoading,
         showQuestion,
+        renderProblem,
         showFeedback,
         missText,
         clearFeedback,

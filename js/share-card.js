@@ -14,8 +14,9 @@ const ShareCard = (() => {
         const v = name => css.getPropertyValue('--' + name).trim();
         return {
             bg: v('bg'), surface: v('surface'), text: v('text'), muted: v('muted'),
-            hit: v('hit'), miss: v('miss'), line: v('hairline-2'),
-            num: v('font-num'), ui: v('font-ui'),
+            plate: v('plate'), ink: v('ink'), inkMuted: v('ink-muted'), inset: v('inset'),
+            led: v('led'), ghost: v('led-ghost'), go: v('led-go'), red: v('led-red'),
+            num: v('font-num'), plateFont: v('font-plate'),
         };
     }
 
@@ -35,9 +36,10 @@ const ShareCard = (() => {
     async function fontsReady(t) {
         try {
             await Promise.all([
-                document.fonts.load(`400 100px ${t.num}`),   // Lilita One has one weight: never ask for bold
-                document.fonts.load(`400 40px ${t.ui}`),
-                document.fonts.load(`700 40px ${t.ui}`),
+                document.fonts.load(`700 100px ${t.num}`, '0123456789'),   // DSEG7 has one weight, bold
+                document.fonts.load(`800 40px ${t.plateFont}`),
+                document.fonts.load(`italic 800 40px ${t.plateFont}`),
+                document.fonts.load(`600 40px ${t.plateFont}`),
             ]);
         } catch { /* fall back to system fonts */ }
     }
@@ -51,17 +53,42 @@ const ShareCard = (() => {
         ctx.arcTo(x, y, x + w, y, r);
         ctx.closePath();
     }
+    function box(ctx, x, y, w, h, r, color) {
+        ctx.fillStyle = color;
+        roundRect(ctx, x, y, w, h, r);
+        ctx.fill();
+    }
 
-    // Draws text at the largest size up to `size` that fits into maxW
-    function fitText(ctx, text, x, y, { weight, size, family, maxW, color }) {
+    // The font size up to `size` at which text fits into maxW
+    function fitSize(ctx, text, { weight, size, family, maxW }) {
         let px = size;
         ctx.font = `${weight} ${px}px ${family}`;
         while (px > 12 && ctx.measureText(text).width > maxW) {
             px -= 2;
             ctx.font = `${weight} ${px}px ${family}`;
         }
+        return px;
+    }
+
+    // Draws text at the largest size up to `size` that fits into maxW
+    function fitText(ctx, text, x, y, { weight, size, family, maxW, color }) {
+        const px = fitSize(ctx, text, { weight, size, family, maxW });
         ctx.fillStyle = color;
         ctx.fillText(text, x, y);
+        return px;
+    }
+
+    // A seven-segment readout, right-aligned at x: the unlit segments (every digit an 8)
+    // first, the lit digits on top, exactly as the app's windows draw them
+    function ledText(ctx, t, text, x, y, size, maxW, color) {
+        const px = fitSize(ctx, text, { weight: 700, size, family: t.num, maxW });
+        ctx.font = `700 ${px}px ${t.num}`;
+        ctx.textAlign = 'right';
+        ctx.fillStyle = t.ghost;
+        ctx.fillText(text.replace(/[0-9-]/g, '8'), x, y);
+        ctx.fillStyle = color;
+        ctx.fillText(text, x, y);
+        ctx.textAlign = 'left';
         return px;
     }
 
@@ -84,67 +111,65 @@ const ShareCard = (() => {
         ctx.fillRect(0, 0, W, H);
         ctx.textBaseline = 'top';
 
-        // Logo row
-        let y = PAD;
-        if (mark) ctx.drawImage(mark, PAD, y, 110, 100);
-        const nameX = PAD + (mark ? 134 : 0);
-        fitText(ctx, 'QuantQuiz', nameX, y + 6, { weight: 400, size: 96, family: t.num, maxW: W - PAD - nameX, color: t.text });
+        // Brand plate: the sign's top board
+        let y = PAD - 20;
+        box(ctx, PAD - 28, y, inner + 56, 136, 14, t.plate);
+        if (mark) ctx.drawImage(mark, PAD - 4, y + 18, 100, 100);
+        const nameX = PAD + (mark ? 124 : 0);
+        fitText(ctx, 'QuantQuiz', nameX, y + 22, { weight: 'italic 800', size: 92, family: t.plateFont, maxW: W - PAD - nameX, color: t.bg });
 
-        // Mode + date
-        y += 180;
-        fitText(ctx, data.title, PAD, y, { weight: 700, size: 48, family: t.ui, maxW: inner, color: t.text });
-        if (data.date) fitText(ctx, data.date, PAD, y + 64, { weight: 400, size: 40, family: t.ui, maxW: inner, color: t.muted });
+        // Mode + date, lettered on the enamel
+        y += 176;
+        fitText(ctx, data.title.toUpperCase(), PAD, y, { weight: 800, size: 54, family: t.plateFont, maxW: inner, color: t.text });
+        if (data.date) fitText(ctx, data.date, PAD, y + 62, { weight: 600, size: 42, family: t.plateFont, maxW: inner, color: t.muted });
 
-        // Hero panel: the number people compare
-        y += 140;
-        ctx.fillStyle = t.surface;
-        roundRect(ctx, PAD - 28, y, inner + 56, 370, 48);
-        ctx.fill();
-        fitText(ctx, data.headline, PAD + 8, y + 40, { weight: 400, size: 240, family: t.num, maxW: inner - 16, color: t.hit });
-        fitText(ctx, data.headlineLabel, PAD + 12, y + 296, { weight: 700, size: 40, family: t.ui, maxW: inner - 24, color: t.muted });
+        // The number people compare, in the big window, its label on a plate
+        y += 132;
+        box(ctx, PAD - 28, y, inner + 56, 360, 16, t.inset);
+        ledText(ctx, t, data.headline, PAD + inner - 8, y + 44, 210, inner - 40, t.led);
+        const label = data.headlineLabel.toUpperCase();
+        ctx.font = `800 38px ${t.plateFont}`;
+        const labelW = Math.min(ctx.measureText(label).width + 36, inner);
+        box(ctx, PAD + inner - labelW + 8, y + 282, labelW, 54, 8, t.plate);
+        fitText(ctx, label, PAD + inner - labelW + 26, y + 290, { weight: 800, size: 38, family: t.plateFont, maxW: labelW - 36, color: t.ink });
 
-        // Stats row, columns split by hairlines
-        y += 420;
-        const colW = inner / data.stats.length;
+        // Stats: a label plate over a window per value
+        y += 400;
+        const gap = 18;
+        const colW = (inner + 56 - gap * (data.stats.length - 1)) / data.stats.length;
         data.stats.forEach(([label, value], i) => {
-            const x = PAD + i * colW + (i > 0 ? 24 : 0);
-            const w = colW - (i > 0 ? 24 : 0) - 12;
-            if (i > 0) {
-                ctx.fillStyle = t.line;
-                ctx.fillRect(PAD + i * colW, y, 3, 124);
-            }
-            fitText(ctx, label, x, y, { weight: 400, size: 36, family: t.ui, maxW: w, color: t.muted });
-            fitText(ctx, value, x, y + 46, { weight: 400, size: 84, family: t.num, maxW: w, color: t.text });
+            const x = PAD - 28 + i * (colW + gap);
+            box(ctx, x, y, colW, 54, 10, t.plate);
+            fitText(ctx, label.toUpperCase(), x + 16, y + 10, { weight: 800, size: 32, family: t.plateFont, maxW: colW - 32, color: t.ink });
+            box(ctx, x, y + 60, colW, 104, 10, t.inset);
+            ledText(ctx, t, value, x + colW - 16, y + 82, 66, colW - 32, t.led);
         });
 
-        // Answer grid, 10 per row: colour plus a ✓ / ✗, so it reads without colour too
+        // Answer lamps, 10 per row: colour plus a ✓ / ✗, so it reads without colour too
         if (data.grid?.length) {
-            y += 170;
-            const size = 64, gap = 16;
+            y += 200;
+            const size = 64, step = (inner + 56 - size) / 9;
             ctx.textAlign = 'center';
             data.grid.slice(0, 20).forEach((ok, i) => {
-                const gx = PAD + (i % 10) * (size + gap);
-                const gy = y + Math.floor(i / 10) * (size + gap);
-                ctx.fillStyle = ok ? t.hit : t.miss;
-                roundRect(ctx, gx, gy, size, size, 14);
-                ctx.fill();
-                ctx.font = `700 38px ${t.ui}`;
-                ctx.fillStyle = t.bg;
-                ctx.fillText(ok ? '✓' : '✗', gx + size / 2, gy + 13);
+                const gx = PAD - 28 + (i % 10) * step;
+                const gy = y + Math.floor(i / 10) * (size + 16);
+                box(ctx, gx, gy, size, size, 8, ok ? t.go : t.red);
+                ctx.font = `800 40px ${t.plateFont}`;
+                ctx.fillStyle = t.ink;
+                ctx.fillText(ok ? '✓' : '✗', gx + size / 2, gy + 11);
             });
             ctx.textAlign = 'left';
         }
 
-        // Footer band: where to play
-        ctx.fillStyle = t.surface;
-        ctx.fillRect(0, H - 150, W, 150);
+        // Footer plate: where to play
+        box(ctx, PAD - 28, H - 168, inner + 56, 104, 14, t.plate);
         ctx.textBaseline = 'alphabetic';
-        ctx.font = `700 40px ${t.ui}`;
-        const lead = 'Beat me: ';
+        ctx.font = `800 44px ${t.plateFont}`;
+        const lead = 'BEAT ME: ';
         const leadW = ctx.measureText(lead).width;
-        ctx.fillStyle = t.text;
-        ctx.fillText(lead, PAD, H - 60);
-        fitText(ctx, data.host, PAD + leadW, H - 60, { weight: 700, size: 40, family: t.ui, maxW: inner - leadW, color: t.hit });
+        ctx.fillStyle = t.ink;
+        ctx.fillText(lead, PAD, H - 100);
+        fitText(ctx, data.host, PAD + leadW, H - 100, { weight: 800, size: 44, family: t.plateFont, maxW: inner - leadW, color: t.bg });
 
         return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
     }

@@ -1,4 +1,4 @@
-// F-03 share card on the design tokens (WP4.2): AK-03.1–03.3
+// F-03 share card on the design tokens (WP4.2, Totem since WP4.1.3): AK-03.1–03.3
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -78,14 +78,18 @@ test('AK-03.2/03.3 every mode renders a 1080×1350 PNG; no text runs past the ed
             assert.ok(d.left >= 40 && d.right <= 1080 - 40 && d.top >= 0 && d.bottom <= 1350,
                 `${mode}: "${d.text}" (${d.font}) runs outside the card: ${Math.round(d.left)}..${Math.round(d.right)}`);
         }
-        // Lilita One has one weight: the card must not ask for a fake bold
-        for (const d of out.draws.filter(x => /Lilita/.test(x.font)))
-            assert.doesNotMatch(d.font, /^(bold|[5-9]00)\b/, `${mode}: synthetic bold "${d.font}"`);
+        // DSEG7 Classic ships one weight (700): the card must not ask for another one
+        // (was: Lilita One, one weight 400, before Totem D-037)
+        for (const d of out.draws.filter(x => /DSEG7/.test(x.font)))
+            assert.match(d.font, /^(700|bold)\b/, `${mode}: synthetic weight "${d.font}"`);   // canvas reports 700 as "bold"
     }
     assert.deepEqual(log.errors.filter(e => !/Failed to load resource|ERR_FAILED/.test(e)), []);
     await context.close();
 });
 
+// Totem (D-037): every number sits on its own unlit segments, drawn first in --led-ghost
+// (each digit an 8) at the same place. That layer is meant to lie under the lit digits, so
+// it is left out of the overlap check; every other text still must not touch another.
 test('AK-03.3 stat columns never overlap, even with four long values', async () => {
     const { page, context } = await openApp(browser);
     await page.goto(server.url + '/');
@@ -93,10 +97,14 @@ test('AK-03.3 stat columns never overlap, even with four long values', async () 
     const draws = await page.evaluate(async d => {
         const out = [];
         const P = CanvasRenderingContext2D.prototype, fill = P.fillText;
+        const probe = document.createElement('canvas').getContext('2d');
+        probe.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--led-ghost').trim();
+        const ghost = probe.fillStyle;   // normalised the way the canvas reports it
         P.fillText = function (text, x, y, ...rest) {
             const m = this.measureText(text);
-            out.push({ text: String(text), left: x - m.actualBoundingBoxLeft, right: x + m.actualBoundingBoxRight,
-                       top: y - m.actualBoundingBoxAscent, bottom: y + m.actualBoundingBoxDescent });
+            if (this.fillStyle !== ghost)
+                out.push({ text: String(text), left: x - m.actualBoundingBoxLeft, right: x + m.actualBoundingBoxRight,
+                           top: y - m.actualBoundingBoxAscent, bottom: y + m.actualBoundingBoxDescent });
             return fill.call(this, text, x, y, ...rest);
         };
         await ShareCard.render(d);
