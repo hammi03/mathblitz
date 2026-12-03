@@ -42,16 +42,16 @@ const DB = (() => {
 
     async function signUp(email, password, username) {
         if (!_client) throw new Error('Supabase not configured');
-        const { data, error } = await _client.auth.signUp({
+        const { data, error } = await withTimeout(_client.auth.signUp({
             email, password, options: { data: { username } },
-        });
+        }));
         if (error) throw error;
         return data;
     }
 
     async function signIn(email, password) {
         if (!_client) throw new Error('Supabase not configured');
-        const { data, error } = await _client.auth.signInWithPassword({ email, password });
+        const { data, error } = await withTimeout(_client.auth.signInWithPassword({ email, password }));
         if (error) throw error;
         return data;
     }
@@ -60,14 +60,14 @@ const DB = (() => {
     // address has an account, so the caller can't (and shouldn't) tell.
     async function requestPasswordReset(email) {
         if (!_client) throw new Error('Supabase not configured');
-        const { error } = await _client.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/' });
+        const { error } = await withTimeout(_client.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/' }));
         if (error) throw error;
     }
 
     // After the reset link the user is signed in with a recovery session
     async function updatePassword(password) {
         if (!_client) throw new Error('Supabase not configured');
-        const { data, error } = await _client.auth.updateUser({ password });
+        const { data, error } = await withTimeout(_client.auth.updateUser({ password }));
         if (error) throw error;
         return data;
     }
@@ -78,13 +78,21 @@ const DB = (() => {
         if (!_client) throw new Error('Supabase not configured');
         const { error } = await withTimeout(_client.rpc('delete_account'));
         if (error) throw error;
-        await _client.auth.signOut({ scope: 'local' });
+        await endSession('local');
     }
 
     async function signOut() {
         if (!_client) return;
-        const { error } = await _client.auth.signOut();
-        if (error) throw error;
+        await endSession('global');
+    }
+
+    // The server is told when it answers. Without an answer (offline, server down) the
+    // session is dropped on this device anyway: signing out must always work (WP3.7).
+    async function endSession(scope) {
+        const { error } = await withTimeout(_client.auth.signOut({ scope })).catch(e => ({ error: e }));
+        if (!error) return;
+        try { localStorage.removeItem(_client.auth.storageKey); } catch { /* private mode */ }
+        _authListeners.forEach(cb => setTimeout(() => cb('SIGNED_OUT', null), 0));
     }
 
     async function getUser() {
@@ -103,8 +111,11 @@ const DB = (() => {
         return data;
     }
 
+    const _authListeners = [];
+
     function onAuthChange(callback) {
         if (!_client) return { data: { subscription: { unsubscribe: () => {} } } };
+        _authListeners.push(callback);
         return _client.auth.onAuthStateChange((event, session) => {
             // Deferred: awaiting Supabase calls inside this callback can deadlock the auth client
             setTimeout(() => callback(event, session?.user ?? null), 0);
@@ -119,7 +130,7 @@ const DB = (() => {
 
     async function isUsernameAvailable(username) {
         if (!_client) return true;
-        const { data, error } = await _client.rpc('username_available', { p_username: username });
+        const { data, error } = await withTimeout(_client.rpc('username_available', { p_username: username }));
         if (error) return true;   // let the signup trigger decide
         return data;
     }
@@ -132,16 +143,16 @@ const DB = (() => {
 
     async function startGame(mode, difficulty, timeLimit) {
         if (!_client) throw new Error('Supabase not configured');
-        const { data, error } = await _client.rpc('start_game', {
+        const { data, error } = await withTimeout(_client.rpc('start_game', {
             p_mode: mode, p_difficulty: difficulty, p_time_limit: timeLimit,
-        });
+        }));
         if (error) throw error;
         return { sessionId: data.session_id, questions: toQuestions(data.questions) };
     }
 
     async function startDaily() {
         if (!_client) throw new Error('Supabase not configured');
-        const { data, error } = await _client.rpc('start_daily');
+        const { data, error } = await withTimeout(_client.rpc('start_daily'));
         if (error) throw error;
         return { sessionId: data.session_id, questions: toQuestions(data.questions) };
     }
@@ -150,10 +161,10 @@ const DB = (() => {
     async function submitGame(sessionId, answers) {
         if (!_client) throw new Error('Supabase not configured');
         const MAX_INT = 2147483647;
-        const { data, error } = await _client.rpc('submit_game', {
+        const { data, error } = await withTimeout(_client.rpc('submit_game', {
             p_session: sessionId,
             p_answers: answers.map(a => Math.abs(a) > MAX_INT ? -1 : a),
-        });
+        }));
         if (error) throw error;
         return data;
     }
@@ -171,14 +182,14 @@ const DB = (() => {
 
     async function getDailyLeaderboard(date, limit = 25) {
         if (!_client) return [];
-        const { data, error } = await _client
+        const { data, error } = await withTimeout(_client
             .from('daily_scores')
             .select('score, elapsed_seconds, correct, wrong, best_streak, profiles(username)')
             .eq('date', date)
             .not('completed_at', 'is', null)
             .order('score', { ascending: false })
             .order('elapsed_seconds', { ascending: true })
-            .limit(limit);
+            .limit(limit));
         if (error) throw error;
         return (data ?? []).map(r => ({ ...r, username: r.profiles?.username }));
     }
@@ -224,20 +235,20 @@ const DB = (() => {
 
     async function getLeaderboard(mode, difficulty, timeLimit, limit = 25) {
         if (!_client) return [];
-        const { data, error } = await _client.rpc('get_leaderboard', {
+        const { data, error } = await withTimeout(_client.rpc('get_leaderboard', {
             p_mode: mode, p_difficulty: difficulty, p_time_limit: timeLimit, p_limit: limit,
-        });
+        }));
         if (error) throw error;
         return data ?? [];
     }
 
     async function getGlobalLeaderboard(limit = 25) {
         if (!_client) return [];
-        const { data, error } = await _client
+        const { data, error } = await withTimeout(_client
             .from('profiles')
             .select('username, total_xp, current_streak, longest_streak')
             .order('total_xp', { ascending: false })
-            .limit(limit);
+            .limit(limit));
         if (error) throw error;
         return data ?? [];
     }

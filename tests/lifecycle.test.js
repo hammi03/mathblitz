@@ -363,6 +363,56 @@ test('L-12 signed in but the server cannot start a session: the round is practic
     await context.close();
 });
 
+// No answer at all (dead connection, a server that is waking up): the app stops waiting (WP3.7)
+test('L-41 WP3.7 start_game gets no answer: after a short wait the round is practice, the result says not saved', async () => {
+    const { page, context } = await open({ signed: { rpc: { start_game: hangRpc } } });
+    await choose(page, 'classic', 30);
+    await page.click('#start-btn');
+    await page.clock.runFor(3500);
+    await page.clock.runFor(8500);
+    await page.waitForFunction(() => /×/.test(document.getElementById('question-display').textContent));
+    assert.equal((await snapshot(page)).ranked, false);
+    await answer(page);
+    await page.clock.runFor(31_000);
+    await page.waitForSelector('#screen-results.active');
+    assert.equal(await text(page, '#save-status'), 'Offline: score not saved.');
+    await context.close();
+});
+
+test('L-42 WP3.7 submit_game gets no answer: the result says the save could not be confirmed', async () => {
+    const { page, context } = await open({ signed: { rpc: {
+        start_game: () => ({ session_id: 's', questions: PROBLEMS(10) }),
+        submit_game: hangRpc,
+    } } });
+    await choose(page, 'sprint');
+    await startRound(page);
+    for (let i = 0; i < 10; i++) await answer(page);
+    await page.waitForSelector('#screen-results.active');
+    await page.clock.runFor(8500);
+    await page.waitForFunction(() => !/Saving/.test(document.getElementById('save-status').textContent));
+    assert.equal(await text(page, '#save-status'), "No answer from the server: the score may not have been saved.");
+    await context.close();
+});
+
+test('L-43 WP3.7 start_daily gets no answer: back to the menu with a message', async () => {
+    const { page, context } = await open({ signed: { rpc: { start_daily: hangRpc } } });
+    await page.click('#daily-mode-btn');
+    await page.clock.runFor(3500);
+    await page.clock.runFor(8500);
+    await page.waitForSelector('#screen-menu.active');
+    await page.waitForSelector('#toast.show');
+    assert.match(await text(page, '#toast'), /Could not start the daily challenge/);
+    await context.close();
+});
+
+test('L-44 WP3.7 a leaderboard without an answer stops loading and says so', async () => {
+    const { page, context } = await open({ signed: { rpc: { get_leaderboard: hangRpc } } });
+    await page.click('#leaderboard-btn');
+    await page.clock.runFor(8500);
+    await page.waitForFunction(() => /Could not load/.test(document.getElementById('lb-list').textContent));
+    await context.close();
+});
+
 test('L-13 ranked submit rejected: the result stays on screen with the reason', async () => {
     const { page, context } = await open({ signed: { rpc: {
         start_game: () => ({ session_id: 's', questions: PROBLEMS(10) }),

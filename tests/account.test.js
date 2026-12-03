@@ -5,7 +5,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
-const { startServer, openApp, signedIn, failRpc } = require('./helpers');
+const { startServer, openApp, signedIn, fakeSupabase, failRpc, hangRpc } = require('./helpers');
 
 let server, browser;
 test.before(async () => { server = await startServer(); browser = await chromium.launch(); });
@@ -16,10 +16,14 @@ const LEADERS = () => [
     { username: 'someone', score: 200, elapsed_seconds: 60, correct: 15, wrong: 1, best_streak: 9 },
 ];
 
-async function open({ signed, init } = {}) {
+// signed = signedIn() options, backend = a guest with a reachable fake backend,
+// clock = install a fake clock (for timeouts)
+async function open({ signed, backend, init, clock } = {}) {
     const app = await openApp(browser);
     if (signed) await signedIn(app, signed);
+    if (backend) await fakeSupabase(app, backend);
     if (init) await app.page.addInitScript(init);
+    if (clock) await app.page.clock.install({ time: new Date('2026-11-20T12:00:00Z') });
     await app.page.goto(server.url + '/');
     await app.page.waitForSelector('#start-btn');
     if (signed) await app.page.waitForSelector('#user-loggedin:not(.hidden)');
@@ -108,3 +112,66 @@ test('A-11 WP3.5 another player\'s profile has "Report this name" (mail with the
     assert.equal(await page.isVisible('#profile-report-link'), false);
     await context.close();
 });
+
+// ── Sign-in, sign-up and sign-out when something goes wrong (WP3.7) ─────────
+
+const authError = (status, code, msg) => ({ __status: status, body: { code, error_code: code, msg, message: msg } });
+
+async function signInWith(page, pass = 'longenough1') {
+    await page.click('#sign-in-menu-btn');
+    await page.fill('#signin-email', 'player@example.test');
+    await page.fill('#signin-password', pass);
+    await page.click('#signin-btn');
+}
+const signinError = page => page.waitForFunction(() => document.getElementById('signin-error').textContent !== '')
+    .then(() => page.textContent('#signin-error'));
+
+test('A-20 WP3.7 wrong email or password: a plain message, not the server text', async () => {
+    const { page, context } = await open({ backend: { auth: {
+        token: () => authError(400, 'invalid_credentials', 'Invalid login credentials') } } });
+    await signInWith(page);
+    assert.equal(await signinError(page), 'Wrong email or password.');
+    await context.close();
+});
+
+test('A-21 WP3.7 sign-in without a connection says so', async () => {
+    const { page, context } = await open();                            // *.supabase.co blocked
+    await signInWith(page);
+    assert.equal(await signinError(page), "Couldn't reach the server. Check your connection and try again.");
+    await context.close();
+});
+
+test('A-22 WP3.7 sign-in that gets no answer stops waiting and says so', async () => {
+    const { page, context } = await open({ clock: true, backend: { auth: { token: hangRpc } } });
+    await signInWith(page);
+    await page.clock.runFor(9000);
+    assert.equal(await signinError(page), "Couldn't reach the server. Check your connection and try again.");
+    assert.equal(await page.isEnabled('#signin-btn'), true, 'the button works again');
+    await context.close();
+});
+
+test('A-23 WP3.7 sign-up asks for at least 8 characters, like setting a new password', async () => {
+    const { page, context, log } = await open();
+    await page.click('#sign-in-menu-btn');
+    await page.click('[data-tab="signup"]');
+    await page.fill('#signup-username', 'fresh_player');
+    await page.fill('#signup-email', 'new@example.test');
+    await page.fill('#signup-password', 'seven77');
+    await page.click('#signup-btn');
+    await page.waitForFunction(() => document.getElementById('signup-error').textContent !== '');
+    assert.equal(await page.textContent('#signup-error'), 'Please choose a longer password (at least 8 characters).');
+    assert.deepEqual(log.supabase.filter(u => /rpc|signup/.test(u)), [], 'nothing is sent');
+    await context.close();
+});
+
+for (const [id, label, logout] of [['A-24', 'the server fails', () => failRpc(503)], ['A-25', 'there is no answer', hangRpc]]) {
+    test(`${id} WP3.7 sign-out when ${label}: signed out on this device anyway`, async () => {
+        const { page, context, log } = await open({ clock: true, signed: { auth: { logout } } });
+        await page.click('#sign-out-btn');
+        await page.clock.runFor(9000);
+        await page.waitForSelector('#user-guest:not(.hidden)');
+        assert.equal(await page.evaluate(() => Object.keys(localStorage).some(k => k.endsWith('-auth-token'))), false);
+        assert.deepEqual(log.errors.filter(e => !/^Failed to load resource/.test(e)), [], 'no script error');
+        await context.close();
+    });
+}

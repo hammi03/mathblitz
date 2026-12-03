@@ -219,7 +219,7 @@ const App = (() => {
                 await DB.signIn(email, pass);
                 closeAuthModal();
             } catch (e) {
-                errEl.textContent = e.message;
+                errEl.textContent = friendlySigninError(e);
             } finally {
                 setLoading('signin-btn', false);
             }
@@ -239,6 +239,10 @@ const App = (() => {
             }
             if (nameCheck === 'blocked') {
                 errEl.textContent = "That username isn't allowed. Please choose another.";
+                return;
+            }
+            if (pass.length < PASSWORD_MIN) {
+                errEl.textContent = `Please choose a longer password (at least ${PASSWORD_MIN} characters).`;
                 return;
             }
             try {
@@ -297,14 +301,31 @@ const App = (() => {
         updateDailyButton();
     }
 
-    // ── Sign-up errors in plain words (never the raw Supabase message) ────────
+    // ── Auth errors in plain words (never the raw Supabase message) ───────────
+
+    // The same minimum for signing up and for a new password after a reset
+    const PASSWORD_MIN = 8;
+    const NETWORK_ERROR = /fetch|network|failed to|load failed|timeout/i;
+    const NO_CONNECTION = "Couldn't reach the server. Check your connection and try again.";
+
+    const SIGNIN_ERRORS = [
+        [/invalid_credentials|invalid login/i,   'Wrong email or password.'],
+        [/email_not_confirmed|not confirmed/i,   'Please confirm your email address first. The link is in the email we sent you.'],
+        [/rate|too many|429/i,                   'Too many attempts. Please wait a minute and try again.'],
+        [NETWORK_ERROR,                          NO_CONNECTION],
+    ];
+
+    function friendlySigninError(e) {
+        const text = `${e?.code ?? ''} ${e?.message ?? ''} ${e?.status ?? ''}`;
+        return SIGNIN_ERRORS.find(([re]) => re.test(text))?.[1] ?? "Sign-in didn't work. Please try again.";
+    }
 
     const SIGNUP_TAKEN = /user_already_exists|email_exists|already registered|already exists/i;
     const SIGNUP_ERRORS = [
         [/email_address_invalid|invalid.*email|valid email/i, 'Please enter a valid email address.'],
-        [/weak_password|password.*(short|least|characters)/i, 'Please choose a longer password (at least 6 characters).'],
+        [/weak_password|password.*(short|least|characters)/i, `Please choose a longer password (at least ${PASSWORD_MIN} characters).`],
         [/rate|too many|429/i,                                'Too many attempts. Please wait a minute and try again.'],
-        [/fetch|network|failed to/i,                          "Couldn't reach the server. Check your connection and try again."],
+        [NETWORK_ERROR,                                       NO_CONNECTION],
         [/username/i,                                         'That username is already taken.'],
     ];
 
@@ -386,6 +407,7 @@ const App = (() => {
         [/different from the old|same_password/i, "Please choose a password you haven't used before."],
         [/weak|pwned|leaked/i,                    'That password is too easy to guess. Try a longer one.'],
         [/session|expired|jwt|not.*logged/i,      'This reset link has expired. Please request a new one.'],
+        [NETWORK_ERROR,                           NO_CONNECTION],
     ];
 
     // Shown once after the reset link: two fields, at least 8 characters, equal
@@ -420,8 +442,8 @@ const App = (() => {
                 const f2 = document.getElementById('newpw-2');
                 const save = document.getElementById('app-dialog-primary');
                 [f1, f2].forEach(f => f.removeAttribute('aria-invalid'));
-                if (f1.value.length < 8) {
-                    err('The password needs at least 8 characters.');
+                if (f1.value.length < PASSWORD_MIN) {
+                    err(`The password needs at least ${PASSWORD_MIN} characters.`);
                     f1.setAttribute('aria-invalid', 'true'); f1.focus();
                     return false;
                 }
@@ -990,8 +1012,10 @@ const App = (() => {
             if (state.mode === 'daily')                           setSaveStatus('Daily score saved! ✓', 'green');
             else if (state.mode === 'sprint' && res.correct < 10) setSaveStatus('Saved ✓ · Sprint leaderboard needs 10/10 correct', 'green');
             else                                                  setSaveStatus('Score saved to leaderboard ✓', 'green');
-        } catch {
-            setSaveStatus('Could not save score.', 'red');
+        } catch (e) {
+            // Without an answer the server may still have saved it: say so instead of "not saved"
+            setSaveStatus(e?.message === 'timeout' ? 'No answer from the server: the score may not have been saved.'
+                                                   : 'Could not save score.', 'red');
         }
     }
 
