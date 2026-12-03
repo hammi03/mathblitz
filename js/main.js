@@ -731,6 +731,7 @@ const App = (() => {
         countdownActive = true;
         stopTimers();
         session = null;
+        document.getElementById('countdown-rules').textContent = rulesLine(settings.mode);
         document.getElementById('finish-btn').classList.toggle('hidden', settings.mode !== 'zen');
         UI.showScreen('game');
         await runCountdown();
@@ -806,6 +807,20 @@ const App = (() => {
 
         document.getElementById('answer-input').focus();
         if (document.hidden) pauseForBackground();   // the app was left during the 3-2-1
+    }
+
+    // One line of rules on the 3-2-1 screen before every round (WP2.6). Signed-in
+    // classic, sprint and daily rounds are ranked: their clock cannot be stopped.
+    function rulesLine(mode) {
+        const rules = {
+            classic:   `Answer as many as you can in ${settings.timeLimit} s. Every 3 in a row scores more.`,
+            sprint:    '10 questions, fastest time wins. Only 10/10 makes the leaderboard.',
+            zen:       'No clock, no pressure. Tap Finish when you are done.',
+            daily:     '20 mixed questions, one attempt today. Every 3 in a row scores more.',
+            community: '20 problems made by players. Practice only.',
+        }[mode] ?? '';
+        const ranked = currentUser && DB.isConfigured && ['classic', 'sprint', 'daily'].includes(mode);
+        return ranked ? `${rules} Ranked: the clock never stops.` : rules;
     }
 
     // Polls the game clock; the display and the tick sound change once per second.

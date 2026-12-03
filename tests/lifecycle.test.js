@@ -407,6 +407,8 @@ test('L-19 B-26 broken data in storage: result and history still open', async ()
 
 // ── Community (WP2.5) and rules (WP2.6) ─────────────────────────────────────
 
+const NATIVE_APP = () => { window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios' }; };
+
 test('L-20 WP2.5 web: community mode is offered and plays 20 player problems as practice', async () => {
     const rows = Array.from({ length: 20 }, () => ({ question_text: '12 × 13', answer: 156 }));
     const { page, context, log } = await open({ signed: { rest: { community_questions: () => rows } } });
@@ -429,5 +431,49 @@ test('L-21 WP2.5 mobile app: no community mode, no problem submission, a remembe
     assert.equal(await page.locator('.mode-btn').count(), 3);
     assert.equal(await text(page, '#play-config'), 'Classic, 60 seconds, easy');
     assert.equal(await page.isVisible('#submit-problem-btn'), false);
+    await context.close();
+});
+
+test('L-22 WP2.6 every mode shows its rules on the 3-2-1 screen before the round', async () => {
+    const { page, context } = await open({ init: NATIVE_APP });
+    const rules = {};
+    for (const mode of ['classic', 'sprint', 'zen']) {
+        await choose(page, mode);
+        await page.click('#start-btn');
+        await page.clock.runFor(300);
+        rules[mode] = await text(page, '#countdown-rules');
+        assert.equal(await page.isVisible('#countdown-rules'), true, mode);
+        await page.clock.runFor(3500);
+        await leaveDialog(page);
+        await page.click('#app-dialog-secondary');
+        await page.waitForSelector('#screen-menu.active');
+    }
+    await page.click('#daily-mode-btn');
+    await page.clock.runFor(300);
+    rules.daily = await text(page, '#countdown-rules');
+    assert.match(rules.classic, /60 s/);
+    assert.match(rules.sprint, /10 questions/);
+    assert.match(rules.zen, /Finish/);
+    assert.match(rules.daily, /20 .*one attempt/);
+    for (const r of Object.values(rules)) assert.ok(r.length <= 90, `short: ${r}`);
+    await context.close();
+});
+
+test('L-23 WP2.6 signed in: the rules say the round is ranked and the clock does not stop', async () => {
+    const { page, context } = await open({ signed: { rpc: {
+        start_game: () => ({ session_id: 's', questions: PROBLEMS(150) }),
+    } } });
+    await page.click('#start-btn');
+    await page.clock.runFor(300);
+    assert.match(await text(page, '#countdown-rules'), /Ranked/);
+    await context.close();
+});
+
+test('L-24 WP2.6 the bot duel shows its rules before it starts', async () => {
+    const { page, context } = await open();
+    await page.click('#duel-btn');
+    await page.clock.runFor(1900);                                    // the bot is found, 3-2-1 begins
+    assert.equal(await page.isVisible('#duel-rules'), true);
+    assert.match(await text(page, '#duel-rules'), /60 seconds/);
     await context.close();
 });
