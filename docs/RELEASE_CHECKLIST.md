@@ -29,7 +29,7 @@ Vier getrennte Reife-Stufen. Eine Stufe gilt erst als erreicht, wenn alle Punkte
   3. `20261203100200_username_filter.sql` (Namensfilter, B-22)
   Danach Advisors erneut (✔ kein ERROR). Die Web-Version mit den neuen Funktionen kommt mit dem Release; die jetzige Produktion ist mit den Migrationen verträglich.
 - [x] Advisors (Security) ohne ERROR (2026-12-03, nach den Migrationen)
-- [ ] Eigenes SMTP für Auth-Mails eingerichtet (Supabase-Standard-SMTP stellt nur an Team-Adressen zu; kostenlose Optionen bewerten)
+- [ ] Eigenes SMTP für Auth-Mails eingerichtet: Entscheidung Domain + Resend (D-028). Schritte: Domain kaufen (Owner) → Resend-Domain anlegen, Region EU (Owner) → DNS-Einträge und DMARC bei Vercel (Agent) → Verify in Resend → SMTP in Supabase (Host `smtp.resend.com`, Port 465, Benutzer `resend`, Passwort = API-Key, Absender `noreply@<domain>`) (Owner) → Test-Registrierung
 - [x] (laut Owner, 2026-12-03) Auth-Redirect-URLs: Site-URL `https://quantquiz.vercel.app`, Redirect `https://quantquiz.vercel.app/` (der Reset-Link nutzt `location.origin + '/'`), später der App-Deep-Link (WP5.4)
 - [x] (laut Owner, 2026-12-03) Auth-Einstellung „Minimum password length“ auf 8 (Client verlangt 8, D-023); E-Mail-Bestätigung an
 - [ ] Auth-Konfiguration ist per MCP nicht lesbar: SMTP, Redirects und Passwortregeln hat der Agent **nicht** geprüft (NOT RUN)
