@@ -83,3 +83,44 @@ test('classic: pause stops the clock, resume gives the paused time back', (t) =>
     t.mock.timers.tick(50_000);
     assert.equal(Game.tick().gameOver, true);
 });
+
+// ── Sprint 2: the end of a round ─────────────────────────────────────────────
+
+test('B-30 the round time stops with the last answer (sprint, daily), not when the result appears', (t) => {
+    for (const mode of ['sprint', 'daily']) {
+        t.mock.timers.reset();
+        t.mock.timers.enable({ apis: ['Date'], now: 1_000_000 });
+        const list = Array.from({ length: mode === 'daily' ? 20 : 10 }, () => q(12, 13));
+        Game.start({ mode, difficulty: 'easy', predefinedQuestions: mode === 'daily' ? list : undefined });
+        let r;
+        do { t.mock.timers.tick(1_000); r = Game.submitAnswer(Game.getCurrentQuestion().answer); } while (!r.gameOver);
+        const atLastAnswer = Game.elapsedSeconds();
+        t.mock.timers.tick(400);                     // the feedback pause before the result screen
+        assert.equal(Game.elapsedSeconds(), atLastAnswer, mode);
+        assert.equal(atLastAnswer, mode === 'daily' ? '20.00' : '10.00', mode);
+    }
+});
+
+test('classic: the round time is exactly the time limit, however late the result is drawn', (t) => {
+    t.mock.timers.enable({ apis: ['Date'], now: 1_000_000 });
+    Game.start({ mode: 'classic', difficulty: 'easy', timeLimit: 30 });
+    t.mock.timers.tick(30_250);                      // the 100 ms poll can come late
+    assert.equal(Game.tick().gameOver, true);
+    t.mock.timers.tick(500);
+    assert.equal(Game.elapsedSeconds(), '30.00');
+});
+
+test('WP2.2 zen: finish() ends the round once and returns its final state', (t) => {
+    t.mock.timers.enable({ apis: ['Date'], now: 1_000_000 });
+    Game.start({ mode: 'zen', difficulty: 'easy' });
+    Game.submitAnswer(Game.getCurrentQuestion().answer);
+    t.mock.timers.tick(5_000);
+    Game.pause();
+    t.mock.timers.tick(60_000);                      // paused in the dialog: does not count
+    const s = Game.finish();
+    assert.equal(s.correct, 1);
+    assert.equal(Game.isRunning(), false);
+    assert.equal(Game.elapsedSeconds(), '5.00');
+    assert.equal(Game.finish(), null, 'a second finish does nothing');
+    assert.equal(Game.submitAnswer(1), null, 'no answers after the end');
+});

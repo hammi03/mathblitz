@@ -41,6 +41,7 @@ const Game = (() => {
             answers:           [],   // every answer given, sent to the server for scoring
             startTime:         Date.now(),
             endsAt:            null,    // classic: when the clock reaches 0 (ms)
+            endedAt:           null,    // when the round ended: the round time stops here
             pausedAt:          null,    // set while the round is paused
             active:            false,
         };
@@ -87,7 +88,7 @@ const Game = (() => {
 
     // ── Clock: timestamps, so a pause shifts them and no time is lost ────────
 
-    function now() { return state.pausedAt ?? Date.now(); }
+    function now() { return state.endedAt ?? state.pausedAt ?? Date.now(); }
 
     // A ranked round cannot be paused: the server times it from start to submit, so a
     // paused client clock would disagree with it (and the score could be rejected)
@@ -104,8 +105,22 @@ const Game = (() => {
         state.pausedAt = null;
     }
 
+    // Ends the round now (Zen "Finish"); null if it had already ended. The time
+    // stops here, so the feedback pause before the result screen does not count.
+    function finish() {
+        if (!state.active) return null;
+        end(now());
+        return snapshot();
+    }
+
     // Leaving a round early: it simply ends, nothing is scored
-    function stop() { state.active = false; state.pausedAt = null; }
+    function stop() { if (state.active) end(now()); }
+
+    function end(at) {
+        state.endedAt  = at;
+        state.active   = false;
+        state.pausedAt = null;
+    }
 
     function isRunning() { return !!state.active; }
     function isPaused()  { return state.pausedAt !== null; }
@@ -143,7 +158,7 @@ const Game = (() => {
         state.questionIdx++;
 
         if (isGameOver()) {
-            state.active = false;
+            end(Date.now());
             return { correct: isCorrect, correctAnswer, pointsEarned, multiplier, leveledUp, gameOver: true, state: snapshot() };
         }
 
@@ -157,7 +172,7 @@ const Game = (() => {
         const msLeft = state.endsAt - Date.now();
         state.timeLeft = Math.max(0, Math.ceil(msLeft / 1000));
         if (msLeft <= 0) {
-            state.active = false;
+            end(state.endsAt);
             return { timeLeft: 0, gameOver: true, state: snapshot() };
         }
         return { timeLeft: state.timeLeft, gameOver: false };
@@ -170,5 +185,5 @@ const Game = (() => {
     function getCurrentQuestion() { return state.currentQ; }
     function snapshot()           { return { ...state }; }
 
-    return { start, submitAnswer, tick, pause, resume, stop, isRunning, isPaused, elapsedSeconds, getCurrentQuestion, snapshot };
+    return { start, submitAnswer, tick, pause, resume, finish, stop, isRunning, isPaused, elapsedSeconds, getCurrentQuestion, snapshot };
 })();
