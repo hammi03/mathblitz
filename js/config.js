@@ -13,3 +13,8 @@ const DUELS_ONLINE = false;
 // (push subscriptions stored + a scheduled sender); until then it would promise
 // something that never arrives.
 const PUSH_REMINDERS = false;
+
+// Community problems are offered on the web only. The mobile app hides the mode until
+// there is a pool of problems and a review process for them (owner decision E4).
+// Capacitor injects window.Capacitor before the page's scripts run.
+const COMMUNITY_MODE = !(window.Capacitor?.isNativePlatform?.());

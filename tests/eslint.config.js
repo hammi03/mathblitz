@@ -8,7 +8,7 @@ const globals = require('globals');
 const appGlobals = {
     // js/config.js
     SUPABASE_URL: 'readonly', SUPABASE_KEY: 'readonly', DUEL_SERVER_URL: 'readonly',
-    DUELS_ONLINE: 'readonly', PUSH_REMINDERS: 'readonly',
+    DUELS_ONLINE: 'readonly', PUSH_REMINDERS: 'readonly', COMMUNITY_MODE: 'readonly',
     // modules
     Analytics: 'readonly', track: 'readonly', DB: 'readonly', Sound: 'readonly',
     Questions: 'readonly', Game: 'readonly', Daily: 'readonly', BotDuel: 'readonly',

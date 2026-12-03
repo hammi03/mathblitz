@@ -488,6 +488,7 @@ const App = (() => {
     // ── Menu ──────────────────────────────────────────────────────────────────
 
     function initMenu() {
+        if (!COMMUNITY_MODE) document.getElementById('community-mode-btn').remove();
         loadPrefs();
 
         document.querySelectorAll('.mode-btn').forEach(btn => {
@@ -606,7 +607,7 @@ const App = (() => {
     // ── Remembered settings ───────────────────────────────────────────────────
 
     const PREFS_KEY  = 'quantquiz_prefs';
-    const MENU_MODES = ['classic', 'sprint', 'zen', 'community'];
+    const MENU_MODES = COMMUNITY_MODE ? ['classic', 'sprint', 'zen', 'community'] : ['classic', 'sprint', 'zen'];
 
     function loadPrefs() {
         try {
@@ -929,7 +930,7 @@ const App = (() => {
             accuracy: answered ? Math.round((state.correct / answered) * 100) : 0,
         });
         if (state.mode === 'daily') track('daily_played');
-        submitBtn.classList.toggle('hidden', !(currentUser && canSubmit(currentXP)));
+        submitBtn.classList.toggle('hidden', !(COMMUNITY_MODE && currentUser && canSubmit(currentXP)));
         setSaveStatus('');
 
         if (!session) {
@@ -958,7 +959,7 @@ const App = (() => {
             updateRankBadge(currentXP);
             if (newRank.name !== oldRank.name) setTimeout(() => UI.showRankUp(oldRank, newRank), 600);
             updateStreakDisplay(res.current_streak);
-            submitBtn.classList.toggle('hidden', !canSubmit(currentXP));
+            submitBtn.classList.toggle('hidden', !(COMMUNITY_MODE && canSubmit(currentXP)));
 
             if (state.mode === 'sprint') {
                 // Show the server-measured time, which is what the leaderboard uses
@@ -1642,7 +1643,7 @@ const App = (() => {
         share.classList.toggle('btn-secondary', !isDaily);
         share.textContent = '↗ Share';
         const again = document.getElementById('play-again-btn');
-        again.classList.toggle('hidden', isDaily);
+        again.classList.toggle('hidden', isDaily || mode === 'community');   // one list each, no replay
         again.textContent = bestToBeat === null || mode === 'zen' ? 'Play again'
                           : mode === 'sprint' ? `Play again · beat ${bestToBeat}s`
                           :                     `Play again · beat ${bestToBeat}`;

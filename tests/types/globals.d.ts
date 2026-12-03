@@ -1,4 +1,4 @@
 // Libraries the app loads from <script> tags; their own types are not part of the check.
 declare const supabase: any;
 declare const io: any;
-interface Window { supabase: any; va?: any; vaq?: any[]; webkitAudioContext?: typeof AudioContext }
+interface Window { Capacitor?: any; supabase: any; va?: any; vaq?: any[]; webkitAudioContext?: typeof AudioContext }

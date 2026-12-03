@@ -404,3 +404,30 @@ test('L-19 B-26 broken data in storage: result and history still open', async ()
     assert.deepEqual(scriptErrors(log), []);
     await context.close();
 });
+
+// ── Community (WP2.5) and rules (WP2.6) ─────────────────────────────────────
+
+test('L-20 WP2.5 web: community mode is offered and plays 20 player problems as practice', async () => {
+    const rows = Array.from({ length: 20 }, () => ({ question_text: '12 × 13', answer: 156 }));
+    const { page, context, log } = await open({ signed: { rest: { community_questions: () => rows } } });
+    await choose(page, 'community');
+    await startRound(page);
+    for (let i = 0; i < 20; i++) await answer(page);
+    await page.waitForSelector('#screen-results.active');
+    assert.equal(await page.isVisible('#play-again-btn'), false);
+    assert.deepEqual(log.rpc, [], 'practice: nothing is submitted');
+    await context.close();
+});
+
+test('L-21 WP2.5 mobile app: no community mode, no problem submission, a remembered community choice falls back to classic', async () => {
+    const { page, context } = await open({ init: () => {
+        window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios' };
+        localStorage.setItem('quantquiz_prefs', JSON.stringify({ mode: 'community', difficulty: 'easy', timeLimit: 60 }));
+    } });
+    await page.click('#options-toggle');
+    assert.equal(await page.locator('#community-mode-btn').count(), 0);
+    assert.equal(await page.locator('.mode-btn').count(), 3);
+    assert.equal(await text(page, '#play-config'), 'Classic, 60 seconds, easy');
+    assert.equal(await page.isVisible('#submit-problem-btn'), false);
+    await context.close();
+});
