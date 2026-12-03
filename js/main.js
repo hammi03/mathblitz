@@ -505,10 +505,10 @@ const App = (() => {
         currentStreak = streak;
         document.getElementById('streak-count').textContent = streak;
         document.getElementById('streak-noun').textContent  = streak === 1 ? 'daily' : 'dailies';
-        document.getElementById('streak-badge').classList.toggle('hidden', !(streak > 0));
+        // The window always shows the streak; it lights up once there is one
         const led = document.getElementById('daily-streak-led');
-        led.textContent = streak > 0 ? streak : '';
-        led.classList.toggle('hidden', !(streak > 0));
+        led.textContent = String(streak > 0 ? streak : 0);
+        led.classList.toggle('dim', !(streak > 0));
     }
 
     // Guests: daily state and streak live in this browser
@@ -1192,6 +1192,9 @@ const App = (() => {
 
     // ── Duel ─────────────────────────────────────────────────────────────────
 
+    // The share key's label: the ↗ stays in the text, drawn as a mark
+    const SHARE_LABEL = '<span class="mark mark-share">↗</span> Share';
+
     // "3 ✓" under a duel score, with the drawn check
     function setCorrectCount(id, n) {
         document.getElementById(id).innerHTML = `${Number(n)} ${UI.mark(true)}`;
@@ -1731,7 +1734,7 @@ const App = (() => {
             const result = await shareOrCopy(text);
             if (result === 'copied') {
                 btn.innerHTML = withMarks('Copied! ✓');
-                setTimeout(() => { btn.textContent = '↗ Share'; }, 2000);
+                setTimeout(() => { btn.innerHTML = SHARE_LABEL; }, 2000);
             }
         });
     }
@@ -1743,7 +1746,7 @@ const App = (() => {
         const share   = document.getElementById('share-btn');
         share.classList.toggle('btn-primary',   isDaily);
         share.classList.toggle('btn-secondary', !isDaily);
-        share.textContent = '↗ Share';
+        share.innerHTML = SHARE_LABEL;
         const again = document.getElementById('play-again-btn');
         again.classList.toggle('hidden', isDaily || mode === 'community');   // one list each, no replay
         again.textContent = bestToBeat === null || mode === 'zen' ? 'Play again'

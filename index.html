@@ -87,7 +87,6 @@
         <div class="rankup-content">
             <div class="rankup-ring" aria-hidden="true"></div>
             <div class="rankup-icon" id="rankup-icon">🥈</div>
-            <div class="rankup-title sr-only">New rank</div>
             <div class="rankup-name" id="rankup-name">Silver</div>
         </div>
     </div>
@@ -172,7 +171,7 @@
                         <span id="rank-badge" class="rank-badge hidden"></span>
                         <span id="user-display-name" class="user-name">—</span>
                     </button>
-                    <button id="sign-out-btn" class="btn-ghost small">Sign out</button>
+                    <button id="sign-out-btn" class="btn-ghost small icon-key" title="Sign out"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr-only">Sign out</span></button>
                 </div>
             </div>
             </div>
@@ -229,10 +228,10 @@
                 <span class="daily-date" id="daily-date-label"></span>
             </span>
             <span class="daily-desc" id="daily-mode-desc">20 questions, the same for everyone</span>
-            <span class="streak-badge hidden" id="streak-badge"><span class="sr-only" id="streak-count">0</span> <span id="streak-noun">dailies</span> in a row</span>
+            <span class="streak-badge" id="streak-badge"><span class="sr-only" id="streak-count">0</span> <span id="streak-noun">dailies</span> in a row</span>
             <span class="daily-badge hidden" id="daily-done-badge">Done</span>
             <!-- The streak in its own window; the plate says what it counts -->
-            <span class="key-window led hidden" id="daily-streak-led" aria-hidden="true"></span>
+            <span class="key-window led dim" id="daily-streak-led" aria-hidden="true">0</span>
         </button>
 
         <button id="duel-btn" class="btn-duel">
@@ -352,7 +351,7 @@
         <div class="result-actions">
             <button id="play-again-btn" class="btn-primary">Play again</button>
             <div class="result-actions-row">
-                <button id="share-btn" class="btn-secondary">↗ Share</button>
+                <button id="share-btn" class="btn-secondary"><span class="mark mark-share">↗</span> Share</button>
                 <button id="submit-problem-btn" class="btn-secondary hidden">Submit a problem</button>
             </div>
             <button id="menu-btn" class="btn-ghost">Menu</button>
@@ -460,14 +459,21 @@
                 <div class="progress-fill" id="duel-progress" style="transition: width 1s linear;"></div>
             </div>
 
-            <div class="question-card">
-                <div class="question" id="duel-question">—</div>
-                <div class="answer-row">
-                    <span class="answer-well"><input type="text" id="duel-input" class="answer-input" placeholder="answer" autocomplete="off" inputmode="numeric" aria-label="Your answer" maxlength="10"></span>
-                    <button id="duel-submit-btn" class="btn-submit">Enter</button>
+            <!-- The same sign as the solo round: problem and answer rows, the verdict under them -->
+            <div class="question-card readout">
+                <div class="readout-row row-problem">
+                    <span class="hud-label" aria-hidden="true">Problem</span>
+                    <div class="row-window problem-window"><div class="question" id="duel-question">—</div></div>
                 </div>
-                <div class="feedback" id="duel-feedback" aria-live="polite">&nbsp;</div>
+                <div class="readout-row row-answer">
+                    <span class="hud-label" aria-hidden="true">Answer</span>
+                    <div class="answer-row">
+                        <span class="answer-well"><input type="text" id="duel-input" class="answer-input" placeholder="answer" autocomplete="off" inputmode="numeric" aria-label="Your answer" maxlength="10"></span>
+                        <button id="duel-submit-btn" class="btn-submit">Enter</button>
+                    </div>
+                </div>
             </div>
+            <div class="feedback" id="duel-feedback" aria-live="polite">&nbsp;</div>
 
             <div class="reaction-bar">
                 <button class="reaction-btn" data-emoji="🔥">🔥</button>

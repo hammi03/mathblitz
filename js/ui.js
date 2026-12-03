@@ -505,9 +505,10 @@ const UI = (() => {
     function showRankUp(oldRank, newRank) {
         const overlay = document.getElementById('rankup-overlay');
         document.getElementById('rankup-icon').textContent = newRank.icon;
-        document.getElementById('rankup-name').textContent = newRank.name;
+        // One heading plate that says what happened (no label above it)
+        document.getElementById('rankup-name').textContent = `Ranked up: ${newRank.name}`;
+        announce(`Ranked up: ${newRank.name}`);
         overlay.classList.add('active');
-        announce(`New rank: ${newRank.name}`);
         Sound.rankUp();
         setTimeout(() => overlay.classList.remove('active'), 2800);
     }

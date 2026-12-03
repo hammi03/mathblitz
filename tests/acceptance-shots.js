@@ -72,6 +72,7 @@ async function startRound(page) {
             await open(app, server.url + '/');
             await shot(page, 'menu-guest');
             await page.click('#options-toggle');
+            await page.waitForTimeout(350);           // the chevron turns in 0.2 s (real time, not the fake clock)
             await shot(page, 'menu-options');
             await page.click('#options-toggle');
 

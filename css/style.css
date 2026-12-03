@@ -501,7 +501,6 @@ h2 {
 .key-window.dim { color: var(--led-dim); }
 .daily-card { padding-right: 5.8rem; }
 .daily-card .key-window { position: absolute; right: 0.6rem; top: 50%; transform: translateY(-50%); }
-.daily-card:not(:has(.key-window:not(.hidden))) { padding-right: 0.8rem; }
 
 /* Options: difficulty, folded away */
 .options {
@@ -632,6 +631,9 @@ h2 { color: var(--muted); }
 @media (hover: hover) { .btn-ghost:hover { background: var(--surface); } }
 .btn-ghost:active { background: var(--surface-2); }
 .btn-ghost.small { min-height: 44px; padding: 0.3rem 0.75rem; font-size: 0.95rem; }
+/* A key with a drawn symbol instead of a word (Sign out): 44 px square, the word for screen readers */
+.btn-ghost.icon-key { display: inline-flex; align-items: center; justify-content: center; width: 44px; padding: 0; }
+.icon-key svg { width: 22px; height: 22px; }
 
 /* ── Best score ── */
 .best-label { color: var(--muted); font-size: 0.9rem; display: flex; align-items: baseline; gap: 0.4rem; }
@@ -934,6 +936,10 @@ input::placeholder { color: var(--ink-muted); opacity: 1; }
     -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 8.6l3.6 3.6 7.4-8.4' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
             mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 8.6l3.6 3.6 7.4-8.4' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
+.mark-share {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 11.5l7-7M6 4.5h5.5V10' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 11.5l7-7M6 4.5h5.5V10' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
 .mark-no {
     -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.8 3.8l8.4 8.4m0-8.4l-8.4 8.4' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E");
             mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.8 3.8l8.4 8.4m0-8.4l-8.4 8.4' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E");
@@ -958,7 +964,7 @@ input::placeholder { color: var(--ink-muted); opacity: 1; }
     }
     .answer-row .btn-submit { display: none; }   /* the pad has its own Enter */
     /* The problem window takes the height between the readouts and the pad */
-    #duel-active .question-card { flex: 1 1 auto; justify-content: center; max-height: 22rem; }
+    #duel-active .readout { flex: 0 1 auto; }
     /* The problem window grows on tall phones (up to a limit); any other slack sits above the pad */
     #screen-game .readout { flex: 0 1 auto; }
     .row-problem { min-height: 4.2rem; height: clamp(4.2rem, 100dvh - 37rem, 10rem); }
@@ -1223,9 +1229,7 @@ input::placeholder { color: var(--ink-muted); opacity: 1; }
 /* ── Streak + rank plates ── */
 .user-left { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
 .streak-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
+    display: inline-block;     /* plain text line: "dailies in a row" (the count is in the window) */
     font-family: var(--font-plate);
     font-size: 0.95rem;
     font-weight: 800;
@@ -1315,12 +1319,6 @@ input::placeholder { color: var(--ink-muted); opacity: 1; }
    the name stays readable for screen readers */
 @media (max-width: 440px) {
     .user-info .user-name {
-        position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
-    }
-}
-/* Signed in, the plate holds sound, rank and Sign out: on phones the Q window alone is the brand */
-@media (max-width: 420px) {
-    .menu-header:has(#user-loggedin:not(.hidden)) .logo-word {
         position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
     }
 }
@@ -1859,25 +1857,16 @@ input::placeholder { color: var(--ink-muted); opacity: 1; }
     animation: plateDrop 0.45s cubic-bezier(0.2, 0.9, 0.25, 1) both;
 }
 .rankup-ring, .rankup-icon { display: none; }
-.rankup-title {
-    padding: 0.45rem 0.8rem;
-    background: var(--inset);
-    color: var(--led);
-    font-family: var(--font-plate);
-    font-weight: 800;
-    font-size: 1.05rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-}
 .rankup-name {
     padding: 0.7rem 1rem 0.8rem;
     background: var(--plate);
     color: var(--ink);
     font-family: var(--font-plate);
     font-weight: 800;
-    font-size: 3rem;
-    line-height: 1;
+    font-size: 2.3rem;
+    line-height: 1.05;
     letter-spacing: 0.03em;
+    text-align: center;
     text-transform: uppercase;
 }
 @keyframes plateDrop {
