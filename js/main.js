@@ -1671,12 +1671,39 @@ const App = (() => {
     // ── Profile modal ─────────────────────────────────────────────────────────
 
     function initProfileModal() {
-        document.getElementById('profile-close-btn').addEventListener('click', () => {
-            document.getElementById('profile-modal').classList.remove('active');
+        const close = () => document.getElementById('profile-modal').classList.remove('active');
+        document.getElementById('profile-close-btn').addEventListener('click', close);
+        document.getElementById('account-btn').addEventListener('click', () => {
+            if (currentUser) showProfile(currentUsername);
+        });
+        document.getElementById('profile-delete-btn').addEventListener('click', () => {
+            close();
+            confirmDeleteAccount();
         });
     }
 
+    // Account deletion (WP3.3): two steps, keeping the account is the main button
+    async function confirmDeleteAccount() {
+        if (!currentUser) return;
+        const choice = await UI.dialog({
+            title:     'Delete your account?',
+            body:      'Your account, scores, XP and streaks are deleted for good and your username becomes free. ' +
+                       'This cannot be undone.',
+            primary:   'Keep my account',
+            secondary: 'Delete account',
+        });
+        if (choice !== 'secondary') return;
+        try {
+            await DB.deleteAccount();
+            UI.toast('Your account has been deleted.');
+        } catch {
+            UI.toast("Couldn't delete your account. Check your connection and try again.");
+        }
+    }
+
     async function showProfile(username) {
+        const own = !!currentUser && username === currentUsername;
+        document.getElementById('profile-delete-btn').classList.toggle('hidden', !own);
         document.getElementById('profile-username').textContent = username;
         document.getElementById('profile-xp').textContent      = '...';
         document.getElementById('profile-streak').textContent  = '...';

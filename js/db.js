@@ -72,6 +72,15 @@ const DB = (() => {
         return data;
     }
 
+    // Deletes the signed-in player's account and everything stored with it (WP3.3);
+    // the session on this device is dropped afterwards, the user no longer exists.
+    async function deleteAccount() {
+        if (!_client) throw new Error('Supabase not configured');
+        const { error } = await withTimeout(_client.rpc('delete_account'));
+        if (error) throw error;
+        await _client.auth.signOut({ scope: 'local' });
+    }
+
     async function signOut() {
         if (!_client) return;
         const { error } = await _client.auth.signOut();
@@ -245,7 +254,7 @@ const DB = (() => {
 
     return {
         isConfigured: SUPABASE_CONFIGURED,
-        signUp, signIn, signOut, getUser, getProfile, onAuthChange,
+        signUp, signIn, signOut, deleteAccount, getUser, getProfile, onAuthChange,
         requestPasswordReset, updatePassword, authLink: AUTH_LINK,
         getAccessToken, isUsernameAvailable,
         startGame, startDaily, submitGame,

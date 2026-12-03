@@ -278,3 +278,58 @@ test('S-41 get_daily_questions uses up no attempt and opens nothing else to gues
     assert.match(await errorOf(d.as(null, 'select * from daily_challenges')), /permission denied/);
     assert.match(await errorOf(d.as(null, `select _gen_questions('mixed', 20)`)), /permission denied/);
 });
+
+// ── Migration: account deletion (WP3.3, B-10) ───────────────────────────────
+
+async function footprint(uid) {
+    const [r] = await d.admin(`select
+        (select count(*)::int from auth.users       where id = $1)      users,
+        (select count(*)::int from auth.identities  where user_id = $1) identities,
+        (select count(*)::int from profiles         where id = $1)      profiles,
+        (select count(*)::int from scores           where user_id = $1) scores,
+        (select count(*)::int from daily_scores     where user_id = $1) dailies,
+        (select count(*)::int from game_sessions    where user_id = $1) sessions,
+        (select count(*)::int from community_questions where submitted_by = $1) problems`, [uid]);
+    return r;
+}
+
+async function playEverything(uid) {
+    const s = await start(uid);
+    await ageSession(s.session_id, 30);
+    await submit(uid, s.session_id, s.questions.map(product));
+    await start(uid, 'classic', 'easy', 60);                            // left open
+    await call(uid, 'start_daily()');
+    await d.admin('update profiles set total_xp = 3000 where id = $1', [uid]);
+    await d.as(uid, 'select submit_community_question(21, 34)');
+}
+
+test('S-50 delete_account removes the caller completely and nobody else', async () => {
+    const gone = await d.signUp('leaving_user');
+    const stays = await d.signUp('staying_user');
+    await playEverything(gone);
+    await playEverything(stays);
+    const before = await footprint(stays);
+    assert.deepEqual(await footprint(gone), { users: 1, identities: 1, profiles: 1, scores: 1, dailies: 1, sessions: 3, problems: 1 });
+
+    await d.as(gone, 'select delete_account()');
+
+    assert.deepEqual(await footprint(gone), { users: 0, identities: 0, profiles: 0, scores: 0, dailies: 0, sessions: 0, problems: 0 });
+    assert.deepEqual(await footprint(stays), before, 'the other account is untouched');
+    // A submitted problem stays (it has no personal data) but loses the link to the account
+    assert.equal((await d.admin(`select count(*)::int n from community_questions where question_text = '21 × 34' and submitted_by is null`))[0].n, 1);
+    assert.equal((await d.as(null, `select username_available('leaving_user') as r`))[0].r, true, 'the name is free again');
+});
+
+test('S-51 delete_account: guests cannot call it, and it only ever deletes the caller', async () => {
+    assert.match(await errorOf(d.as(null, 'select delete_account()')), /permission denied/);
+    const [fn] = await d.admin(`select pronargs from pg_proc where proname = 'delete_account'`);
+    assert.equal(fn.pronargs, 0, 'no parameter: there is no way to name another account');
+});
+
+test('S-52 a deleted player\'s open session token can do nothing afterwards', async () => {
+    const uid = await d.signUp('ghost_token');
+    const s = await start(uid);
+    await d.as(uid, 'select delete_account()');
+    assert.match(await errorOf(submit(uid, s.session_id, s.questions.map(product))), /invalid_session/);
+    assert.match(await errorOf(call(uid, 'start_daily()')), /violates foreign key|not_authenticated|daily/);
+});

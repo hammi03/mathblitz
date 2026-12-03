@@ -76,6 +76,7 @@
                     </div>
                 </div>
             </div>
+            <button type="button" id="profile-delete-btn" class="btn-text danger hidden">Delete account</button>
             <button id="profile-close-btn" class="btn-ghost">Close</button>
         </div>
     </div>
@@ -166,8 +167,10 @@
                     <button id="sign-in-menu-btn" class="btn-ghost small">Sign in</button>
                 </div>
                 <div id="user-loggedin" class="user-info hidden">
-                    <span id="rank-badge" class="rank-badge hidden"></span>
-                    <span id="user-display-name" class="user-name">—</span>
+                    <button type="button" id="account-btn" class="account-btn" title="Your account">
+                        <span id="rank-badge" class="rank-badge hidden"></span>
+                        <span id="user-display-name" class="user-name">—</span>
+                    </button>
                     <button id="sign-out-btn" class="btn-ghost small">Sign out</button>
                 </div>
             </div>
