@@ -1,0 +1,3 @@
+# Impeccable runtime files that are not project decisions
+hook.cache.json
+review/

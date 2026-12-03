@@ -1,60 +1,86 @@
-# QuantQuiz – Design-System „Arcade Night“
+# QuantQuiz – Design-System „Totem“
 
-Stand 2026-12-03. **Die einzige Quelle der Werte ist der `:root`-Block in `css/style.css`.** Dieses Dokument erklärt Rollen und Regeln und wiederholt Werte nur zur Orientierung. Die Herleitung und Akzeptanzkriterien stehen in `docs/specs/ARCADE_DESIGN_SPEC.md` (F-01–F-06).
+Stand 2026-12-04 (Sprint 4.1, WP4.1.3 und Finish-Review WP4.1.4). Ersetzt „Arcade Night“ (D-037). **Die einzige Quelle der Werte ist der `:root`-Block in `css/style.css`.** Dieses Dokument erklärt Rollen und Regeln und nennt Werte nur zur Orientierung. Die Richtungsvorgabe steht in `.impeccable/surfaces/index-html.md`, der Produktkontext in `PRODUCT.md`, der vom Owner genehmigte Prototyp in `docs/design/totem/`. Funktionale Akzeptanzkriterien (Combo, Score-Pops, Reduced Motion, Share-Karte auf Tokens, Icons) stehen weiter in `docs/specs/ARCADE_DESIGN_SPEC.md` (F-02–F-06); deren Farben, Schriften und Radien gelten nicht mehr.
 
 ## Leitidee
 
-Ein kleines Arcade-Spiel bei Nacht, kein Lerntool: dunkler Indigo-Grund, kräftige gesättigte Akzente, dicke runde Formen, taktile Buttons mit festem „Sockel“, federnde Bewegung, große Ziffern. **Frage und Eingabe haben immer den höchsten Kontrast und die größte Fläche.** Effekte spielen am Rand der Aufmerksamkeit und stören nie das Rechnen.
+Ein Instrument statt einer App mit Karten: ein emailliertes Preisschild mit Siebensegment-Fenstern, wie an einer Tankstelle. **Weiße Schilder benennen, schwarze Fenster zeigen Zahlen, Stahl- und Pumpentasten handeln.** Jede Zahl hat ein festes Fenster, in dem nur die Segmente wechseln; nichts springt, nichts leuchtet. Die Aufgabe hat immer das größte Fenster.
 
-Bewusst vermieden: generische Dashboard-Karten, willkürliche Verläufe, Glow-Teppiche, Glassmorphism, Deko-Animationen im Eingabefluss.
+Bewusst vermieden: dunkle Neon-Karten, Glow, Verläufe, Glassmorphism, die Kennzahl-Kachel-Schablone, Emoji als Icons.
+
+## Bauteile
+
+| Bauteil | Aussehen | Wofür |
+|---|---|---|
+| Gehäuse | Emaille-Blau `--bg`, vertieft `--surface`, `--surface-2` | Seite, Streifen, ruhige Tasten |
+| Schild (Plate) | `--plate` mit `--ink`, Barlow Condensed 800, Versalien | Namen: Modus, Label, Titel, Dialoge, Toast |
+| Fenster (Window) | `--inset` mit `--shadow-well` | jede Zahl, die Aufgabe, die Antwort |
+| LED | DSEG7 Classic in `--led`, darunter die unbeleuchteten Segmente `--led-ghost` | Ziffern; `--led-dim` = an, aber nicht gewählt; `--led-red` = Fehler, verpasst, letzte 10 s. Andere Segmentfarben gibt es nicht |
+| Stahltaste | `--steel`, sichtbare Kante `border-bottom: 4px var(--steel-edge)`, weicher Schatten `--shadow-key` | Ziffern, Daily, Duell, Sekundäraktionen |
+| Pumpentasten | Gelb `--pump` = Clear · Grün `--go` = Start, Enter, Play again · Rot `--alarm` = neuer Bestwert | Hauptaktionen |
+| Ruhige Taste | Umriss `--hairline-2` auf Emaille | Quit, Back, Menu, Sign in |
+| Lampe | runder Punkt, aus = `--inset`, an = `--spark` | Tagesziel, Combo-Fortschritt, Suche im Duell |
+| Tastenfenster | kleines Fenster in einer Stahltaste (`.key-window`) | Daily: Streak; Duell: 60 |
+| Marke | gezeichneter Haken/Kreuz (`.mark`, CSS-Maske in der Textfarbe), die Glyphe ✓/✗ bleibt im Text | Urteil, Duell-Zähler, Verlauf, Statusmeldungen; Share-Karte als Canvas-Striche |
+| Bot-Schild | kleines Tinten-Schild „Bot“ (`.bot-tag`), 🤖 bleibt im Text | Bot-Name im Duell |
+
+Gedrückt sinkt eine Taste um 3 px, die Kante wird 1 px. Schatten haben immer Versatz und Unschärfe; harte Versatzschatten gibt es nicht.
 
 ## Farbrollen
 
-| Token | Rolle | Regel |
-|---|---|---|
-| `--bg` `#15102E` | Seitengrund | – |
-| `--surface` / `--surface-2` | Karten / erhöhte Flächen | Karten nur, wo sie gruppieren |
-| `--inset` | Eingabefelder | dunkelste Fläche, maximaler Kontrast zur Ziffer |
-| `--text` / `--muted` | Text / Zweittext | Zweittext ≥ 4,5:1 auf allen Flächen |
-| `--hit` | richtig, primäre Aktion | Text darauf: `--bg` |
-| `--miss` | falsch | nur für Fehler, nie dekorativ |
-| `--spark` | Streak, Bonus, Zeit läuft ab | – |
-| `--duel` | Gegner, Info | – |
-| `--violet` | Ränge, sekundärer Akzent | – |
-| abgeleitete `rgba()` | Linien, Glows, Scrims | im Kommentar dem Basis-Token zugeordnet |
+| Token | Rolle |
+|---|---|
+| `--bg` `#1C4692` | Emaille, Seitengrund; Manifest und `theme-color` |
+| `--text` / `--muted` | Schrift auf Emaille (8,1:1 / 6,4:1) |
+| `--hit` / `--miss` | richtig / Fehler **auf Emaille** (z. B. Speicherstatus) |
+| `--hit-ink` / `--miss-ink` / `--warn-ink` | richtig / Fehler / Warnung **auf Schildern** (Dialoge, Auth, Submit) |
+| `--spark` | Bernstein: gewählter Modus, Lampen, Fokusring, Warnungen |
+| `--duel` | der Gegner |
+| `--violet` | Ränge (Altlast, auf Emaille noch zulässig) |
+| `--rank-bronze/-silver/-silver2/-gold` | Rangschilder, Schrift `--ink` |
+| abgeleitete `rgba()` | Linien, Scrims, Schatten; im Kommentar dem Basis-Token zugeordnet |
 
-Es gibt keine Alias-Tokens mehr (Sprint 4). JS setzt Farben nur über Rollen-Tokens (`var(--hit)`, `var(--miss)`, `var(--spark)`, `var(--duel)`); `tokens.test.js` prüft, dass jedes benutzte Token definiert ist und keines auf sich selbst verweist. Die Share-Karte liest Farben und Schriften zur Laufzeit aus `:root`.
+`contrast.test.js` prüft jedes benutzte Paar auf ≥ 4,5:1 (Schilder, Fenster, Tasten, Rangschilder). Bernstein steht nie auf `--surface-2`. JS setzt Farben nur über Tokens; `tokens.test.js` prüft, dass jedes Token definiert ist.
 
 ## Typografie
 
-- UI und Fließtext: **Atkinson Hyperlegible Next** (Lesbarkeit, variable Stärke 400–800).
-- Zahlen und Titel: **Lilita One** (rund, kräftig, eine Stärke; `font-synthesis: none`, nie künstlich fett).
-- Ziffern im Spiel mit `font-variant-numeric: tabular-nums`, damit beim Zählen nichts springt.
-- Aufgabe `a × b` mit echtem Multiplikationszeichen (U+00D7), Zahlen ohne Tausenderpunkte.
+- **DSEG7 Classic** (OFL, 5 KB) für Ziffern, über `unicode-range` nur 0–9, Minus, Punkt, Doppelpunkt, Leerzeichen. Alles andere (Einheiten wie „s“, „pts“, „%“, „×“) fällt auf Barlow Condensed zurück. Zahlen bleiben echter Text, für Tests und Screenreader.
+- **Barlow Condensed** 600/800 (+ 800 kursiv für die Wortmarke) für Schilder, Tasten, Titel.
+- **Barlow** 400/600 für Fließtext (Dialoge, Rechtstexte).
+- Unbeleuchtete Segmente: `ui.js` schreibt den Text jeder `.led` mit allen Ziffern als „8“ in `data-ghost`; CSS zeichnet ihn dahinter (`content: attr(data-ghost) / ""`, für Screenreader leer). Ein `MutationObserver` hält ihn aktuell. Das Antwortfeld hat ein festes „8888888“ dahinter.
+- Aufgabe: `UI.renderProblem()` setzt zwei Fenster-Zahlen und das Rechenzeichen als kleines Schild; `textContent` bleibt „a × b“. `data-digits` (Stellenzahl) wählt die Schriftgröße in Container-Einheiten, damit auch 2999 × 2998 ins Fenster passt.
 
 ## Form und Bewegung
 
-- Radien: `--r-lg` 24 px (Karten, Modals), `--r-md` 18 px (Buttons, Kacheln), `--r-sm` 10 px (Pills, Inputs).
-- Buttons haben einen festen Sockel (`box-shadow 0 6px 0`) und sinken beim Drücken (`translateY`).
-- Federkurve `--spring` für Einblendungen, 120–400 ms. Länger dauern nur Konfetti und das Hochzählen des Scores.
-- `prefers-reduced-motion: reduce` schaltet Animationen und Übergänge vollständig ab; Score-Pops und Konfetti entfallen (V-04, D-033).
-- Hover-Effekte nur unter `@media (hover: hover)` (D-034).
+- Radien: `--r-lg` 8 px (Fenster, Dialoge), `--r-md` 6 px (Schilder, Tasten), `--r-sm` 4 px (kleine Schilder, Lampen).
+- Bewegung ist Schalten, nicht Federn: `steps()` für Blinken (Countdown-Selbsttest, letzte 5 Sekunden, Bestwert dreimal aus und an), kurze Übergänge ≤ 0,3 s.
+- `prefers-reduced-motion: reduce` schaltet alle Animationen und Übergänge ab; Score-Pops und Splitter entfallen (V-04, D-033). Hover nur unter `@media (hover: hover)` (D-034).
 
 ## Feedback
 
-- Richtig: Leuchtring um die Karte, Score-Pop mit Combo-Faktor an der oberen linken Kartenkante, Gegenstück zum Combo-Reiter (höchstens 3 gleichzeitig, verdeckt keine HUD-Zahl und keine Aufgabe), Ton, Haptik.
-- Falsch: Shake der Eingabe, Auflösung „✗ Wrong, it's N (a × b)“ mit der Aufgabe, zu der sie gehört; die Zeile bleibt stehen, bis die nächste Antwort getippt wird (D-032). Ton, Haptik. Die Bedeutung steckt nie nur in der Farbe.
-- Combo: Reiter an der Kartenkante mit Multiplikator und drei Punkten bis zur nächsten Stufe; ab ×2 in `--hit`.
-- Laden: Wartet eine Runde auf ihre Aufgaben, zeigt die Karte „…“ und „Loading problems…“ (`aria-busy`).
-- Haptik nur über `Sound.vibrate`, das in der App auf die native Haptik geht (Sprint 5).
+- Richtig: Aufgaben- und Score-Fenster pulsieren einmal mit einem Bernsteinrahmen (`steps`), Score-Pop als kleine Anzeige links im Antwortfenster (höchstens 3), Urteilsschild „✓ Correct +N“ unter der Tafel, Ton, Haptik.
+- Falsch: das Antwortfenster ruckt, die Eingabe steht in `--led-red`, Schild „✗ Wrong, it's N (a × b)“ bleibt bis zur nächsten Eingabe (D-032); ein noch sichtbarer Score-Pop verschwindet. Bedeutung immer über Marke und Text, nie nur Farbe; keine grünen oder roten Fensterrahmen.
+- Combo: Multiplikator-Schild und drei Lampen links im Score-Fenster; ab ×2 leuchtet das Schild.
+- Zeit: Fenster in `--led`, letzte 10 s `--led-red`, letzte 5 s Blinken. Sprint/Daily zeigen „Done 4/10“ im selben Fenster; eine eigene Balkenanzeige hat nur das Duell.
+- Neuer Bestwert: rotes Titelschild „New best!“, die Zahl blinkt dreimal wie eine Uhr nach Stromausfall, Segment-Splitter in den LED-Farben fliegen heraus.
+- Rang-Aufstieg: ein Überschrift-Schild „Ranked up: Silver II“ fällt herunter; derselbe Satz geht an die Live-Region.
+
+## Bildschirme
+
+- Menü: Markenschild (Q-Fenster, Wortmarke, Ton, Konto), Tagesstreifen (Lampen + Tagesfenster), Modus-Zeilen (Schild + Fenster; gewählt = Bernstein-Schild mit Lampe vor dem Namen, Fenster hell), Zeittasten, grüne Play-Taste mit Bestwert-Fenster, Daily-Taste (Streak-Fenster) und Duell-Taste (Fenster 60), Schwierigkeit eingeklappt.
+- Runde: Tastenreihe (Quit, Finish, Ton) oben, darunter die Tafel: je Zeile ein Schild (31 %, 29 % unter 380 px) und ein Fenster – TIME, PROBLEM (größtes Fenster, wächst auf hohen Handys), ANSWER, SCORE (Streak und Level als zweite Zeile auf dem Schild). Urteilsschild darunter, Numpad in Daumenreichweite; auf hohen Handys werden Zeilen und Tasten höher statt eine Lücke zu lassen.
+- Ergebnis: Titelschild mit Urteil links und Modus rechts (kein Eyebrow), Score-Fenster, Kennzahlen als Zeilen (Schild 34 %), MISSED in roten Segmenten, sobald etwas verpasst ist. Profil: der Name ist der Titel („Profile“ nur für Screenreader). Zerstörende Aktionen („Give up“, „Delete account“) in `--miss-ink`.
+- Duell: dieselben PROBLEM- und ANSWER-Zeilen wie die Runde, darüber YOU/VS/BOT-Fenster und die Zeitbalkenanzeige.
+- Verlauf, Leaderboard, Duell: jede Zahl im Fenster, jeder Name auf einem Schild; beide Duell-Scores bernsteinfarben, die Namensschilder sagen, wer wer ist. Leaderboard: Platz-Fenster, Namensschild (eigene Zeile Bernstein), Ergebnis-Fenster mit Einheit.
+- Share-Karte (`js/share-card.js`), Icons und OG-Bild (`tests/make-icons.js`) nutzen dieselben Tokens und Schriften. Marke: ein Siebensegment-„Q“ (beleuchtete 0 mit Schwanzsegment) in einem schwarzen Fenster.
 
 ## Layout und Bedienung
 
-- Mobil zuerst, Inhalt höchstens 460 px breit und zentriert, Safe Areas über `env()`.
-- Touch-Ziele mindestens 44×44 px. Das Numpad liegt in Daumenreichweite und erscheint bei grobem Zeiger. In der App erscheint es immer, damit keine OS-Tastatur aufspringt (Sprint 4/5).
-- Kein horizontales Scrollen bei 320, 360, 390 und 768 px Breite (Layout-Test).
-- Fokus-Management über `UI.focusHeading`. Nicht aktive Screens sind `inert`. Dialoge folgen den ARIA-Mustern.
+- Mobil zuerst, Inhalt höchstens 460 px breit, Safe Areas über `env()`.
+- Touch-Ziele mindestens 44×44 px; Numpad nur bei grobem Zeiger, in der App immer (D-036).
+- Kein horizontales Scrollen bei 320, 360, 390 und 768 px (Layout-Test). Die Wortmarke bleibt auf jeder Breite sichtbar (unter 340 px kleiner); angemeldet ist Sign out eine Symboltaste, damit sie Platz hat.
+- Fokus über `UI.focusHeading`, inaktive Screens `inert`, Fokusring Bernstein.
 
-## Offene Punkte (Sprint 4, vor der Owner-Abnahme E8)
+## Abnahme
 
-Umgesetzt in Sprint 4 (`2d3e20d`–`b0232a2`). Numpad: Ziffern, „C“ (Clear), ⌫ und Enter, keine Minus-Taste (D-031). **Abnahme:** Screenshot-Set aller Hauptscreens (390×844 und 360×640), erzeugt mit `cd tests && node acceptance-shots.js` → `tests/screenshots/acceptance/`; STOPP bis zur Freigabe durch den Owner (E8).
+Screenshot-Set: `cd tests && node acceptance-shots.js` → `tests/screenshots/acceptance/` (390×844, 360×640); `VP=320x568` und `VP=1440x900` (Desktop, Maus) für die übrigen Größen. STOPP bis zur visuellen Freigabe durch den Owner (E8).

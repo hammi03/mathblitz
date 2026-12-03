@@ -1,7 +1,7 @@
 # QuantQuiz – Produktspezifikation Version 1.0
 
 Stand 2026-12-03 · verbindlich nach Owner-Freigabe vom 2026-12-03 (Entscheidungen E1–E11 in `docs/DECISIONS.md`).
-Design-Details (Tokens, Feedback, Share-Karte, Icons) stehen in `docs/specs/ARCADE_DESIGN_SPEC.md` (F-01–F-06). Diese gelten als Teil der Spec.
+Design: „Totem“ nach `docs/DESIGN_SYSTEM.md` (seit Sprint 4.1, D-037). Die funktionalen Kriterien aus `docs/specs/ARCADE_DESIGN_SPEC.md` gelten weiter als Teil der Spec: F-01 ohne die Startwerte und die Typografie aus Abschnitt 6 (AK-01.1–01.7: Tokens nur im `:root`, AA-Kontrast, IDs nur mit JS, kein Überlauf bei 320/360/390/768, selbst gehostete Schriften mit OFL, Manifest und `theme-color`, SW-Cache) sowie F-02–F-06 (Combo, Score-Pops, Reduced Motion, Share-Karte auf Tokens, Icons); Farben, Schriften und Radien ersetzt Totem.
 
 ## 1. Produkt
 
@@ -25,7 +25,7 @@ QuantQuiz ist eine schnelle Kopfrechen-Challenge: Multiplikation unter Zeitdruck
 | U-12 | Teilen | Text und Bild (1080×1350) über das native Share-Sheet |
 | U-13 | Sound und native Haptik | Sound abschaltbar; Haptik über die native API (iOS und Android) |
 | U-14 | Offline-Gastmodus | Classic, Sprint, Zen, Bot-Duell, Übungs-Daily ohne Netz |
-| U-15 | Arcade-Night-Oberfläche | vollständig nach F-01–F-06 |
+| U-15 | Totem-Oberfläche | vollständig nach `docs/DESIGN_SYSTEM.md`; funktional F-01 (ohne Startwerte und Typografie aus Abschnitt 6) und F-02–F-06; visuelle Owner-Abnahme E8 |
 | U-16 | iOS-/Android-App | Capacitor-Hülle um die Web-App (E5) |
 
 **Bedingt:** Der Community-Modus (bestehend, nur Web) ist in der App **ausgeblendet** (E4), bis ein ausreichender Aufgabenpool und ein sicherer Freigabeprozess existieren. Der Code bleibt erhalten.

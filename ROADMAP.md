@@ -61,6 +61,15 @@ Ziel: eine nachweislich korrekte, einheitliche Multiplikations-Engine und faire 
 | WP4.5 | Numpad-Qualität (u. a. Minus-Taste, B-27), Zahleneingabe in der App ohne OS-Tastatur | Touch-Ziele ≥ 44 px; kein Layout-Sprung · ✅ `1e1cd9b` (`numpad.test.js`) |
 | WP4.6 | Screenshot-Set und **visuelle Owner-Abnahme (E8)** | Set: `tests/acceptance-shots.js` → `tests/screenshots/acceptance/`; Funde behoben `385b95e`, `b0232a2`, Review `801253d` · 🛑 Freigabe des Owners offen |
 
+## Sprint 4.1 – Gestalterische Neuausrichtung „Totem“ ✅ technisch · 🛑 wartet auf visuelle Owner-Abnahme (E8)
+
+| WP | Inhalt | AK |
+|---|---|---|
+| WP4.1.1 | Kritischer Design-Audit der bestehenden App | ✅ veröffentlicht (private Seite für den Owner) |
+| WP4.1.2 | Drei grundverschiedene Richtungen als klickbare Prototypen (Menü, Runde mit Numpad, Ergebnis, Leaderboard) | ✅ A „Oche“, B „Finish“, C „Totem“; Owner wählt C (D-037) |
+| WP4.1.3 | Totem in der ganzen App: alle Modi, Menüs, Dialoge, Auth, Verlauf, Leaderboard, Ergebnis, Duell, Share-Karte, Icons, OG-Bild; Design-System und Spec | ✅ `5014fbb` + Review-Fixes; 233/233 grün; Teständerungen begründet (D-037) |
+| WP4.1.4 | Abschlussprüfung: Detektor, Finish-Review, Spec-Review, Screenshot-Set | ✅ `77ec9ac`, `c8ba3be`, `25b81a8` + Spec-Review-Fixes; 239/239 grün; Details in `docs/HANDOFF.md` |
+
 ## Sprint 5 – Capacitor und native Integration ⏳ 🛑
 
 | WP | Inhalt | AK |
@@ -71,7 +80,7 @@ Ziel: eine nachweislich korrekte, einheitliche Multiplikations-Engine und faire 
 | WP5.4 | Deep Link für den Passwort-Reset | Dokumentierter Ablauf; NOT RUN ohne Gerät |
 | WP5.5 | Android-Debug-Build lokal | APK baut |
 | WP5.6 | `codemagic.yaml` für iOS und Android (vorbereitet, nicht angestoßen) | Workflow vollständig, Geheimnisse nur in Codemagic |
-| WP5.7 | App-Icons und Splash aus den Arcade-Icons | alle Größen erzeugt |
+| WP5.7 | App-Icons und Splash aus den Totem-Icons | alle Größen erzeugt |
 
 ## Sprint 6 – QA, Härtung, Release-Vorbereitung ⏳
 
