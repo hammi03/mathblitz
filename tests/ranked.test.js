@@ -43,3 +43,13 @@ test('practice rounds (not ranked) keep the pausable clock', (t) => {
     assert.equal(Game.tick().timeLeft, 60);
     assert.equal(Game.snapshot().ranked, false);
 });
+
+test('B-23 ranked classic: past the 150 server problems the round goes on with local ones, which submit_game rejects', (t) => {
+    t.mock.timers.enable({ apis: ['Date'], now: 1_000_000 });
+    Game.start({ mode: 'classic', difficulty: 'easy', timeLimit: 90, predefinedQuestions: list(150), ranked: true });
+    for (let i = 0; i < 150; i++) assert.equal(Game.submitAnswer(1).gameOver, false);   // wrong answers count too
+    assert.equal(Game.snapshot().answers.length, 150);
+    assert.notEqual(Game.getCurrentQuestion(), undefined, 'a local problem follows');
+    Game.submitAnswer(1);
+    assert.equal(Game.snapshot().answers.length, 151);   // > 150 → submit_game: too_many_answers
+});

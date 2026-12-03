@@ -157,7 +157,7 @@ test('SQL _gen_questions uses the same ranges, the same daily mix and the same p
     assert.equal(Q.STREAK_BONUS_EVERY, 3);
 });
 
-test('a signed-in classic game gets more problems than anyone can plausibly answer (B-23)', () => {
+test('B-23 part 1: a signed-in classic game has more problems than submit_game accepts as plausible correct answers', () => {
     const count  = Number(/case when p_mode = 'sprint' then 10 else (\d+) end/.exec(SQL)[1]);
     const limits = /p_time_limit not in \(([\d, ]+)\)/.exec(SQL)[1].split(',').map(Number);
     const minSecLine = /min_sec := case s\.difficulty (.*) end;/.exec(SQL)[1];

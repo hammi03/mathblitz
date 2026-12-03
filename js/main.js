@@ -854,7 +854,7 @@ const App = (() => {
         session_expired:    'Score not saved: the game took too long to submit.',
         finished_too_early: 'Score not saved: the game ended too early.',
         incomplete:         'Score not saved: not all questions were answered.',
-        too_many_answers:   'Score not saved: invalid game data.',
+        too_many_answers:   'Score not saved: more answers than one round allows.',
     };
 
     function setSaveStatus(text, color = 'muted') {
