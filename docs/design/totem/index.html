@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuantQuiz Konzept C: Totem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,800&display=swap">
+<style>
+/* VOICE: a roadside price sign: blunt, legible from across the street, never decorative.
+   IDEA: the whole game is one enamel totem of seven-segment windows; place never moves, only segments light.
+   PICTURE: the totem itself, its LED windows with ghost segments, white label plates, and a pump keypad.
+   COLOUR and TYPE: cobalt enamel housing, white plates with black condensed lettering, amber LED, red for errors, pump yellow/green keys; Barlow Condensed for plates.
+   LAYOUT: stacked rows (label plate + window), keypad at the thumb; every change is an instant segment swap. */
+:root{
+  --enamel:#1f4c9a; --enamel-2:#173c7c; --enamel-3:#2a5bb0; --plate:#f2f3ef; --ink:#121314;
+  --win:#0b0c0d; --amber:#ffb01f; --ghost:#2a2318; --red:#ff4a33; --ghost-red:#2e1612;
+  --steel:#cfd4d9; --steel-2:#b5bcc3; --yellow:#f3c335; --green:#2f9e57;
+  --f:'Barlow Condensed','Arial Narrow',system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;min-height:100dvh;background:#0d1f40;color:var(--plate);font-family:var(--f);-webkit-tap-highlight-color:transparent}
+::selection{background:var(--amber);color:var(--ink)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:6px}
+
+.proto{position:sticky;top:0;z-index:30;display:flex;gap:4px;align-items:center;justify-content:center;padding:6px 8px;background:#07122a;font:500 12px/1.2 system-ui,sans-serif;color:#cdd8ee}
+.proto b{font-weight:700;margin-right:4px;white-space:nowrap}
+.proto button{min-height:30px;padding:0 8px;border-radius:8px;border:1px solid #2a4170;color:#e8eefb;font-size:12px}
+.proto button[aria-current=true]{background:var(--plate);color:var(--ink);border-color:var(--plate)}
+
+.app{position:relative;width:100%;max-width:430px;margin:0 auto;flex:1 0 auto;min-height:600px;overflow:hidden;background:var(--enamel)}
+@media(min-width:600px){.app{margin-top:16px;min-height:844px;flex:0 0 auto;border-radius:22px;box-shadow:0 30px 80px rgba(0,8,30,.6)}}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+.screen.on{display:flex}
+
+/* brand plate and rows */
+.brand{display:flex;align-items:center;gap:10px;background:var(--plate);color:var(--enamel);border-radius:6px;padding:6px 12px;min-height:52px}
+.brand .name{font-weight:800;font-style:italic;font-size:32px;line-height:1;letter-spacing:-.01em}
+.brand .meta{margin-left:auto;display:flex;gap:6px}
+.row{display:grid;grid-template-columns:30% 1fr;gap:6px;margin-top:6px;align-items:stretch}
+.lab{background:var(--plate);color:var(--ink);border-radius:5px;padding:6px 10px;display:flex;flex-direction:column;justify-content:center;font-weight:800;font-size:clamp(19px,5.6vw,24px);line-height:1;text-transform:uppercase}
+.lab small{font-weight:600;font-size:13px;text-transform:none;margin-top:3px;color:#45484b}
+.win{background:var(--win);border-radius:5px;padding:8px 10px;display:flex;align-items:center;justify-content:flex-end;gap:6px;box-shadow:inset 0 2px 6px rgba(0,0,0,.8);position:relative}
+.win.left{justify-content:flex-start}
+
+/* seven segment */
+.seg{display:inline-flex;gap:.08em;height:var(--h,44px)}
+.seg svg{height:100%;width:auto;overflow:visible}
+.seg path{fill:var(--ghost)}
+.seg path.on{fill:var(--amber)}
+.seg.red path{fill:var(--ghost-red)}
+.seg.red path.on{fill:var(--red)}
+.seg .dp{fill:var(--ghost)}
+.seg .dp.on{fill:var(--amber)}
+.sup{align-self:flex-start;--h:22px}
+.blink path.on{animation:blink 1s steps(1) infinite}
+.flash3 path.on{animation:blink .5s steps(1) 4}
+@keyframes blink{50%{fill:var(--ghost)}}
+.blink.red path.on{animation-name:blinkr}
+@keyframes blinkr{50%{fill:var(--ghost-red)}}
+.op{background:var(--plate);color:var(--ink);border-radius:4px;font-weight:800;font-size:28px;line-height:1;padding:2px 7px 4px;align-self:center}
+
+/* menu */
+#modes{flex:1;display:flex;flex-direction:column}
+.mrow{flex:1;display:grid;grid-template-columns:1fr 132px;gap:6px;margin-top:6px;min-height:58px;max-height:96px;width:100%;text-align:left}
+.mrow .lab{min-height:58px}
+.mrow[aria-pressed=true] .lab{background:var(--amber)}
+.mrow[aria-pressed=false] .seg path.on{fill:#7a5a1c}
+.times{display:flex;gap:6px;margin-top:6px}
+.times button{flex:1;min-height:46px;border-radius:5px;background:var(--enamel-2);font-weight:800;font-size:20px;color:#c9d6f0;box-shadow:inset 0 0 0 2px var(--enamel-3)}
+.times button[aria-pressed=true]{background:var(--plate);color:var(--ink);box-shadow:none}
+.status{display:flex;gap:6px;margin-top:6px}
+.status .lab{flex:1;font-size:18px;min-height:52px;padding:4px 8px}
+.status .lab small{font-size:12px}
+.status .win{flex:none;min-width:0;padding:6px 8px}
+.key-go{margin-top:8px;min-height:62px;border-radius:8px;background:var(--green);color:#fff;font-weight:800;font-size:28px;box-shadow:0 4px 0 #1d6b3a,0 8px 14px rgba(0,0,0,.35)}
+.key-go:active{transform:translateY(3px);box-shadow:0 1px 0 #1d6b3a}
+.links{display:flex;gap:6px;margin-top:8px}
+.links button{flex:1;min-height:44px;border-radius:5px;box-shadow:inset 0 0 0 2px var(--enamel-3);font-weight:700;font-size:17px;color:#dfe7f7}
+
+/* round */
+.r-head{display:flex;gap:6px;align-items:stretch}
+.r-head .brand{flex:1;min-height:44px;padding:4px 10px}
+.r-head .brand .name{font-size:24px}
+.quit{min-height:44px;padding:0 12px;border-radius:5px;box-shadow:inset 0 0 0 2px var(--enamel-3);font-weight:700;font-size:16px}
+.plate-note{min-height:34px;margin-top:6px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:5px;font-weight:700;font-size:19px;color:#dfe7f7}
+.plate-note.ok{background:var(--plate);color:var(--ink)}
+.plate-note.no{background:var(--plate);color:#b3261e}
+.plate-note svg{width:18px;height:18px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:auto;padding-top:8px}
+.pad button{min-height:clamp(46px,6.6dvh,58px);border-radius:7px;background:var(--steel);color:var(--ink);font-weight:700;font-size:28px;box-shadow:0 3px 0 var(--steel-2),0 6px 10px rgba(0,0,0,.25)}
+.pad button:active,.pad button.hit{transform:translateY(2px);box-shadow:0 1px 0 var(--steel-2)}
+.pad .clear{background:var(--yellow);box-shadow:0 3px 0 #b8901c,0 6px 10px rgba(0,0,0,.25);font-size:20px;font-weight:800}
+.pad .del{font-size:20px;font-weight:800}
+.enter{grid-column:1/-1;background:var(--green)!important;color:#fff!important;font-weight:800!important;font-size:26px!important;box-shadow:0 3px 0 #1d6b3a,0 6px 10px rgba(0,0,0,.25)!important;min-height:56px!important}
+.flashall .seg path{fill:var(--amber)!important}
+
+/* results */
+#rrows{flex:1;display:flex;flex-direction:column}
+#rrows .row{flex:1;max-height:110px}
+.newbest{margin-top:6px;min-height:40px;border-radius:5px;background:var(--red);color:#fff;font-weight:800;font-size:24px;display:flex;align-items:center;justify-content:center;font-style:italic}
+.newbest.plain{background:var(--plate);color:var(--ink);font-style:normal}
+.r-acts{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:7px;padding-top:8px}
+.r-acts .key-go{grid-column:1/-1;margin-top:0}
+.r-acts .sec{min-height:50px;border-radius:7px;background:var(--steel);color:var(--ink);font-weight:800;font-size:19px;box-shadow:0 3px 0 var(--steel-2)}
+.off .seg path{fill:var(--ghost)!important}
+
+/* board */
+.tabs{display:flex;gap:6px;margin-top:6px;overflow-x:auto}
+.tabs button{min-height:44px;padding:0 12px;border-radius:5px;font-weight:800;font-size:18px;white-space:nowrap;box-shadow:inset 0 0 0 2px var(--enamel-3);color:#dfe7f7}
+.tabs button[aria-selected=true]{background:var(--plate);color:var(--ink);box-shadow:none}
+.lb{flex:1;overflow:auto;margin-top:6px;display:flex;flex-direction:column;gap:5px}
+.lrow{display:grid;grid-template-columns:52px 1fr 104px;gap:5px;min-height:50px}
+.lrow .win{padding:6px 8px}
+.lrow .nm{background:var(--plate);color:var(--ink);border-radius:5px;display:flex;align-items:center;padding:0 10px;font-weight:700;font-size:20px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.lrow.me .nm{background:var(--amber)}
+.note{font-size:13px;color:#c9d6f0;margin-top:6px}
+
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="tick" viewBox="0 0 24 24"><path d="M4 13 9.5 18.5 20 6" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="cross" viewBox="0 0 24 24"><path d="M6 6 18 18M18 6 6 18" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></symbol>
+</svg>
+<nav class="proto" aria-label="Prototype screens"><b>C · Totem</b>
+  <button data-go="menu" aria-current="true">Menü</button><button data-go="round">Runde</button><button data-go="results">Ergebnis</button><button data-go="table">Rangliste</button>
+</nav>
+<main class="app">
+  <section class="screen on" id="s-menu" aria-label="Menu">
+    <div class="brand"><span class="name">QuantQuiz</span><span class="meta"><button class="quit" style="box-shadow:inset 0 0 0 2px var(--enamel);color:var(--enamel)">Sound on</button><button class="quit" style="box-shadow:inset 0 0 0 2px var(--enamel);color:var(--enamel)">Sign in</button></span></div>
+    <div id="modes">
+      <button class="mrow" data-mode="classic" aria-pressed="true"><span class="lab">Classic<small>most points in the time</small></span><span class="win"><span class="seg" data-seg="60" style="--h:40px"></span></span></button>
+      <button class="mrow" data-mode="sprint" aria-pressed="false"><span class="lab">Sprint<small>10 problems, fastest time</small></span><span class="win"><span class="seg" data-seg="10" style="--h:40px"></span></span></button>
+      <button class="mrow" data-mode="daily" aria-pressed="false"><span class="lab">Daily<small>same 20 for everyone</small></span><span class="win"><span class="seg" data-seg="12.03" style="--h:30px"></span></span></button>
+      <button class="mrow" data-mode="duel" aria-pressed="false"><span class="lab">Bot duel<small>60 s against a bot</small></span><span class="win"><span class="seg" data-seg="60" style="--h:40px"></span></span></button>
+      <button class="mrow" data-mode="zen" aria-pressed="false"><span class="lab">Zen<small>no clock</small></span><span class="win"><span class="seg" data-seg="--" style="--h:40px"></span></span></button>
+    </div>
+    <div class="times" role="group" aria-label="Classic length in seconds"><button data-t="30" aria-pressed="false">30 s</button><button data-t="60" aria-pressed="true">60 s</button><button data-t="90" aria-pressed="false">90 s</button></div>
+    <div class="status"><span class="lab">Streak<small>days · 1 of 3 today</small></span><span class="win"><span class="seg" data-seg="6" style="--h:28px"></span></span><span class="lab">XP<small>Silver II</small></span><span class="win"><span class="seg" data-seg="2640" style="--h:28px"></span></span></div>
+    <button class="key-go" id="play">Start</button>
+    <div class="links"><button data-go="table">Leaderboard</button><button>History</button></div>
+  </section>
+
+  <section class="screen" id="s-round" aria-label="Round">
+    <div class="r-head"><div class="brand"><span class="name">QuantQuiz</span></div><button class="quit" data-go="menu">Quit</button></div>
+    <div class="row"><span class="lab">Time</span><span class="win" role="timer" aria-label="Time left"><span class="seg" id="tm" style="--h:46px"></span><span class="seg sup" id="tmT"></span></span></div>
+    <div class="row"><span class="lab">Problem</span><span class="win" data-q aria-live="polite" id="qwin"><span class="seg" id="qa" style="--h:54px"></span><span class="op">×</span><span class="seg" id="qb" style="--h:54px"></span></span></div>
+    <div class="row"><span class="lab">Answer</span><span class="win" id="awin" aria-label="Your answer"><span class="seg" id="ans" style="--h:54px"></span></span></div>
+    <div class="row"><span class="lab">Score<small id="multL">no bonus</small></span><span class="win"><span class="seg" id="mult" style="--h:30px"></span><span class="seg" id="score" style="--h:46px"></span></span></div>
+    <div class="plate-note" id="note" aria-live="assertive"></div>
+    <div class="pad" id="pad">
+      <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+      <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+      <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+      <button data-k="clear" class="clear">Clear</button><button data-k="0">0</button><button data-k="del" class="del" aria-label="Delete">Delete</button>
+      <button data-k="enter" class="enter">Enter</button>
+    </div>
+  </section>
+
+  <section class="screen" id="s-results" aria-label="Results">
+    <div class="brand"><span class="name">QuantQuiz</span><span class="meta" style="color:var(--ink);font-weight:700;font-size:17px" id="rMode">Classic 30 s</span></div>
+    <div id="rrows">
+      <div class="row"><span class="lab">Score</span><span class="win"><span class="seg" id="rScore" style="--h:72px"></span></span></div>
+      <div class="newbest" id="rNew">New best</div>
+      <div class="row"><span class="lab">Your best</span><span class="win"><span class="seg" id="rBest" style="--h:40px"></span></span></div>
+      <div class="row"><span class="lab">Right</span><span class="win"><span class="seg" id="rRight" style="--h:40px"></span></span></div>
+      <div class="row"><span class="lab">Missed</span><span class="win"><span class="seg red" id="rMiss" style="--h:40px"></span></span></div>
+      <div class="row"><span class="lab">Accuracy</span><span class="win"><span class="seg" id="rAcc" style="--h:40px"></span></span></div>
+      <div class="row"><span class="lab">Best run</span><span class="win"><span class="seg" id="rRun" style="--h:40px"></span></span></div>
+    </div>
+    <div class="r-acts"><button class="key-go" id="again">Play again</button><button class="sec">Share</button><button class="sec" data-go="table">Leaderboard</button></div>
+  </section>
+
+  <section class="screen" id="s-table" aria-label="Leaderboard">
+    <div class="r-head"><button class="quit" data-go="menu">Back</button><div class="brand"><span class="name">Leaderboard</span></div></div>
+    <div class="tabs" role="tablist"><button role="tab" aria-selected="true">Classic 30</button><button role="tab" aria-selected="false">Sprint</button><button role="tab" aria-selected="false">Daily</button><button role="tab" aria-selected="false">XP</button></div>
+    <div class="lb" id="lb"></div>
+    <div class="note">Sample names, for the prototype only.</div>
+  </section>
+</main>
+
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+                set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage off */ } } };
+
+/* ── seven-segment glyphs: segments a..g in a 60×100 cell ── */
+const SEGS = {
+  a: 'M10 4h40l-6 8H16z', b: 'M52 7l5 6v32l-5 4-6-5V14z', c: 'M52 51l5 4v32l-5 6-6-7V56z',
+  d: 'M16 88h28l6 8H10z', e: 'M8 51l6 5v30l-6 7-5-6V55z', f: 'M8 7l6 7v30l-6 5-5-4V13z', g: 'M14 46h32l5 4-5 4H14l-5-4z'
+};
+const MAP = { '0': 'abcdef', '1': 'bc', '2': 'abdeg', '3': 'abcdg', '4': 'bcfg', '5': 'acdfg', '6': 'acdefg', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg',
+  '-': 'g', ' ': '', 'E': 'adefg', 'r': 'eg', 'o': 'cdeg', 'G': 'acdef', 'd': 'bcdeg', 'P': 'abefg', 'b': 'cdefg', 'L': 'def', 'n': 'ceg', 't': 'defg',
+  'A': 'abcefg', 'S': 'acdfg', 'H': 'bcefg', 'U': 'bcdef', 'y': 'bcdfg', 'C': 'adef' };
+function cell(ch, dp = false, colon = false) {
+  if (colon) return `<svg viewBox="0 0 22 100" aria-hidden="true"><rect class="dp on" x="6" y="30" width="10" height="10" rx="2"/><rect class="dp on" x="6" y="62" width="10" height="10" rx="2"/></svg>`;
+  const on = MAP[ch] ?? '';
+  return `<svg viewBox="0 0 ${dp ? 72 : 60} 100" aria-hidden="true">${Object.entries(SEGS).map(([k, d]) => `<path d="${d}"${on.includes(k) ? ' class="on"' : ''}/>`).join('')}${dp ? '<rect class="dp on" x="61" y="86" width="9" height="9" rx="2"/>' : ''}</svg>`;
+}
+// text like "12.03", "0:27", "8888"; `cells` pads on the left with dark cells (the fixed mask)
+function seg(el, text, cells = 0, label) {
+  const out = [];
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '.') continue;
+    if (ch === ':') { out.push(cell('', false, true)); continue; }
+    out.push(cell(ch, text[i + 1] === '.'));
+  }
+  while (out.length < cells) out.unshift(cell(' '));
+  el.innerHTML = out.join('');
+  el.setAttribute('role', 'img'); el.setAttribute('aria-label', label ?? text.trim());
+}
+$$('[data-seg]').forEach(e => seg(e, e.dataset.seg, 0));
+
+let current = 'menu', mode = 'classic', secs = 60, last = null;
+function show(name) {
+  $$('.screen').forEach(s => s.classList.toggle('on', s.id === 's-' + name));
+  $$('.proto button').forEach(b => b.setAttribute('aria-current', String(b.dataset.go === name)));
+  current = name;
+  if (name === 'results' && !last) renderResults(sample(), false);
+  if (name === 'table') renderTable();
+  if (name === 'round' && !G.live && !G.counting) startRound();
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; if (b.dataset.go !== 'round') stopRound(); show(b.dataset.go); });
+$('#modes').addEventListener('click', e => { const m = e.target.closest('.mrow'); if (!m) return; mode = m.dataset.mode; $$('.mrow').forEach(x => x.setAttribute('aria-pressed', String(x === m))); });
+$$('[data-t]').forEach(t => t.addEventListener('click', () => { secs = +t.dataset.t; $$('[data-t]').forEach(x => x.setAttribute('aria-pressed', String(x === t)));
+  seg($('.mrow[data-mode=classic] .seg'), String(secs)); }));
+$('#play').addEventListener('click', () => { stopRound(); show('round'); });
+
+/* ── round ── */
+const G = { live: false, counting: false };
+let raf = 0, timers = [];
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+function newQ(prev) { let a, b; do { a = rnd(12, 49); b = rnd(3, 19); } while (a % 10 === 0 || b % 10 === 0 || (prev && prev.a === a && prev.b === b)); if (Math.random() < .35) [a, b] = [b, a]; return { a, b, ans: a * b }; }
+const PB_KEY = 'qq-totem-best';
+function stopRound() { G.live = false; G.counting = false; cancelAnimationFrame(raf); timers.forEach(clearTimeout); timers = []; $('#s-round').classList.remove('flashall'); }
+function drawTime(ms) {
+  const s = Math.max(0, ms) / 1000, whole = Math.floor(s), tenth = Math.floor((s - whole) * 10);
+  seg($('#tm'), `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`, 0, `${Math.ceil(s)} seconds left`);
+  seg($('#tmT'), String(tenth), 0, '');
+  $('#tm').classList.toggle('blink', s > 0 && s <= 5); $('#tmT').classList.toggle('blink', s > 0 && s <= 5);
+}
+function drawScore() {
+  const mult = Math.floor(G.streak / 3) + 1;
+  seg($('#score'), String(G.score), 4, `score ${G.score}`);
+  seg($('#mult'), mult > 1 ? 'x' + mult : '  ', 2, mult > 1 ? `times ${mult}` : 'no bonus');
+  $('#mult').innerHTML = mult > 1 ? `<span class="op" style="font-size:20px;padding:1px 5px 3px">×${mult}</span>` : '';
+  $('#multL').textContent = mult > 1 ? `bonus ×${mult}` : 'no bonus';
+}
+function startRound() {
+  stopRound();
+  const best = store.get(PB_KEY, 240);
+  Object.assign(G, { counting: true, dur: secs * 1000, score: 0, streak: 0, top: 0, correct: 0, wrong: 0, log: [], input: '', q: null, best });
+  note('');
+  // power-on self-test: every segment lit, then 3-2-1-Go in the problem window
+  const all = () => { seg($('#qa'), '88', 2); seg($('#qb'), '88', 2); seg($('#ans'), '8888', 4); seg($('#score'), '8888', 4); seg($('#tm'), '8:88'); seg($('#tmT'), '8'); };
+  all(); $('#mult').innerHTML = '';
+  const steps = [' 3', ' 2', ' 1', 'Go'];
+  steps.forEach((t, i) => later(() => { seg($('#qa'), t, 2, t.trim()); seg($('#qb'), '  ', 2, ''); seg($('#ans'), '    ', 4, ''); seg($('#score'), '   0', 4); drawTime(G.dur); }, 700 + i * 650));
+  later(() => { G.counting = false; G.live = true; G.t0 = performance.now(); drawScore(); next(); tick(); }, 700 + steps.length * 650);
+}
+function next() { G.q = newQ(G.q); G.shown = performance.now(); seg($('#qa'), String(G.q.a), 2, String(G.q.a)); seg($('#qb'), String(G.q.b), 2, String(G.q.b)); $('#qwin').setAttribute('aria-label', `${G.q.a} times ${G.q.b}`); drawAns(); }
+function drawAns(text = G.input, red = false) { const a = $('#ans'); a.classList.toggle('red', red); seg(a, text, 4, text || 'empty'); }
+function tick() { const left = G.dur - (performance.now() - G.t0); drawTime(left); if (left <= 0) return finish(); raf = requestAnimationFrame(tick); }
+function note(html, cls = '') { const n = $('#note'); n.innerHTML = html; n.className = 'plate-note ' + cls; }
+function press(k, el) {
+  if (el && !RM) { el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), 70); }
+  if (!G.live) return;
+  if (k === 'enter') return submit();
+  if (k === 'del') G.input = G.input.slice(0, -1); else if (k === 'clear') G.input = ''; else if (G.input.length < 4) G.input += k;
+  if (G.input) note('');
+  drawAns();
+}
+function submit() {
+  if (!G.input) return;
+  const q = G.q, v = +G.input, ok = v === q.ans;
+  G.log.push({ ...q, v, ok, ms: performance.now() - G.shown });
+  G.input = '';
+  if (ok) {
+    G.streak++; G.top = Math.max(G.top, G.streak); G.correct++;
+    const mult = Math.floor(G.streak / 3) + 1, pts = 10 * mult; G.score += pts;
+    drawScore(); note(`<svg><use href="#tick"/></svg>Right, +${pts}`, 'ok');
+    if (G.streak % 3 === 0 && !RM) { const r = $('#s-round'); r.classList.add('flashall'); setTimeout(() => r.classList.remove('flashall'), 110); }
+    later(next, 160);
+  } else {
+    G.streak = 0; G.wrong++; drawScore();
+    note(`<svg><use href="#cross"/></svg>It's ${q.ans} (${q.a} × ${q.b})`, 'no');
+    drawAns(String(q.ans), true);
+    later(next, 160);
+  }
+}
+function finish() {
+  G.live = false; cancelAnimationFrame(raf); drawTime(0);
+  last = { score: G.score, best: G.best, correct: G.correct, wrong: G.wrong, top: G.top, secs: G.dur / 1000 };
+  if (G.score > G.best) store.set(PB_KEY, G.score);
+  show('results'); renderResults(last, true);
+}
+$('#pad').addEventListener('pointerdown', e => { const b = e.target.closest('[data-k]'); if (b) { e.preventDefault(); press(b.dataset.k, b); } });
+document.addEventListener('keydown', e => {
+  if (current !== 'round') return;
+  if (/^[0-9]$/.test(e.key)) press(e.key); else if (e.key === 'Backspace') press('del');
+  else if (e.key === 'Enter') { e.preventDefault(); press('enter'); } else if (e.key === 'Escape') press('clear');
+});
+
+/* ── results: the sign powers down row by row and comes back with the result ── */
+function sample() { return { score: 290, best: 240, correct: 27, wrong: 2, top: 12, secs: 60 }; }
+function renderResults(r, animate) {
+  const beat = r.score > r.best, acc = r.correct + r.wrong ? Math.round(100 * r.correct / (r.correct + r.wrong)) : 0;
+  const fill = () => {
+    seg($('#rScore'), String(r.score), 4, `score ${r.score}`);
+    $('#rScore').classList.remove('flash3'); if (beat && !RM) { void $('#rScore').offsetWidth; $('#rScore').classList.add('flash3'); }
+    seg($('#rBest'), String(beat ? r.best : r.best), 4); seg($('#rRight'), String(r.correct), 4); seg($('#rMiss'), String(r.wrong), 4);
+    seg($('#rAcc'), String(acc), 4, acc + ' percent'); seg($('#rRun'), String(r.top), 4);
+    const nb = $('#rNew'); nb.textContent = beat ? `New best, up ${r.score - r.best}` : (r.score === r.best ? 'Equal to your best' : `${r.best - r.score} short of your best`); nb.classList.toggle('plain', !beat);
+    $('#rMode').textContent = `Classic ${r.secs} s`;
+  };
+  if (!animate || RM) return fill();
+  const rows = $$('#rrows > *');
+  rows.forEach(x => x.classList.add('off'));
+  fill();
+  rows.forEach((x, i) => setTimeout(() => x.classList.remove('off'), 120 + i * 90));
+}
+$('#again').addEventListener('click', () => { show('round'); startRound(); });
+
+/* ── leaderboard ── */
+const SAMPLE = [['mira_k', 620], ['numbercrunch', 560], ['lukas_7', 510], ['quickmath', 470], ['ada', 430], ['jo_b', 380], ['tallyho', 330], ['sevens', 260]];
+function renderTable() {
+  const mine = Math.max(store.get(PB_KEY, 240), last?.score || 0);
+  const rows = [...SAMPLE.map(([n, p]) => ({ n, p })), { n: 'tester (you)', p: mine, me: true }].sort((a, b) => b.p - a.p);
+  $('#lb').innerHTML = rows.map((r, i) => `<div class="lrow${r.me ? ' me' : ''}"><span class="win"><span class="seg" data-v="${i + 1}" style="--h:30px"></span></span><span class="nm">${r.n}</span><span class="win"><span class="seg" data-v="${r.p}" style="--h:30px"></span></span></div>`).join('');
+  $$('#lb [data-v]').forEach(e => seg(e, e.dataset.v, 0));
+}
+}
+</script>
+</body>
+</html>

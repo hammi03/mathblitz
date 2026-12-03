@@ -506,6 +506,9 @@ const App = (() => {
         document.getElementById('streak-count').textContent = streak;
         document.getElementById('streak-noun').textContent  = streak === 1 ? 'daily' : 'dailies';
         document.getElementById('streak-badge').classList.toggle('hidden', !(streak > 0));
+        const led = document.getElementById('daily-streak-led');
+        led.textContent = streak > 0 ? streak : '';
+        led.classList.toggle('hidden', !(streak > 0));
     }
 
     // Guests: daily state and streak live in this browser
@@ -598,8 +601,8 @@ const App = (() => {
         const btn     = document.getElementById('daily-mode-btn');
         badge.classList.toggle('hidden', !done);
         btn.classList.toggle('done', done);
-        desc.textContent  = done          ? `Done ✓ Next one in ${timeToNextDaily()}`
-                          :                 '20 questions, the same for everyone';
+        desc.innerHTML    = withMarks(done ? `Done ✓ Next one in ${timeToNextDaily()}`
+                                           : '20 questions, the same for everyone');
     }
 
     // The daily resets at 00:00 UTC
@@ -840,7 +843,7 @@ const App = (() => {
         UI.showQuestion(Game.getCurrentQuestion());
 
         if (settings.mode === 'classic') {
-            UI.updateTimer(state.timeLeft, state.totalTime);
+            UI.updateTimer(state.timeLeft);
             startClassicTimer(state.totalTime);
         } else if (settings.mode === 'sprint' || settings.mode === 'daily' || settings.mode === 'community') {
             const total = state.totalQuestions;
@@ -848,7 +851,6 @@ const App = (() => {
         } else {
             zenElapsed = 0;
             UI.updateZenTimer(0);
-            document.getElementById('progress-fill').style.width = '100%';
             zenTimer = setInterval(() => {
                 const secs = Math.floor(parseFloat(Game.elapsedSeconds()));   // stands still while paused
                 if (secs !== zenElapsed) { zenElapsed = secs; UI.updateZenTimer(secs); }
@@ -882,7 +884,7 @@ const App = (() => {
             if (!result) return;
             if (result.timeLeft !== shown) {
                 shown = result.timeLeft;
-                UI.updateTimer(result.timeLeft, totalTime);
+                UI.updateTimer(result.timeLeft);
                 if (result.timeLeft > 0 && result.timeLeft <= 5) Sound.tick(result.timeLeft);
             }
             if (result.gameOver) { stopTimers(); finishGame(result.state); }
@@ -962,9 +964,14 @@ const App = (() => {
         too_many_answers:   'Score not saved: more answers than one round allows.',
     };
 
+    // Status text whose ✓ is drawn as a mark (the glyph stays in the text)
+    function withMarks(text) {
+        return escapeHtml(text).replaceAll('✓', UI.mark(true));
+    }
+
     function setSaveStatus(text, color = 'muted') {
         const el = document.getElementById('save-status');
-        el.textContent = text;
+        el.innerHTML = withMarks(text);
         el.style.color = `var(--${color})`;
     }
 
@@ -1185,6 +1192,11 @@ const App = (() => {
 
     // ── Duel ─────────────────────────────────────────────────────────────────
 
+    // "3 ✓" under a duel score, with the drawn check
+    function setCorrectCount(id, n) {
+        document.getElementById(id).innerHTML = `${Number(n)} ${UI.mark(true)}`;
+    }
+
     let _duelPlayerIdx = 0;
     let _duelDuration  = 60;
     let _duelVsBot     = false;
@@ -1250,7 +1262,7 @@ const App = (() => {
 
         // Online-only parts: friend challenges and emoji reactions (the bot doesn't react)
         const online = DuelClient.isOnline();
-        document.getElementById('duel-btn').textContent = online ? 'Duel a player' : 'Duel the bot';
+        document.getElementById('duel-btn-label').textContent = online ? 'Duel a player' : 'Duel the bot';
         document.getElementById('challenge-btn').classList.toggle('hidden', !online);
         document.querySelector('.reaction-bar').classList.toggle('hidden', !online);
 
@@ -1309,12 +1321,13 @@ const App = (() => {
             _duelVsBot     = !!opponentIsBot;
 
             const myName  = you || currentUsername || 'You';
-            const oppName = opponentIsBot ? `🤖 ${opponent}` : opponent;
+            // The bot is named as one: a drawn BOT plate over the 🤖 that stays in the text
+            const oppName = (opponentIsBot ? '<span class="bot-tag">🤖</span> ' : '') + escapeHtml(opponent);
             document.getElementById('duel-my-name').textContent  = myName;
-            document.getElementById('duel-opp-name').textContent = oppName;
+            document.getElementById('duel-opp-name').innerHTML = oppName;
             document.getElementById('dr-my-name').textContent    = myName;
-            document.getElementById('dr-opp-name').textContent   = oppName;
-            document.getElementById('duel-opp-found').textContent = oppName;
+            document.getElementById('dr-opp-name').innerHTML   = oppName;
+            document.getElementById('duel-opp-found').innerHTML = oppName;
             document.getElementById('duel-found-label').textContent =
                 offline       ? 'Online duels are coming soon. Warm up against our bot!' :
                 opponentIsBot ? 'Nobody online right now. Warm up against a bot!' :
@@ -1336,7 +1349,7 @@ const App = (() => {
         DuelClient.on('duel_start', () => {
             // Reset HUD
             ['duel-my-score','duel-opp-score'].forEach(id => document.getElementById(id).textContent = '0');
-            ['duel-my-correct','duel-opp-correct'].forEach(id => document.getElementById(id).textContent = '0 ✓');
+            ['duel-my-correct','duel-opp-correct'].forEach(id => setCorrectCount(id, 0));
             _duelMyCorrect = 0;
             const fbReset = document.getElementById('duel-feedback');
             fbReset.textContent = ' ';
@@ -1359,15 +1372,13 @@ const App = (() => {
             UI.flashCard(document.querySelector('#duel-active .question-card'), correct);
             if (correct) {
                 const bonus = multiplier > 1 ? ` ×${multiplier}` : '';
-                fb.textContent = `✓ Correct +${pointsEarned}${bonus}`;
-                fb.className   = 'feedback correct';
+                UI.setVerdict(fb, true, ` Correct +${pointsEarned}${bonus}`);
                 input.classList.add('correct');
-                document.getElementById('duel-my-correct').textContent = ++_duelMyCorrect + ' ✓';
+                setCorrectCount('duel-my-correct', ++_duelMyCorrect);
                 Sound.correct();
             } else {
                 // The problem is still on screen here; the next one comes after 160 ms
-                fb.textContent = UI.missText(correctAnswer, document.getElementById('duel-question').textContent);
-                fb.className   = 'feedback wrong';
+                UI.setVerdict(fb, false, UI.missText(correctAnswer, document.getElementById('duel-question').textContent));
                 input.classList.add('wrong');
                 Sound.wrong();
             }
@@ -1383,7 +1394,7 @@ const App = (() => {
 
         DuelClient.on('opponent_update', ({ score, correct }) => {
             document.getElementById('duel-opp-score').textContent   = score;
-            document.getElementById('duel-opp-correct').textContent = correct + ' ✓';
+            setCorrectCount('duel-opp-correct', correct);
             // Flash to show they answered
             const el = document.getElementById('duel-opp-score');
             el.style.color = 'var(--text)';
@@ -1408,8 +1419,8 @@ const App = (() => {
 
             document.getElementById('dr-my-score').textContent    = me.score;
             document.getElementById('dr-opp-score').textContent   = opp.score;
-            document.getElementById('dr-my-correct').textContent  = me.correct + ' ✓';
-            document.getElementById('dr-opp-correct').textContent = opp.correct + ' ✓';
+            setCorrectCount('dr-my-correct', me.correct);
+            setCorrectCount('dr-opp-correct', opp.correct);
 
             const isTie  = winner === -1;
             const isWin  = winner === _duelPlayerIdx;
@@ -1466,6 +1477,7 @@ const App = (() => {
                                    : "You'll lose this duel. Your opponent keeps playing while you decide.",
             primary:   'Keep playing',
             secondary: 'Give up',
+            danger:    true,
         });
         document.getElementById('screen-duel').classList.remove('paused');
         if (choice === 'secondary' && currentDuelPhase() === 'active') {
@@ -1718,7 +1730,7 @@ const App = (() => {
             }
             const result = await shareOrCopy(text);
             if (result === 'copied') {
-                btn.textContent = 'Copied! ✓';
+                btn.innerHTML = withMarks('Copied! ✓');
                 setTimeout(() => { btn.textContent = '↗ Share'; }, 2000);
             }
         });
@@ -1762,6 +1774,7 @@ const App = (() => {
                        'This cannot be undone.',
             primary:   'Keep my account',
             secondary: 'Delete account',
+            danger:    true,
         });
         if (choice !== 'secondary') return;
         try {
@@ -1840,7 +1853,7 @@ const App = (() => {
             try {
                 await DB.submitCommunityQuestion(a, b);
                 msgEl.style.color = 'var(--hit-ink)';
-                msgEl.textContent = 'Submitted! It will appear after review ✓';
+                msgEl.innerHTML = withMarks('Submitted! It will appear after review ✓');
                 setTimeout(() => modal.classList.remove('active'), 1800);
             } catch (e) {
                 msgEl.style.color = 'var(--miss-ink)';
@@ -1869,6 +1882,7 @@ const App = (() => {
                              : `This round won't count. ${clock}`,
             primary:   'Keep playing',
             secondary: 'Give up',
+            danger:    true,
         });
         screen.classList.remove('paused');
         if (!Game.isRunning()) return;                  // a ranked round ran out while the dialog was open

@@ -34,7 +34,7 @@ const PAIRS = [
     ['ink', 'plate', 4.5], ['ink-muted', 'plate', 4.5], ['hit-ink', 'plate', 4.5], ['miss-ink', 'plate', 4.5],
     ['warn-ink', 'plate', 4.5], ['ink', 'plate-well', 4.5], ['ink-muted', 'plate-well', 4.5],
     // lit segments and labels inside the black windows
-    ['led', 'inset', 4.5], ['led-dim', 'inset', 4.5], ['led-red', 'inset', 4.5], ['led-go', 'inset', 4.5],
+    ['led', 'inset', 4.5], ['led-dim', 'inset', 4.5], ['led-red', 'inset', 4.5],   // led-go removed in WP4.1.4: green is for the pump keys only
     ['duel', 'inset', 4.5],
     // lettering on the keys and on a lit (amber) plate
     ['ink', 'steel', 4.5], ['ink', 'pump', 4.5], ['ink', 'spark', 4.5], ['plate', 'go', 4.5], ['plate', 'alarm', 4.5],

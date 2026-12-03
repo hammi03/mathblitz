@@ -41,9 +41,22 @@ const UI = (() => {
 
     // A problem "a × b": two windows with the operator plate between them. The text
     // stays "a × b" for tests, the miss line and screen readers.
+    // A drawn check or cross. The glyph stays in the text (screen readers, copy, tests);
+    // the CSS draws the mark over it, in the stroke of the other marks (no type glyphs as icons).
+    function mark(ok) {
+        return `<span class="mark ${ok ? 'mark-ok' : 'mark-no'}">${ok ? '✓' : '✗'}</span>`;
+    }
+
+    // Verdict line: "✓ Correct +20" or "✗ Wrong, it's N (a × b)", with a drawn mark
+    function setVerdict(el, ok, text) {
+        el.innerHTML = mark(ok) + escapeHtml(text.replace(/^[✓✗]/, ''));
+        el.className = `feedback ${ok ? 'correct' : 'wrong'}`;
+    }
+
     function renderProblem(el, display) {
         const m = /^(\d+) × (\d+)$/.exec(display);
-        if (!m) { el.textContent = display; return; }
+        if (!m) { el.textContent = display; delete el.dataset.digits; return; }
+        el.dataset.digits = String(m[1].length + m[2].length);   // the CSS sizes the digits to fit
         el.innerHTML = `<span class="led">${m[1]}</span><span class="op"> × </span><span class="led">${m[2]}</span>`;
     }
 
@@ -145,7 +158,8 @@ const UI = (() => {
 
     // ── In-app dialog (instead of confirm / prompt) ───────────────────────────
     // dialog({ title, body, primary, secondary, onOpen, onPrimary }) → Promise of
-    // 'primary' | 'secondary' | 'dismiss' (Escape). body is trusted HTML.
+    // 'primary' | 'secondary' | 'dismiss' (Escape). body is trusted HTML. danger: the
+    // secondary action destroys something (give up, delete) and is drawn in red.
     // The primary action is the big yellow button, the secondary a quiet text
     // button. Focus goes to the primary button and returns to the opener.
     // onPrimary runs inside the tap (needed for clipboard access on iOS);
@@ -155,7 +169,7 @@ const UI = (() => {
     let dialogOpener  = null;
     let dialogOnPrimary = null;
 
-    function dialog({ title, body = '', primary, secondary, onOpen, onPrimary }) {
+    function dialog({ title, body = '', primary, secondary, danger = false, onOpen, onPrimary }) {
         if (dialogResolve) closeDialog('dismiss');
         const overlay = document.getElementById('app-dialog');
         document.getElementById('app-dialog-title').textContent = title;
@@ -166,6 +180,7 @@ const UI = (() => {
         p.disabled    = false;
         s.textContent = secondary ?? '';
         s.classList.toggle('hidden', !secondary);
+        s.classList.toggle('danger', danger);
         return new Promise(resolve => {
             dialogResolve = resolve;
             dialogOpener  = document.activeElement;
@@ -232,16 +247,12 @@ const UI = (() => {
         document.getElementById('level-display').textContent  = state.level;
     }
 
-    function updateTimer(timeLeft, totalTime) {
+    function updateTimer(timeLeft) {
         document.getElementById('timer-label').textContent = 'Time';   // may still say "Done" after a sprint
-        document.getElementById('timer-display').textContent = timeLeft;
-        const fill = document.getElementById('progress-fill');
-        fill.style.width = `${(timeLeft / totalTime) * 100}%`;
         const el = document.getElementById('timer-display');
+        el.textContent = timeLeft;
         // The last ten seconds run in red segments
-        const color = timeLeft <= 10 ? 'var(--led-red)' : '';
-        el.style.color = color;
-        fill.style.background = color;
+        el.style.color = timeLeft <= 10 ? 'var(--led-red)' : '';
         // Final seconds: the clock beats once per second
         if (timeLeft > 0 && timeLeft <= 5) replay(el, 'beat');
         else el.classList.remove('beat');
@@ -251,16 +262,12 @@ const UI = (() => {
         document.getElementById('timer-label').textContent   = 'Done';
         document.getElementById('timer-display').textContent = `${answered}/${total}`;
         document.getElementById('timer-display').style.color = '';
-        document.getElementById('progress-fill').style.background = '';
-        document.getElementById('progress-fill').style.width = `${(answered / total) * 100}%`;
-        document.getElementById('progress-fill').style.transition = 'width 0.2s ease';
     }
 
     function updateZenTimer(elapsed) {
         document.getElementById('timer-label').textContent   = 'Time';
         document.getElementById('timer-display').textContent = elapsed + 's';
         document.getElementById('timer-display').style.color = '';
-        document.getElementById('progress-fill').style.background = '';
     }
 
     // ── Question ──────────────────────────────────────────────────────────────
@@ -325,13 +332,12 @@ const UI = (() => {
 
         if (correct) {
             const bonus = multiplier > 1 ? ` ×${multiplier}` : '';
-            fb.textContent = `✓ Correct +${pointsEarned}${bonus}`;
-            fb.className   = 'feedback correct';
+            setVerdict(fb, true, ` Correct +${pointsEarned}${bonus}`);
             input.classList.add('correct');
             spawnScorePop(pointsEarned, multiplier);
         } else {
-            fb.textContent = missText(correctAnswer, problem);
-            fb.className   = 'feedback wrong';
+            document.querySelectorAll('.score-pop').forEach(pop => pop.remove());   // no "+20" next to a miss
+            setVerdict(fb, false, missText(correctAnswer, problem));
             input.classList.add('wrong');
         }
     }
@@ -360,12 +366,11 @@ const UI = (() => {
         el.className   = 'score-pop';
         el.textContent = multiplier > 1 ? `+${points} ×${multiplier}` : `+${points}`;
 
-        // A small readout in the problem window's top left corner, the twin of the bonus
-        // lamps on the right: centred in the strip above the problem on every phone size
-        const rect = document.getElementById('question-card').getBoundingClientRect();
-        const q    = document.getElementById('question-display').getBoundingClientRect();
-        el.style.left = `${rect.left + 12}px`;
-        el.style.top  = `${rect.top + Math.min(18, (q.top - rect.top) / 2)}px`;
+        // A small readout at the left end of the answer window, which is empty again once the
+        // answer is in (the digits sit on the right)
+        const well = document.querySelector('#screen-game .answer-well').getBoundingClientRect();
+        el.style.left = `${well.left + 8}px`;
+        el.style.top  = `${well.top + well.height / 2}px`;
 
         document.body.appendChild(el);
         el.addEventListener('animationend', () => el.remove());
@@ -376,8 +381,8 @@ const UI = (() => {
 
     function flashLevelUp(level) {
         const el = document.getElementById('level-display');
-        el.style.color = 'var(--led)';   // the dim level window lights up for a moment
-        setTimeout(() => { el.style.color = ''; }, 600);
+        el.classList.add('lit');   // the level on the score plate lights up for a moment
+        setTimeout(() => el.classList.remove('lit'), 600);
     }
 
     // ── Results ───────────────────────────────────────────────────────────────
@@ -418,7 +423,11 @@ const UI = (() => {
         const screen = screens.results;
         document.getElementById('results-title').textContent = v.title;
         document.getElementById('res-delta').textContent     = v.delta;
-        document.getElementById('res-hero-label').textContent = sprint ? 'seconds' : 'points';
+        const heroLabel = document.getElementById('res-hero-label');
+        heroLabel.textContent = sprint ? 'seconds' : 'points';
+        heroLabel.classList.toggle('sr-only', sprint);   // the sprint time already carries its "s"
+        document.getElementById('res-missed').textContent = state.wrong;
+        document.getElementById('res-missed-row').classList.toggle('hidden', state.wrong === 0);
         screen.classList.toggle('is-best',  !!best.celebrate);
         screen.classList.toggle('is-close', v.title === 'So close');
 
@@ -451,7 +460,7 @@ const UI = (() => {
     function confetti() {
         if (reduceMotion()) return;
         const origin = document.getElementById('res-hero').getBoundingClientRect();
-        const colors = ['var(--led)', 'var(--led-go)', 'var(--led-red)', 'var(--text)'];
+        const colors = ['var(--led)', 'var(--led-dim)', 'var(--led-red)', 'var(--text)'];   // the sign's own segment colours
         const layer  = document.createElement('div');
         layer.className = 'confetti';
         for (let i = 0; i < 46; i++) {
@@ -498,6 +507,7 @@ const UI = (() => {
         document.getElementById('rankup-icon').textContent = newRank.icon;
         document.getElementById('rankup-name').textContent = newRank.name;
         overlay.classList.add('active');
+        announce(`New rank: ${newRank.name}`);
         Sound.rankUp();
         setTimeout(() => overlay.classList.remove('active'), 2800);
     }
@@ -510,7 +520,6 @@ const UI = (() => {
     const coarse = () => window.matchMedia?.('(pointer: coarse)').matches;
 
     function mountNumpads() {
-        const DEL_ICON = '<svg viewBox="0 0 30 22" aria-hidden="true" focusable="false"><path d="M9 2h18a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H9L1 11z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M14 7l8 8m0-8l-8 8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
         document.querySelectorAll('.numpad').forEach(pad => {
             const input  = document.getElementById(pad.dataset.input);
             const submit = document.getElementById(pad.dataset.submit);
@@ -518,7 +527,7 @@ const UI = (() => {
 
             const keys = [
                 ['1'], ['2'], ['3'], ['4'], ['5'], ['6'], ['7'], ['8'], ['9'],
-                ['Clear', 'clear', 'Clear'], ['0'], [DEL_ICON, 'del', 'Delete'],   // no minus: every answer is positive (B-27)
+                ['Clear', 'clear', 'Clear'], ['0'], ['Delete', 'del', 'Delete'],   // no minus: every answer is positive (B-27)
             ];
             pad.innerHTML = keys.map(([label, key = label, aria]) =>
                 `<button type="button" class="key" data-key="${key}"${aria ? ` aria-label="${aria}"` : ''}>${label}</button>`
@@ -570,7 +579,7 @@ const UI = (() => {
                   e.questions.map(q =>
                       `<div class="history-qa-item ${q.correct ? 'correct-q' : 'wrong-q'}">
                           <span>${escapeHtml(q.display)}</span>
-                          <span>${escapeHtml(q.correct ? '✓ ' + q.answer : '✗ ' + q.given + ' → ' + q.answer)}</span>
+                          <span>${mark(q.correct)} ${escapeHtml(q.correct ? q.answer : q.given + ' → ' + q.answer)}</span>
                        </div>`
                   ).join('') +
                   `</div>`
@@ -586,7 +595,7 @@ const UI = (() => {
                         <span class="history-mode">${mode} ${diff}</span>
                         <span class="history-score"><span class="led">${escapeHtml(e.score)}</span> pts</span>
                     </div>
-                    <span class="history-meta">${escapeHtml(`${e.correct}✓ ${e.wrong}✗ · ${acc}% · streak ×${e.streak}${elapsed} · ${date}`)}</span>
+                    <span class="history-meta">${escapeHtml(e.correct)}${mark(true)} ${escapeHtml(e.wrong)}${mark(false)} ${escapeHtml(`· ${acc}% · streak ×${e.streak}${elapsed} · ${date}`)}</span>
                     ${toggleBtn}
                     ${qaHtml}
                 </div>`;
@@ -626,6 +635,8 @@ const UI = (() => {
         showResults,
         updateBestDisplay,
         flashLevelUp,
+        mark,
+        setVerdict,
         flashCard,
         showCombo,
         showRankUp,

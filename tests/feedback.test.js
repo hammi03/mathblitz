@@ -255,10 +255,53 @@ test('AK-02.4 the longest miss verdict fits on one line on a 320 px phone', asyn
     await startRound(page);
     const lines = await page.evaluate(() => {
         UI.showFeedback(false, 0, 1, 8994001, 0, '2999 × 2999');
-        const range = document.createRange();
-        range.selectNodeContents(document.getElementById('feedback'));
-        return new Set([...range.getClientRects()].map(r => Math.round(r.top))).size;
+        // The line boxes of the text itself (WP4.1.4: the verdict now starts with a drawn mark
+        // element, whose own box sits a pixel lower; a wrap still moves text down a whole line)
+        const walker = document.createTreeWalker(document.getElementById('feedback'), NodeFilter.SHOW_TEXT);
+        const tops = new Set();
+        for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+            const range = document.createRange();
+            range.selectNodeContents(n);
+            for (const r of range.getClientRects()) tops.add(Math.round(r.top));
+        }
+        return tops.size;
     });
     assert.equal(lines, 1);
+    await context.close();
+});
+
+// WP4.1.4 finish review: "Delete account" and "Give up" destroy something, so they are red.
+// `.modal .btn-text` (quiet grey) used to win over `.btn-text.danger`.
+test('WP4.1.4 destructive actions in dialogs are red: Give up, Delete account', async () => {
+    const { page, context } = await fresh();
+    const colours = await page.evaluate(() => {
+        const root = getComputedStyle(document.documentElement);
+        const probe = document.createElement('span');
+        probe.style.color = root.getPropertyValue('--miss-ink');
+        document.body.appendChild(probe);
+        const red = getComputedStyle(probe).color;
+        UI.dialog({ title: 'Leave this round?', primary: 'Keep playing', secondary: 'Give up', danger: true });
+        const giveUp = getComputedStyle(document.getElementById('app-dialog-secondary')).color;
+        const del = document.getElementById('profile-delete-btn');
+        del.classList.remove('hidden');
+        return { red, giveUp, del: getComputedStyle(del).color };
+    });
+    assert.equal(colours.giveUp, colours.red, 'Give up');
+    assert.equal(colours.del, colours.red, 'Delete account');
+    await context.close();
+});
+
+// WP4.1.4: a miss right after a hit left the hit's "+20" in the answer window next to "✗ Wrong"
+test('WP4.1.4 a miss clears the score pops of the answer before', async () => {
+    const { page, context } = await fresh();
+    await startRound(page);
+    const pops = await page.evaluate(() => {
+        UI.showFeedback(true, 20, 2, 0, 4, '12 × 13');
+        const before = document.querySelectorAll('.score-pop').length;
+        UI.showFeedback(false, 0, 1, 156, 0, '12 × 13');
+        return { before, after: document.querySelectorAll('.score-pop').length };
+    });
+    assert.equal(pops.before, 1, 'the hit shows its pop');
+    assert.equal(pops.after, 0, 'no pop left next to the miss');
     await context.close();
 });

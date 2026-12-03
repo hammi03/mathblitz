@@ -15,7 +15,7 @@ const ShareCard = (() => {
         return {
             bg: v('bg'), surface: v('surface'), text: v('text'), muted: v('muted'),
             plate: v('plate'), ink: v('ink'), inkMuted: v('ink-muted'), inset: v('inset'),
-            led: v('led'), ghost: v('led-ghost'), go: v('led-go'), red: v('led-red'),
+            led: v('led'), ghost: v('led-ghost'), red: v('led-red'),
             num: v('font-num'), plateFont: v('font-plate'),
         };
     }
@@ -80,6 +80,25 @@ const ShareCard = (() => {
 
     // A seven-segment readout, right-aligned at x: the unlit segments (every digit an 8)
     // first, the lit digits on top, exactly as the app's windows draw them
+    // A check or a cross in strokes, the same marks as in the app
+    function drawMark(ctx, ok, x, y, size, colour) {
+        const p = (fx, fy) => [x + fx * size, y + fy * size];
+        ctx.save();
+        ctx.strokeStyle = colour;
+        ctx.lineWidth   = size * 0.13;
+        ctx.lineCap     = 'round';
+        ctx.lineJoin    = 'round';
+        ctx.beginPath();
+        if (ok) {
+            ctx.moveTo(...p(0.24, 0.53)); ctx.lineTo(...p(0.43, 0.72)); ctx.lineTo(...p(0.78, 0.31));
+        } else {
+            ctx.moveTo(...p(0.3, 0.3)); ctx.lineTo(...p(0.7, 0.7));
+            ctx.moveTo(...p(0.7, 0.3)); ctx.lineTo(...p(0.3, 0.7));
+        }
+        ctx.stroke();
+        ctx.restore();
+    }
+
     function ledText(ctx, t, text, x, y, size, maxW, color) {
         const px = fitSize(ctx, text, { weight: 700, size, family: t.num, maxW });
         ctx.font = `700 ${px}px ${t.num}`;
@@ -145,20 +164,17 @@ const ShareCard = (() => {
             ledText(ctx, t, value, x + colW - 16, y + 82, 66, colW - 32, t.led);
         });
 
-        // Answer lamps, 10 per row: colour plus a ✓ / ✗, so it reads without colour too
+        // Answer lamps, 10 per row: amber for right, red for missed, plus a drawn check or
+        // cross, so the row reads without colour too
         if (data.grid?.length) {
             y += 200;
             const size = 64, step = (inner + 56 - size) / 9;
-            ctx.textAlign = 'center';
             data.grid.slice(0, 20).forEach((ok, i) => {
                 const gx = PAD - 28 + (i % 10) * step;
                 const gy = y + Math.floor(i / 10) * (size + 16);
-                box(ctx, gx, gy, size, size, 8, ok ? t.go : t.red);
-                ctx.font = `800 40px ${t.plateFont}`;
-                ctx.fillStyle = t.ink;
-                ctx.fillText(ok ? '✓' : '✗', gx + size / 2, gy + 11);
+                box(ctx, gx, gy, size, size, 8, ok ? t.led : t.red);
+                drawMark(ctx, ok, gx, gy, size, t.ink);
             });
-            ctx.textAlign = 'left';
         }
 
         // Footer plate: where to play

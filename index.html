@@ -57,7 +57,7 @@
     <!-- ── PROFILE MODAL ── -->
     <div id="profile-modal" class="modal-overlay">
         <div class="modal" role="dialog" aria-modal="true" aria-labelledby="profile-title">
-            <h2 id="profile-title">Profile</h2>
+            <h2 id="profile-title" class="sr-only">Profile</h2>
             <div class="profile-body">
                 <div class="profile-username" id="profile-username">—</div>
                 <div class="profile-rank" id="profile-rank"></div>
@@ -87,7 +87,7 @@
         <div class="rankup-content">
             <div class="rankup-ring" aria-hidden="true"></div>
             <div class="rankup-icon" id="rankup-icon">🥈</div>
-            <div class="rankup-title">New rank</div>
+            <div class="rankup-title sr-only">New rank</div>
             <div class="rankup-name" id="rankup-name">Silver</div>
         </div>
     </div>
@@ -229,11 +229,16 @@
                 <span class="daily-date" id="daily-date-label"></span>
             </span>
             <span class="daily-desc" id="daily-mode-desc">20 questions, the same for everyone</span>
-            <span class="streak-badge hidden" id="streak-badge"><span id="streak-count">0</span> <span id="streak-noun">dailies</span> in a row</span>
+            <span class="streak-badge hidden" id="streak-badge"><span class="sr-only" id="streak-count">0</span> <span id="streak-noun">dailies</span> in a row</span>
             <span class="daily-badge hidden" id="daily-done-badge">Done</span>
+            <!-- The streak in its own window; the plate says what it counts -->
+            <span class="key-window led hidden" id="daily-streak-led" aria-hidden="true"></span>
         </button>
 
-        <button id="duel-btn" class="btn-duel">Duel</button>
+        <button id="duel-btn" class="btn-duel">
+            <span id="duel-btn-label">Duel</span>
+            <span class="key-window led dim" aria-hidden="true">60</span>
+        </button>
 
         <details class="options" id="options">
             <summary id="options-toggle">Difficulty</summary>
@@ -270,45 +275,47 @@
             <button class="icon-btn sound-toggle" aria-label="Sound" aria-pressed="true"></button>
         </div>
 
-        <div class="game-header">
-            <div class="hud-stat center">
+        <!-- The sign: one row per readout, a label plate and its window (Totem). The problem
+             has the largest window; streak and level sit on the score plate. -->
+        <div class="question-card readout" id="question-card" aria-busy="false">
+            <div class="readout-row row-time">
                 <span class="hud-label" id="timer-label">Time</span>
-                <span class="hud-value accent led" id="timer-display" role="timer">60</span>
+                <span class="hud-value led" id="timer-display" role="timer">60</span>
             </div>
-            <div class="hud-stat">
-                <span class="hud-label">Score</span>
-                <span class="hud-value led" id="score-display">0</span>
+            <div class="readout-row row-problem">
+                <span class="hud-label" aria-hidden="true">Problem</span>
+                <div class="row-window problem-window"><div class="question" id="question-display">—</div></div>
             </div>
-            <div class="hud-stat center">
-                <span class="hud-label">Streak</span>
-                <span class="hud-value streak-val led" id="streak-display" data-heat="0">0</span>
+            <div class="readout-row row-answer">
+                <span class="hud-label" aria-hidden="true">Answer</span>
+                <div class="answer-row">
+                    <span class="answer-well"><input type="text" id="answer-input" class="answer-input" placeholder="answer" autocomplete="off" inputmode="numeric" aria-label="Your answer" maxlength="10"></span>
+                    <button id="submit-btn" class="btn-submit">Enter</button>
+                </div>
             </div>
-            <div class="hud-stat right">
-                <span class="hud-label">Level</span>
-                <span class="hud-value level-val led" id="level-display">1</span>
+            <div class="readout-row row-score">
+                <span class="hud-label">Score
+                    <span class="row-sub">Streak <span class="streak-val" id="streak-display" data-heat="0">0</span></span>
+                    <span class="row-sub">Level <span class="level-val" id="level-display">1</span></span>
+                </span>
+                <span class="hud-value score-window">
+                    <span class="combo" id="combo" aria-hidden="true"></span>
+                    <span class="led" id="score-display">0</span>
+                </span>
             </div>
         </div>
-
-        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
-
-        <div class="question-card" id="question-card" aria-busy="false">
-            <div class="combo" id="combo" aria-hidden="true"></div>
-            <div class="question" id="question-display">—</div>
-            <div class="answer-row">
-                <span class="answer-well"><input type="text" id="answer-input" class="answer-input" placeholder="answer" autocomplete="off" inputmode="numeric" aria-label="Your answer" maxlength="10"></span>
-                <button id="submit-btn" class="btn-submit">Enter</button>
-            </div>
-            <div class="feedback" id="feedback" aria-live="polite">&nbsp;</div>
-        </div>
+        <div class="feedback" id="feedback" aria-live="polite">&nbsp;</div>
 
         <div class="numpad" data-input="answer-input" data-submit="submit-btn"></div>
     </div>
 
     <!-- ── RESULTS SCREEN ── -->
     <div id="screen-results" class="screen" hidden>
-        <p class="results-sub" id="results-sub"></p>
         <div class="result-hero">
-            <h1 class="results-title" id="results-title" tabindex="-1">Round over</h1>
+            <div class="results-head">
+                <h1 class="results-title" id="results-title" tabindex="-1">Round over</h1>
+                <p class="results-sub" id="results-sub"></p>
+            </div>
             <div class="hero-score">
                 <span class="hero-value led" id="res-hero">0</span>
                 <span class="hero-label" id="res-hero-label">points</span>
@@ -320,6 +327,10 @@
             <div class="stat-card">
                 <span class="stat-label">Correct</span>
                 <span class="stat-value led" id="res-correct">0</span>
+            </div>
+            <div class="stat-card hidden" id="res-missed-row">
+                <span class="stat-label">Missed</span>
+                <span class="stat-value led red" id="res-missed">0</span>
             </div>
             <div class="stat-card">
                 <span class="stat-label">Accuracy</span>
@@ -429,7 +440,7 @@
                 <div class="duel-pscore">
                     <span class="duel-pname" id="duel-my-name">You</span>
                     <span class="duel-pts led" id="duel-my-score">0</span>
-                    <span class="duel-correct" id="duel-my-correct">0 ✓</span>
+                    <span class="duel-correct" id="duel-my-correct">0 <span class="mark mark-ok">✓</span></span>
                 </div>
                 <div class="duel-center">
                     <span class="duel-vs">VS</span>
@@ -441,7 +452,7 @@
                 <div class="duel-pscore right">
                     <span class="duel-pname" id="duel-opp-name">—</span>
                     <span class="duel-pts led" id="duel-opp-score">0</span>
-                    <span class="duel-correct" id="duel-opp-correct">0 ✓</span>
+                    <span class="duel-correct" id="duel-opp-correct">0 <span class="mark mark-ok">✓</span></span>
                 </div>
             </div>
 
@@ -477,13 +488,13 @@
                 <div class="duel-result-player">
                     <span class="duel-result-name" id="dr-my-name">You</span>
                     <span class="duel-result-pts led" id="dr-my-score">0</span>
-                    <span class="duel-correct" id="dr-my-correct">0 ✓</span>
+                    <span class="duel-correct" id="dr-my-correct">0 <span class="mark mark-ok">✓</span></span>
                 </div>
                 <span class="duel-vs">VS</span>
                 <div class="duel-result-player">
                     <span class="duel-result-name" id="dr-opp-name">—</span>
                     <span class="duel-result-pts led" id="dr-opp-score">0</span>
-                    <span class="duel-correct" id="dr-opp-correct">0 ✓</span>
+                    <span class="duel-correct" id="dr-opp-correct">0 <span class="mark mark-ok">✓</span></span>
                 </div>
             </div>
             <div class="result-actions">

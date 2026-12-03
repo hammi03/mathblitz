@@ -78,7 +78,6 @@
     --led-ghost:     #2B2418;   /* unlit segment                            */
     --led-red:       #FF5238;   /* miss, last seconds                6.1:1  */
     --led-red-ghost: #2E1712;
-    --led-go:        #5BE38C;   /* a right answer                   11.9:1  */
 
     /* Keys */
     --steel:       #CFD5DB;   --steel-edge:  #8E98A3;   /* number keys, quiet actions */
@@ -476,12 +475,33 @@ h2 {
 .daily-desc  { font-family: var(--font-plate); font-weight: 600; font-size: 0.95rem; color: var(--ink-muted); }
 .daily-card.done .daily-date, .daily-card.done .daily-desc { color: var(--muted); }
 .btn-duel {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
     font-family: var(--font-plate);
     font-weight: 800;
     font-size: 1.35rem;
     letter-spacing: 0.03em;
     text-transform: uppercase;
 }
+/* A window set into a steel key: the daily streak, the duel's 60 seconds */
+.key-window {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    min-width: 4.4rem;
+    min-height: 2.6rem;
+    padding: 0 0.65rem;
+    background: var(--inset);
+    border-radius: var(--r-md);
+    box-shadow: var(--shadow-well);
+    font-size: 1.6rem;
+}
+.key-window.led::before { left: auto; right: 0.65rem; top: 50%; transform: translateY(-50%); }
+.key-window.dim { color: var(--led-dim); }
+.daily-card { padding-right: 5.8rem; }
+.daily-card .key-window { position: absolute; right: 0.6rem; top: 50%; transform: translateY(-50%); }
+.daily-card:not(:has(.key-window:not(.hidden))) { padding-right: 0.8rem; }
 
 /* Options: difficulty, folded away */
 .options {
@@ -667,46 +687,79 @@ h2 { color: var(--muted); }
 .game-footer .btn-ghost { align-self: auto; }
 .game-footer #quit-btn { margin-right: auto; }
 
-.game-header {
-    display: grid;
-    grid-template-columns: 1.35fr 1fr 0.8fr 0.8fr;
-    gap: 0.35rem;
+/* The round is a sign: one row per readout, a label plate on the left and its window on
+   the right. The plates are the round's display voice, so they keep their size; on narrow
+   phones the plate column gets narrower, not the lettering. */
+.readout.question-card {
+    gap: 0.4rem;
+    align-items: stretch;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    border-radius: 0;
 }
-.hud-stat {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    border-radius: var(--r-md);
-    overflow: hidden;
+.readout-row {
+    display: grid;
+    grid-template-columns: 31% minmax(0, 1fr);
+    gap: 0.4rem;
+    min-height: 3.3rem;
 }
 .hud-label {
-    padding: 0.2rem 0.45rem 0.15rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    padding: 0.35rem 0.65rem;
     background: var(--plate);
     color: var(--ink);
+    border-radius: var(--r-md);
     font-family: var(--font-plate);
     font-weight: 800;
-    font-size: 0.78rem;
-    letter-spacing: 0.06em;
+    font-size: 1.15rem;
+    line-height: 1;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
     white-space: nowrap;
 }
-.hud-value {
+.row-sub {
+    margin-top: 0.22rem;
+    color: var(--ink-muted);
+    font-weight: 600;
+    font-size: 0.82rem;
+    letter-spacing: 0.02em;
+    text-transform: none;
+}
+.row-sub span { color: var(--ink); font-weight: 800; padding: 0 0.15rem; border-radius: 2px; }
+.level-val.lit { background: var(--spark); }
+.hud-value, .row-window {
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    min-height: 2.6rem;
-    padding: 0.4rem 0.45rem;
+    gap: 0.5rem;
+    min-width: 0;
+    padding: 0.35rem 0.7rem;
     background: var(--inset);
+    border-radius: var(--r-md);
     box-shadow: var(--shadow-well);
-    font-size: 1.45rem;
     overflow: hidden;
 }
-.hud-value::before { left: auto; right: 0.45rem; top: 50%; transform: translateY(-50%); }
-.hud-value.accent { font-size: 1.75rem; }
+#timer-display { font-size: 2rem; }
+.hud-value.led::before { left: auto; right: 0.7rem; top: 50%; transform: translateY(-50%); }
 .hud-value.beat::after { content: ''; }
 .hud-value.beat { animation: blinkOut 0.5s steps(1); }
 @keyframes blinkOut { 50% { color: var(--led-red-ghost); } }
-.level-val { color: var(--led-dim); }
+.score-window { justify-content: space-between; }
+#score-display { margin-left: auto; font-size: 2rem; }
+.row-problem { flex: 1 1 auto; }
+.problem-window { justify-content: flex-end; container-type: inline-size; }
+/* The digits fill the window's width: the more digits, the smaller (2999 × 2998 still fits) */
+.problem-window .question { font-size: min(3.4rem, (100cqi - 12px) / 4.2); }
+.problem-window .question[data-digits="5"] { font-size: min(3.4rem, (100cqi - 12px) / 5.1); }
+.problem-window .question[data-digits="6"] { font-size: min(3.4rem, (100cqi - 12px) / 5.95); }
+.problem-window .question[data-digits="7"] { font-size: min(3.4rem, (100cqi - 12px) / 6.8); }
+.problem-window .question[data-digits="8"] { font-size: min(3.4rem, (100cqi - 12px) / 7.7); }
+.row-answer .answer-row { justify-content: stretch; }
+.row-answer .answer-well { max-width: none; }
 
 /* Progress: a bar-graph of segments under the cluster */
 .progress-bar {
@@ -784,7 +837,8 @@ h2 { color: var(--muted); }
     max-width: 260px;
     border-radius: var(--r-md);
     background: var(--inset);
-    box-shadow: inset 0 0 0 2px var(--hairline);
+    box-shadow: var(--shadow-well);
+    overflow: hidden;          /* the unlit digits never reach past the window */
 }
 .answer-well::before {
     content: '8888888';
@@ -820,14 +874,14 @@ h2 { color: var(--muted); }
     outline: none;
     -moz-appearance: textfield;
 }
-.answer-well:focus-within { box-shadow: inset 0 0 0 2px var(--muted); }
+/* Live window: a dim amber frame while it takes the digits */
+.answer-well:focus-within { box-shadow: var(--shadow-well), inset 0 0 0 2px var(--led-dim); }
 #answer-input::-webkit-outer-spin-button,
 #answer-input::-webkit-inner-spin-button,
 #duel-input::-webkit-outer-spin-button,
 #duel-input::-webkit-inner-spin-button { -webkit-appearance: none; }
 #answer-input::placeholder, #duel-input::placeholder { color: transparent; }
 input::placeholder { color: var(--ink-muted); opacity: 1; }
-#answer-input.correct, #duel-input.correct { color: var(--led-go); }
 #answer-input.wrong,   #duel-input.wrong   { color: var(--led-red); }
 
 .btn-submit {
@@ -864,8 +918,26 @@ input::placeholder { color: var(--ink-muted); opacity: 1; }
     color: var(--muted);
     text-align: center;
 }
+.feedback .mark { margin-right: 0.3em; }   /* a flex line drops the space after it */
 .feedback.correct { background: var(--plate); color: var(--hit-ink); }
 .feedback.wrong   { background: var(--plate); color: var(--miss-ink); }
+
+/* Drawn marks: the ✓/✗ glyph stays as text (screen readers, tests), hidden behind a
+   stroked check or cross in the text's own colour */
+.mark {
+    -webkit-text-fill-color: transparent;   /* the glyph keeps its place, the mask draws over it */
+    background-color: currentColor;
+    -webkit-mask: center / contain no-repeat;
+            mask: center / contain no-repeat;
+}
+.mark-ok {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 8.6l3.6 3.6 7.4-8.4' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 8.6l3.6 3.6 7.4-8.4' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.mark-no {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.8 3.8l8.4 8.4m0-8.4l-8.4 8.4' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.8 3.8l8.4 8.4m0-8.4l-8.4 8.4' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E");
+}
 
 /* ── Number pad: pump keys in the thumb zone (touch screens only) ── */
 .numpad { display: none; }
@@ -886,7 +958,10 @@ input::placeholder { color: var(--ink-muted); opacity: 1; }
     }
     .answer-row .btn-submit { display: none; }   /* the pad has its own Enter */
     /* The problem window takes the height between the readouts and the pad */
-    #screen-game .question-card, #duel-active .question-card { flex: 1 1 auto; justify-content: center; max-height: 22rem; }
+    #duel-active .question-card { flex: 1 1 auto; justify-content: center; max-height: 22rem; }
+    /* The problem window grows on tall phones (up to a limit); any other slack sits above the pad */
+    #screen-game .readout { flex: 0 1 auto; }
+    .row-problem { min-height: 4.2rem; height: clamp(4.2rem, 100dvh - 37rem, 10rem); }
 }
 .key {
     min-height: 54px;
@@ -904,15 +979,15 @@ input::placeholder { color: var(--ink-muted); opacity: 1; }
     transition: transform 0.06s, border-bottom-width 0.06s;
 }
 .key:active { transform: translateY(3px); border-bottom-width: 1px; }
-.key[data-key="clear"] {
+.key[data-key="clear"], .key[data-key="del"] {
     background: var(--pump);
     border-bottom-color: var(--pump-edge);
     font-size: 1.15rem;
     letter-spacing: 0.05em;
     text-transform: uppercase;
 }
-.key[data-key="del"] { display: flex; align-items: center; justify-content: center; }
-.key[data-key="del"] svg { width: 1.9rem; height: 1.4rem; }
+/* Clear is a pump key; Delete is a steel key with its word, like every other key */
+.key[data-key="del"] { background: var(--steel); border-bottom-color: var(--steel-edge); }
 .key-enter {
     grid-column: 1 / -1;
     background: var(--go);
@@ -927,23 +1002,21 @@ input::placeholder { color: var(--ink-muted); opacity: 1; }
 #answer-input.typed, #duel-input.typed { animation: typed 0.12s steps(1); }
 @keyframes typed { 50% { opacity: 0.7; } }
 
-/* Verdict on the window: a right answer flashes the frame, a miss jolts it */
-.question-card.hit  { animation: hit 0.3s steps(2); }
-.question-card.miss { animation: miss 0.3s ease-in-out; }
-@keyframes hit  { 0% { box-shadow: var(--shadow-well), inset 0 0 0 3px var(--led-go); } 100% { box-shadow: var(--shadow-well); } }
+/* Verdict on the sign: a right answer pulses the problem and score windows once in amber,
+   a miss jolts the answer window. The verdict plate's mark and words carry the meaning. */
+.question-card.hit:not(.readout), .readout.hit .problem-window, .readout.hit .score-window { animation: hit 0.3s steps(2); }
+.question-card.miss:not(.readout), .readout.miss .answer-well { animation: miss 0.3s ease-in-out; }
+@keyframes hit  { 0% { box-shadow: var(--shadow-well), inset 0 0 0 2px var(--led); } 100% { box-shadow: var(--shadow-well); } }
 @keyframes miss {
     0%, 100% { transform: translateX(0); }
-    20%      { transform: translateX(-7px); box-shadow: var(--shadow-well), inset 0 0 0 3px var(--led-red); }
-    45%      { transform: translateX(6px);  box-shadow: var(--shadow-well), inset 0 0 0 3px var(--led-red); }
+    20%      { transform: translateX(-7px); }
+    45%      { transform: translateX(6px); }
     70%      { transform: translateX(-3px); }
 }
 
-/* Bonus lamps: top right of the window. Three lamps fill to the next multiplier,
-   the multiplier is its own small readout and lights once a bonus is running. */
+/* Bonus lamps: at the left of the score window. Three lamps fill to the next multiplier; the multiplier is a small plate that
+   lights once a bonus is running. */
 .combo {
-    position: absolute;
-    top: 0.45rem;
-    right: 0.6rem;
     display: flex;
     align-items: center;
     gap: 0.45rem;
@@ -975,9 +1048,6 @@ input::placeholder { color: var(--ink-muted); opacity: 1; }
 .combo.pop { animation: comboPop 0.5s steps(1); }
 @keyframes comboPop { 0%, 40% { box-shadow: inset 0 0 0 2px var(--led); } 20%, 60%, 100% { box-shadow: inset 0 0 0 1px var(--hairline); } }
 
-/* Streak: the window lights brighter in the multiplier steps */
-.streak-val[data-heat="0"] { color: var(--led-dim); }
-.streak-val[data-heat="2"], .streak-val[data-heat="3"] { color: var(--led-go); }
 
 /* Points earned: a small readout in the window's top left corner */
 .score-pop {
@@ -987,7 +1057,7 @@ input::placeholder { color: var(--ink-muted); opacity: 1; }
     font-size: 1rem;
     line-height: 1;
     letter-spacing: 0.04em;
-    color: var(--led-go);
+    color: var(--led);
     background: var(--inset);
     padding: 0.15rem 0.35rem;
     border-radius: var(--r-sm);
@@ -1005,17 +1075,24 @@ input::placeholder { color: var(--ink-muted); opacity: 1; }
 }
 
 /* ── Results: the sign shows the round ── */
-.results-sub {
-    align-self: flex-start;
-    padding: 0.25rem 0.6rem;
+/* The top plate: the verdict on the left, the round it was on the right */
+.results-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    padding: 0.55rem 0.8rem 0.45rem;
     background: var(--plate);
     color: var(--ink);
-    border-radius: var(--r-sm);
+}
+.results-sub {
+    max-width: 45%;
+    margin: 0;
     font-family: var(--font-plate);
-    font-weight: 800;
+    font-weight: 600;
     font-size: 0.95rem;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    line-height: 1.15;
+    text-align: right;
 }
 .result-hero {
     display: flex;
@@ -1026,9 +1103,6 @@ input::placeholder { color: var(--ink-muted); opacity: 1; }
     box-shadow: var(--shadow-pop);
 }
 .results-title {
-    padding: 0.55rem 0.8rem 0.45rem;
-    background: var(--plate);
-    color: var(--ink);
     font-family: var(--font-plate);
     font-weight: 800;
     font-size: 1.9rem;
@@ -1072,10 +1146,10 @@ input::placeholder { color: var(--ink-muted); opacity: 1; }
 
 /* A record: the title plate turns into the red alarm plate and the score flashes
    like a clock after a power cut */
-.is-best .results-title { background: var(--alarm); color: var(--plate); }
+.is-best .results-head { background: var(--alarm); color: var(--plate); }
 .is-best .hero-value { animation: resetFlash 0.5s steps(1) 0.25s 3; }
 @keyframes resetFlash { 50% { color: var(--led-ghost); } }
-.is-close .results-title { background: var(--spark); }
+.is-close .results-head { background: var(--spark); }
 
 /* Segment shards fly off the score for a new best */
 .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden; }
@@ -1092,15 +1166,16 @@ input::placeholder { color: var(--ink-muted); opacity: 1; }
     100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) + 140px)) rotate(var(--rot)); opacity: 0; }
 }
 
-/* Stats: four small label-and-window rows */
+/* Stats: one row per readout, a label plate and its window, like the round */
 .stats-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
     gap: 0.35rem;
 }
 .stat-card {
     display: grid;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: 34% 1fr;
+    gap: 0.35rem;
     align-items: stretch;
     border-radius: var(--r-md);
     overflow: hidden;
@@ -1108,13 +1183,14 @@ input::placeholder { color: var(--ink-muted); opacity: 1; }
 .stat-label {
     display: flex;
     align-items: center;
-    padding: 0 0.55rem;
+    padding: 0 0.65rem;
     background: var(--plate);
     color: var(--ink);
+    border-radius: var(--r-md);
     font-family: var(--font-plate);
     font-weight: 800;
-    font-size: 0.85rem;
-    letter-spacing: 0.05em;
+    font-size: 1.1rem;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
 }
 .stat-value {
@@ -1129,12 +1205,14 @@ input::placeholder { color: var(--ink-muted); opacity: 1; }
     align-items: center;
     justify-content: flex-end;
     min-height: 3rem;
-    padding: 0.4rem 0.55rem;
+    padding: 0.4rem 0.65rem;
     background: var(--inset);
+    border-radius: var(--r-md);
+    box-shadow: var(--shadow-well);
 }
-.stats-grid .stat-value::before { left: auto; right: 0.55rem; top: 50%; transform: translateY(-50%); }
-.stat-value.green { color: var(--led-go); }
+.stats-grid .stat-value::before { left: auto; right: 0.65rem; top: 50%; transform: translateY(-50%); }
 .stat-value.red   { color: var(--led-red); }
+.stat-value.red::before { color: var(--led-red-ghost); }
 .save-status { font-family: var(--font-plate); font-weight: 600; font-size: 1rem; min-height: 1.2rem; }
 .save-status:empty { display: none; }
 .result-actions { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.2rem; }
@@ -1246,8 +1324,10 @@ input::placeholder { color: var(--ink-muted); opacity: 1; }
         position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
     }
 }
+/* The name is binding: on the smallest phones the wordmark gets smaller, it never goes */
 @media (max-width: 340px) {
-    .menu-header .logo h1 .logo-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .menu-header .logo-word { font-size: 1.15rem; }
+    .menu-header .logo img { width: 32px; height: 32px; }
 }
 
 /* ── Dialogs: a white plate on the dark ── */
@@ -1281,6 +1361,9 @@ input::placeholder { color: var(--ink-muted); opacity: 1; }
 @media (hover: hover) { .modal .btn-ghost:hover { background: var(--plate-well); } }
 .modal .btn-text { color: var(--ink-muted); }
 @media (hover: hover) { .modal .btn-text:hover { color: var(--ink); } }
+/* Destructive actions are red, also on plates (the quiet rule above must not win) */
+.modal .btn-text.danger { color: var(--miss-ink); }
+@media (hover: hover) { .modal .btn-text.danger:hover { color: var(--miss-ink); text-decoration-thickness: 3px; } }
 .modal-tabs { display: flex; gap: 0.3rem; padding: 0.25rem; background: var(--plate-well); border-radius: var(--r-md); }
 .modal-tab {
     flex: 1;
@@ -1506,7 +1589,7 @@ input::placeholder { color: var(--ink-muted); opacity: 1; }
 }
 .history-entry.expanded .history-qa { display: flex; }
 .history-qa-item { display: flex; justify-content: space-between; gap: 0.5rem; font-family: var(--font-plate); font-weight: 600; font-size: 1rem; font-variant-numeric: tabular-nums; }
-.history-qa-item.correct-q { color: var(--led-go); }
+.history-qa-item.correct-q { color: var(--led); }
 .history-qa-item.wrong-q   { color: var(--led-red); }
 
 /* ── Profile dialog ── */
@@ -1582,7 +1665,25 @@ input::placeholder { color: var(--ink-muted); opacity: 1; }
 .duel-result-title[data-outcome="win"]  { background: var(--go); color: var(--plate); }
 .duel-result-title[data-outcome="loss"] { background: var(--steel); }
 .duel-search-sub   { color: var(--muted); font-family: var(--font-plate); font-weight: 600; font-size: 1.05rem; text-align: center; max-width: 300px; }
-.duel-phase > .progress-bar, .duel-phase > .question-card { align-self: stretch; }
+.duel-phase > .progress-bar, .duel-phase > .question-card, .duel-phase > .result-actions { align-self: stretch; }
+/* The bot is named by a small ink plate (the 🤖 stays in the text for screen readers) */
+.bot-tag { font-size: 0; }
+.bot-tag::before {
+    content: 'Bot';
+    content: 'Bot' / "";
+    display: inline-block;
+    padding: 0.2rem 0.35rem 0.15rem;
+    background: var(--ink);
+    color: var(--plate);
+    border-radius: var(--r-sm);
+    font-family: var(--font-plate);
+    font-weight: 800;
+    font-size: 0.72rem;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    vertical-align: 0.15em;
+}
 #duel-pre-search   { display: flex; flex-direction: column; align-items: center; gap: 1rem; width: 100%; }
 .btn-challenge     { padding: 0.6rem 1.2rem; }
 
@@ -1598,8 +1699,8 @@ input::placeholder { color: var(--ink-muted); opacity: 1; }
 .duel-dots span:nth-child(3) { animation-delay: 0.8s; }
 @keyframes lampRun { 0% { background: var(--spark); } 33% { background: var(--led-ghost); } }
 
-.duel-found-label   { font-family: var(--font-plate); font-weight: 800; font-size: 1rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); text-align: center; }
-.duel-opp-found     { font-family: var(--font-plate); font-size: 2rem; font-weight: 800; color: var(--duel); text-align: center; overflow-wrap: anywhere; }
+.duel-found-label   { font-family: var(--font-ui); font-weight: 600; font-size: 1.05rem; line-height: 1.4; color: var(--muted); text-align: center; }
+.duel-opp-found     { font-family: var(--font-plate); font-size: 2rem; font-weight: 800; color: var(--text); text-align: center; overflow-wrap: anywhere; }
 .duel-rules         { margin: 0; padding: 0.5rem 0.8rem; background: var(--plate); color: var(--ink); border-radius: var(--r-md); font-family: var(--font-plate); font-weight: 600; font-size: 1.05rem; text-align: center; }
 #duel-pre-countdown { display: flex; flex-direction: column; align-items: center; gap: 1rem; width: 100%; padding-top: 1.5rem; text-align: center; }
 .duel-countdown-big {
@@ -1654,7 +1755,6 @@ input::placeholder { color: var(--ink-muted); opacity: 1; }
     font-size: 1.7rem;
 }
 .duel-pscore .duel-pts::before { left: auto; right: 0.5rem; top: 0.35rem; }
-#duel-opp-score { color: var(--duel); }
 .duel-correct {
     padding: 0.05rem 0.5rem 0.3rem;
     background: var(--inset);
@@ -1820,18 +1920,17 @@ h1[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
     .screen          { padding: 0.8rem 0.7rem 1.2rem; gap: 0.5rem; }
     .question        { font-size: 2.8rem; min-height: 3.4rem; }
     .question-card   { padding: 2rem 0.6rem 0.6rem; }
-    .game-header     { gap: 0.25rem; }
-    .hud-value       { font-size: 1.2rem; min-height: 2.3rem; padding-inline: 0.35rem; }
-    .hud-value::before { right: 0.35rem; }
-    .hud-value.accent { font-size: 1.45rem; }
-    .hud-label       { font-size: 0.7rem; padding-inline: 0.35rem; }
+    .readout-row     { grid-template-columns: 29% minmax(0, 1fr); gap: 0.35rem; }
+    .hud-label       { padding-inline: 0.5rem; font-size: 1.05rem; }
+    .row-sub         { font-size: 0.76rem; }
+    .hud-value, .row-window { padding-inline: 0.55rem; }
+    .hud-value.led::before { right: 0.55rem; }
     .play-label      { font-size: 2.2rem; }
     .hero-value      { font-size: 3.8rem; }
     .mode-name       { font-size: 1.2rem; }
     .mode-btn        { grid-template-columns: 1fr 4.8rem; }
     .mode-led        { font-size: 1.5rem; padding-inline: 0.55rem; }
     .mode-led.led::before { right: 0.55rem; }
-    .stats-grid      { grid-template-columns: 1fr; }
     .duel-pscore .duel-pts, .duel-timer { font-size: 1.4rem; }
 }
 @media (max-width: 340px) {
@@ -1851,7 +1950,9 @@ h1[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
     #answer-input, #duel-input { font-size: 1.8rem; min-height: 2.8rem; padding-block: 0.25rem; }
     .answer-well::before { font-size: 1.8rem; }
     .feedback { min-height: 1.8rem; font-size: 1.05rem; }
-    .hud-value { min-height: 2.2rem; padding-block: 0.25rem; }
+    .readout-row { min-height: 2.9rem; }
+    .readout.question-card { gap: 0.35rem; }
+    .hud-value, .row-window { padding-block: 0.2rem; }
     .duel-pscore .duel-pts, .duel-timer { font-size: 1.4rem; }
 }
 
@@ -1862,13 +1963,22 @@ h1[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
     .question { font-size: 2.2rem; min-height: 2.4rem; }
     #answer-input, #duel-input { font-size: 1.5rem; min-height: 2.4rem; }
     .answer-well::before { font-size: 1.5rem; }
-    .hud-value { font-size: 1.05rem; min-height: 1.9rem; }
-    .hud-value.accent { font-size: 1.25rem; }
-    .hud-label { font-size: 0.72rem; padding-block: 0.1rem; }
+    .readout-row { min-height: 2.6rem; }
+    .row-score { min-height: 3rem; }
+    .readout.question-card { gap: 0.3rem; }
+    #timer-display, #score-display { font-size: 1.6rem; }
+    .row-sub { margin-top: 0.12rem; font-size: 0.72rem; }
     .game-footer .btn-ghost, .game-footer .icon-btn, #forfeit-btn { min-height: 44px; height: 44px; }
     .feedback { font-size: 0.95rem; min-height: 1.5rem; }
     .progress-bar { height: 8px; }
     .duel-pname, .duel-correct, .duel-vs { font-size: 0.72rem; }
+}
+
+/* Tall phones: the spare height goes into the readouts and the keys, not into a gap */
+@media (pointer: coarse) and (min-height: 780px) {
+    .readout-row { min-height: 3.8rem; }
+    .row-score { min-height: 4.1rem; }
+    .key { min-height: 60px; }
 }
 
 /* ── Motion: respect the system setting ── */
