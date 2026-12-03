@@ -1,6 +1,6 @@
 # AGENTS.md – verbindliche Regeln für alle Coding-Agenten (Claude Code, Codex, andere)
 
-Projekt: **QuantQuiz** (Repo `hammi03/mathblitz`, früher „MathBlitz“; das ist dasselbe Produkt). Englischsprachige Kopfrechen-App. Web-Version: quantquiz.vercel.app. Ziel ist Version 1.0 als App für iOS und Android über Capacitor.
+Projekt: **QuantQuiz** (Repo `hammi03/mathblitz`, früher „MathBlitz“; das ist dasselbe Produkt). Englischsprachige Kopfrechen-App. Web-Version: www.getquantquiz.com (seit 2026-12-03; quantquiz.vercel.app läuft parallel). Ziel ist Version 1.0 als App für iOS und Android über Capacitor.
 
 Ab hier verbindlich: `MASTER_PROMPT.md` (Auftrag), `docs/PRODUCT_SPEC.md` (Umfang 1.0), `ROADMAP.md` (Sprints/Arbeitspakete), `docs/DECISIONS.md` (Entscheidungen). Laufender Stand: `docs/HANDOFF.md`.
 
