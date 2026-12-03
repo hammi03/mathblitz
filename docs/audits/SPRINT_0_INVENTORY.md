@@ -57,8 +57,8 @@ Schwere: Critical / High / Medium / Low. Status: offen · ✔ erledigt (Commit) 
 | B-12 | Aufgaben liegen im Client; ein Skript kann bis zur Plausibilitätsgrenze punkten | Low | WP3.6 (dokumentieren) | akzeptiert, dokumentiert (`docs/ARCHITECTURE.md` §4) |
 | B-13 | Zen hat kein sichtbares „Finish“ | Low | WP2.2 | ✔ `f943cce` (L-04, L-05) |
 | B-14 | Community in der App ohne Pool und Freigabeprozess | Medium | WP2.5 (E4: ausblenden) | offen |
-| B-15 | Arcade-Reste: Combo-Fortschritt, höchstens 3 Score-Pops, Test V-04, Share-Karte mit Hex-Werten, Icons/OG | Medium | WP4.1–4.3 | offen |
-| B-16 | `--shadow-pop: var(--shadow-pop)` ist zirkulär, der Schatten an `css/style.css:1292` fehlt | Low | WP4.4 | offen |
+| B-15 | Arcade-Reste: Combo-Fortschritt, höchstens 3 Score-Pops, Test V-04, Share-Karte mit Hex-Werten, Icons/OG | Medium | WP4.1–4.3 | ✔ `2d3e20d`, `2fc159c`, `290d362` |
+| B-16 | `--shadow-pop: var(--shadow-pop)` ist zirkulär, der Schatten an `css/style.css:1292` fehlt | Low | WP4.4 | ✔ `2d3e20d` (Token-Test, auf altem Code rot) |
 | B-17 | Haptik auf iOS fehlt | Medium | WP5.3 | offen |
 | B-18 | supabase-js und socket.io kommen per CDN: App nicht offline-fähig, jsDelivr steht im Datenschutz | Medium | WP5.2 | offen |
 | B-19 | Service Worker in der Capacitor-WebView unnötig und unzuverlässig | Low | WP5.2 | offen |
@@ -67,11 +67,11 @@ Schwere: Critical / High / Medium / Low. Status: offen · ✔ erledigt (Commit) 
 | B-22 | Benutzernamen sind nutzergenerierte Inhalte ohne Filter oder Meldeweg (Apple 1.2) | Medium | WP3.5 | ✔ `e468cb6` (U-01–U-04, S-60, S-61, A-10, A-11; live seit 2026-12-03, Live-Probe T01/T16) |
 | B-23 | Gewertete Classic-Runde: mehr als 150 Antworten → lokale Ersatzfragen → `submit_game` lehnt ab (`too_many_answers`). **Korrigiert (Sprint 2):** Die frühere Begründung zählte nur richtige Antworten; die Grenze gilt aber für alle Antworten. Erreichbar nur mit über 150 Versuchen in höchstens 90 s, also durch Spammen. | Low | WP1.4, WP3.1 | ✔ geprüft `38b6432`: Ablehnung gewollt (D-015), Meldung präzisiert; SQL-Seite prüft der PGlite-Test in Sprint 3 |
 | B-24 | Vercel Analytics funktioniert in der App nicht (`/_vercel/insights`) | Low | WP5.2 | offen |
-| B-25 | `flashLevelUp` und `setSaveStatus` nutzen Alias-Tokens per Inline-Style | Low | WP4.4 | offen |
+| B-25 | `flashLevelUp` und `setSaveStatus` nutzen Alias-Tokens per Inline-Style | Low | WP4.4 | ✔ `2d3e20d` (Aliase entfernt, Test) |
 | B-26 | `saveGameHistory` und Bestwerte nutzten `localStorage` ohne Fehlerbehandlung. Bei vollem oder gesperrtem Speicher oder kaputten Daten brach `finishGame` vor dem Ergebnis ab. | Medium | WP2.1 | ✔ `1ebf9f5` (L-18, L-19, auf altem Code rot) |
-| B-27 | Das Numpad hat eine Minus-Taste, obwohl jedes Ergebnis positiv ist; ein Minus macht jede Antwort falsch | Low | WP4.5 (Design, Owner-Abnahme E8) | offen |
+| B-27 | Das Numpad hat eine Minus-Taste, obwohl jedes Ergebnis positiv ist; ein Minus macht jede Antwort falsch | Low | WP4.5 (Design, Owner-Abnahme E8) | ✔ `1e1cd9b` (Clear statt Minus, D-031; Abnahme E8) |
 | B-28 | Antwort-Parser: `parseInt` hätte `"12abc"` als 12 gewertet. **Nicht erreichbar**, weil `ui.js` die Eingabe schon filtert; Parser und Filter jetzt zentral in `js/questions.js` | – | WP1.3 | ✔ Härtung `1f200c6` |
-| B-29 | Design-Hook (impeccable) meldet „cramped padding“ in `index.html` (Text zu nah am Rand eines umrandeten oder farbigen Containers). Element nicht benannt; die Meldung ist nicht durch Sprint 0/1 entstanden (dort nur ein Script-Tag ergänzt) | Low | WP4.6 (prüfen bei der visuellen Abnahme) | offen |
+| B-29 | Design-Hook (impeccable) meldet „cramped padding“ in `index.html` (Text zu nah am Rand eines umrandeten oder farbigen Containers). Element nicht benannt; die Meldung ist nicht durch Sprint 0/1 entstanden (dort nur ein Script-Tag ergänzt) | Low | WP4.6 (prüfen bei der visuellen Abnahme) | geprüft: in den 44 Abnahme-Screenshots kein Text zu nah an einem Rand gefunden; Owner sieht es in E8 |
 | B-30 | Rundenzeit lief nach dem Ende weiter: Sprint und Daily zählten die 400 ms Feedback bis zum Ergebnis mit (10,40 s statt 10,00 s), Classic bis zu 100 ms. Betraf Anzeige, Bestwert und Historie (die Server-Zeit gewerteter Runden nicht). | Low | Sprint 2 | ✔ `03125f6` (auf altem Code rot) |
 | B-31 | Nach einer Community-Runde stand „Play again“, führte aber nur ins Menü | Low | WP2.5 | ✔ `a0628bc` (L-20, auf altem Code rot) |
 | B-32 | Anmeldung zeigte den rohen Server-Text („Invalid login credentials“, „Failed to fetch“) | Low | WP3.7 | ✔ `3b1f9e8` (A-20, A-21, auf altem Code rot) |
@@ -83,6 +83,14 @@ Schwere: Critical / High / Medium / Low. Status: offen · ✔ erledigt (Commit) 
 | B-38 | Review Sprint 3: Kontolöschung ohne Antwort meldete „Couldn't delete“, obwohl der Server gelöscht haben kann; die Sitzung blieb | Low | WP3.3 | ✔ Review-Fix (A-04, auf altem Code rot) |
 | B-39 | Review Sprint 3: Datenschutzerklärung nannte den Supabase-Abruf der Gast-Daily nicht | Low | WP3.1 | ✔ Review-Fix (Text; Prüfung durch den Owner in WP6.3) |
 | B-40 | Review Sprint 3: Namensfilter traf häufige Vornamen (Nazir, Nazira) und Wörter (Swanky, Atwater); der Test hatte die Fälle verdeckt | Low | WP3.5 | ✔ Review-Fix (Liste gekürzt, Fehltreffer offen getestet, U-02) |
+| B-41 | Konfetti nutzte Tokens des alten Designs (`--ball`, `--amber`, `--rally`): 3 von 4 Farben transparent | Low | WP4.1 | ✔ `2d3e20d` (auf altem Code rot) |
+| B-42 | Nach einer falschen Antwort war „Wrong, it's N“ nur 160 ms sichtbar (AK-02.2), Solo und Duell | Medium | WP4.6 | ✔ `385b95e` (D-032, auf altem Code rot) |
+| B-43 | Score-Pop „+20 ×2“ lag neben der Punktzahl und verdeckte die Uhr | Low | WP4.6 | ✔ `385b95e` (auf altem Code rot) |
+| B-44 | Bot-Duell: der eigene „✓“-Zähler zählte nie mit (nur der des Bots) | Low | WP4.6 | ✔ `385b95e` (auf altem Code rot) |
+| B-45 | Hover-Zustand blieb auf Touch-Geräten nach einem Tipp hängen | Low | WP4.6 | ✔ `385b95e` (D-034) |
+| B-46 | Numpad und Fußleiste auf Handys bis 600 px Höhe nur 40 px hoch (unter 44 px) | Low | WP4.5 | ✔ `1e1cd9b` (auf altem Code rot) |
+| B-47 | Während eine Runde ihre Aufgaben vom Server lädt (bis 8 s), stand die Aufgabe der Vorrunde auf der Karte | Low | WP4.6 | ✔ `b0232a2` (L-46, auf altem Code rot) |
+| B-48 | Abmelden ohne Ladezustand, doppelt drückbar (Hinweis aus dem Sprint-3-Review) | Low | WP4.6 | ✔ `b0232a2` (A-26) |
 
 ## Mobile-Architektur: Vergleich (Kurzfassung)
 

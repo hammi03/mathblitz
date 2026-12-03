@@ -50,16 +50,16 @@ Ziel: eine nachweislich korrekte, einheitliche Multiplikations-Engine und faire 
 | WP3.6 | Wettbewerbsintegrität dokumentieren (B-12) | `docs/ARCHITECTURE.md` §4 aktuell · ✅ Docs-Commit |
 | WP3.7 | Auth-Flows: Reset-Redirect, Checkliste SMTP/Redirect-URLs, Bewertung Backend-Verfügbarkeit und Kosten (E7) (B-11); Fehlerverhalten bei Netz- und Backend-Ausfall | Checkliste in `docs/RELEASE_CHECKLIST.md` · ✅ `3b1f9e8` (B-32–B-34; A-20–A-25, L-41–L-44); SMTP/Redirect/Plan beim Owner (B-11, B-09) |
 
-## Sprint 4 – Arcade Night, UX, Barrierefreiheit ⏳ 🛑
+## Sprint 4 – Arcade Night, UX, Barrierefreiheit ✅ technisch (`2d3e20d`–`b0232a2`) · 🛑 wartet auf visuelle Owner-Abnahme (E8)
 
 | WP | Inhalt | AK |
 |---|---|---|
-| WP4.1 | Feedback F-02: Combo-Fortschritt, höchstens 3 Score-Pops, Reduced-Motion-Test V-04 | AK-02.1–02.6 der Arcade-Spec |
-| WP4.2 | Share-Karte F-03 auf Tokens | AK-03.1–03.4 |
-| WP4.3 | Icons, OG-Bild F-06 | AK-06.1–06.3 |
-| WP4.4 | `--shadow-pop` reparieren, Alias-Tokens abbauen (B-16, B-25) | Token-Test grün; Schatten sichtbar |
-| WP4.5 | Numpad-Qualität (u. a. Minus-Taste, B-27), Zahleneingabe in der App ohne OS-Tastatur | Touch-Ziele ≥ 44 px; kein Layout-Sprung |
-| WP4.6 | Screenshot-Set und **visuelle Owner-Abnahme (E8)** | 🛑 Freigabe des Owners |
+| WP4.1 | Feedback F-02: Combo-Fortschritt, höchstens 3 Score-Pops, Reduced-Motion-Test V-04 | AK-02.1–02.6 der Arcade-Spec · ✅ `2d3e20d`, `385b95e` (`feedback.test.js`) |
+| WP4.2 | Share-Karte F-03 auf Tokens | AK-03.1–03.4 · ✅ `2fc159c` (`share-card.test.js`) |
+| WP4.3 | Icons, OG-Bild F-06 | AK-06.1–06.3 · ✅ `290d362` (`icons.test.js`, Generator `make-icons.js`) |
+| WP4.4 | `--shadow-pop` reparieren, Alias-Tokens abbauen (B-16, B-25) | Token-Test grün; Schatten sichtbar · ✅ `2d3e20d` |
+| WP4.5 | Numpad-Qualität (u. a. Minus-Taste, B-27), Zahleneingabe in der App ohne OS-Tastatur | Touch-Ziele ≥ 44 px; kein Layout-Sprung · ✅ `1e1cd9b` (`numpad.test.js`) |
+| WP4.6 | Screenshot-Set und **visuelle Owner-Abnahme (E8)** | Set: `tests/acceptance-shots.js` → `tests/screenshots/acceptance/`; Funde behoben `385b95e`, `b0232a2` · 🛑 Freigabe des Owners offen |
 
 ## Sprint 5 – Capacitor und native Integration ⏳ 🛑
 

@@ -23,7 +23,7 @@ Bewusst vermieden: generische Dashboard-Karten, willkürliche Verläufe, Glow-Te
 | `--violet` | Ränge, sekundärer Akzent | – |
 | abgeleitete `rgba()` | Linien, Glows, Scrims | im Kommentar dem Basis-Token zugeordnet |
 
-Alias-Tokens (`--green`, `--red`, `--yellow`, …) existieren nur, weil JS sie per Inline-Style nutzt (`setSaveStatus`, `flashLevelUp`). Neuer Code nutzt die Rollen-Tokens. Die Aliase werden in Sprint 4 abgebaut.
+Es gibt keine Alias-Tokens mehr (Sprint 4). JS setzt Farben nur über Rollen-Tokens (`var(--hit)`, `var(--miss)`, `var(--spark)`, `var(--duel)`); `tokens.test.js` prüft, dass jedes benutzte Token definiert ist und keines auf sich selbst verweist. Die Share-Karte liest Farben und Schriften zur Laufzeit aus `:root`.
 
 ## Typografie
 
@@ -37,13 +37,15 @@ Alias-Tokens (`--green`, `--red`, `--yellow`, …) existieren nur, weil JS sie p
 - Radien: `--r-lg` 24 px (Karten, Modals), `--r-md` 18 px (Buttons, Kacheln), `--r-sm` 10 px (Pills, Inputs).
 - Buttons haben einen festen Sockel (`box-shadow 0 6px 0`) und sinken beim Drücken (`translateY`).
 - Federkurve `--spring` für Einblendungen, 120–400 ms. Länger dauern nur Konfetti und das Hochzählen des Scores.
-- `prefers-reduced-motion: reduce` schaltet alle Animationen und Konfetti ab (V-04 kommt in Sprint 4).
+- `prefers-reduced-motion: reduce` schaltet Animationen und Übergänge vollständig ab; Score-Pops und Konfetti entfallen (V-04, D-033).
+- Hover-Effekte nur unter `@media (hover: hover)` (D-034).
 
 ## Feedback
 
-- Richtig: kurzer Impuls auf Karte und Score, Score-Pop mit Combo-Faktor (höchstens 3 gleichzeitig), Ton, Haptik.
-- Falsch: Shake der Eingabe, gut lesbare Auflösung „✗ Wrong, it's N“, Ton, Haptik. Die Bedeutung steckt nie nur in der Farbe.
-- Combo: sichtbarer Fortschritt bis zum nächsten Multiplikator (je 3 Treffer, Sprint 4).
+- Richtig: Leuchtring um die Karte, Score-Pop mit Combo-Faktor über der Punktzahl (höchstens 3 gleichzeitig, nie über der Uhr), Ton, Haptik.
+- Falsch: Shake der Eingabe, Auflösung „✗ Wrong, it's N“; die Zeile bleibt stehen, bis die nächste Antwort getippt wird (D-032). Ton, Haptik. Die Bedeutung steckt nie nur in der Farbe.
+- Combo: Reiter an der Kartenkante mit Multiplikator und drei Punkten bis zur nächsten Stufe; ab ×2 in `--hit`.
+- Laden: Wartet eine Runde auf ihre Aufgaben, zeigt die Karte „…“ und „Loading problems…“ (`aria-busy`).
 - Haptik nur über `Sound.vibrate`, das in der App auf die native Haptik geht (Sprint 5).
 
 ## Layout und Bedienung
@@ -55,4 +57,4 @@ Alias-Tokens (`--green`, `--red`, `--yellow`, …) existieren nur, weil JS sie p
 
 ## Offene Punkte (Sprint 4, vor der Owner-Abnahme E8)
 
-Combo-Fortschritt, Begrenzung der Score-Pops, Reduced-Motion-Test, Share-Karte auf Tokens (noch alte Hex-Palette), Icons/OG-Bild in Arcade-Farben, zirkuläres Token `--shadow-pop` (Schatten fehlt), Alias-Tokens abbauen, Qualität des Numpads. **Abnahme:** Screenshot-Set aller Hauptscreens (390×844 und 360×640) mit Prüfliste aus E8 → STOPP bis zur Freigabe durch den Owner.
+Umgesetzt in Sprint 4 (`2d3e20d`–`b0232a2`). Numpad: Ziffern, „C“ (Clear), ⌫ und Enter, keine Minus-Taste (D-031). **Abnahme:** Screenshot-Set aller Hauptscreens (390×844 und 360×640), erzeugt mit `cd tests && node acceptance-shots.js` → `tests/screenshots/acceptance/`; STOPP bis zur Freigabe durch den Owner (E8).
