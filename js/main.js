@@ -890,6 +890,7 @@ const App = (() => {
             if (value === null) return;
             input.value = '';
 
+            const asked  = Game.getCurrentQuestion();
             const result = Game.submitAnswer(value);
             if (!result) return;
 
@@ -903,7 +904,7 @@ const App = (() => {
                 Sound.wrong();
             }
 
-            UI.showFeedback(result.correct, result.pointsEarned, result.multiplier, result.correctAnswer, result.state.streak);
+            UI.showFeedback(result.correct, result.pointsEarned, result.multiplier, result.correctAnswer, result.state.streak, asked?.display);
             UI.updateHUD(result.state);
             if (result.leveledUp) UI.flashLevelUp(result.state.level);
 
@@ -922,7 +923,10 @@ const App = (() => {
 
         input.addEventListener('keydown',  e => { if (e.key === 'Enter') handleSubmit(); });
         // The last verdict stays readable until the next answer is being typed
-        input.addEventListener('input', () => { if (input.value) UI.clearFeedback(); });
+        // (not the "Loading problems…" notice while a round waits for its problems)
+        input.addEventListener('input', () => {
+            if (input.value && document.getElementById('question-card').getAttribute('aria-busy') !== 'true') UI.clearFeedback();
+        });
         const duelInput = document.getElementById('duel-input');
         duelInput.addEventListener('input', () => {
             if (!duelInput.value) return;
@@ -1350,7 +1354,8 @@ const App = (() => {
                 document.getElementById('duel-my-correct').textContent = ++_duelMyCorrect + ' ✓';
                 Sound.correct();
             } else {
-                fb.textContent = `✗ Wrong, it's ${correctAnswer}`;
+                // The problem is still on screen here; the next one comes after 160 ms
+                fb.textContent = UI.missText(correctAnswer, document.getElementById('duel-question').textContent);
                 fb.className   = 'feedback wrong';
                 input.classList.add('wrong');
                 Sound.wrong();

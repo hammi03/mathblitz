@@ -233,6 +233,7 @@ const UI = (() => {
 
     // While a round waits for its problems from the server
     function showLoading() {
+        showCombo(0);
         document.getElementById('question-card').setAttribute('aria-busy', 'true');
         document.getElementById('question-display').textContent = '…';
         const fb = document.getElementById('feedback');
@@ -280,7 +281,9 @@ const UI = (() => {
         el.classList.add('on');
     }
 
-    function showFeedback(correct, pointsEarned, multiplier, correctAnswer, streak = 0) {
+    // `problem` is the display text of the problem just answered: the verdict stays on screen
+    // under the next problem, so it names the one it is about
+    function showFeedback(correct, pointsEarned, multiplier, correctAnswer, streak = 0, problem = '') {
         const fb    = document.getElementById('feedback');
         const input = document.getElementById('answer-input');
         flashCard(document.getElementById('question-card'), correct);
@@ -293,10 +296,14 @@ const UI = (() => {
             input.classList.add('correct');
             spawnScorePop(pointsEarned, multiplier);
         } else {
-            fb.textContent = `✗ Wrong, it's ${correctAnswer}`;
+            fb.textContent = missText(correctAnswer, problem);
             fb.className   = 'feedback wrong';
             input.classList.add('wrong');
         }
+    }
+
+    function missText(correctAnswer, problem) {
+        return `✗ Wrong, it's ${correctAnswer}${problem ? ` (${problem})` : ''}`;
     }
 
     function clearFeedback() {
@@ -319,10 +326,10 @@ const UI = (() => {
         el.className   = 'score-pop';
         el.textContent = multiplier > 1 ? `+${points} ×${multiplier}` : `+${points}`;
 
-        // Rises from just above the score number, left-aligned with it: never over the clock
-        const anchor = document.getElementById('score-display');
-        const rect   = anchor.getBoundingClientRect();
-        el.style.left = `${rect.left}px`;
+        // Sits on the card's top edge at the left, the twin of the combo tab on the right:
+        // the strip between progress bar and problem is free on every phone size
+        const rect = document.getElementById('question-card').getBoundingClientRect();
+        el.style.left = `${rect.left + 16}px`;
         el.style.top  = `${rect.top}px`;
 
         document.body.appendChild(el);
@@ -580,6 +587,7 @@ const UI = (() => {
         showLoading,
         showQuestion,
         showFeedback,
+        missText,
         clearFeedback,
         showResults,
         updateBestDisplay,

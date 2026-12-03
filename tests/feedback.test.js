@@ -161,28 +161,74 @@ test('AK-02.2 a wrong answer stays readable: "Wrong, it\'s N" stays until the ne
     await page.press('#answer-input', 'Enter');
     await page.clock.runFor(1500);                        // the next question is on screen by now
     assert.notEqual(await page.textContent('#question-display'), `${a} × ${b}`);
-    assert.equal((await page.textContent('#feedback')).trim(), `✗ Wrong, it's ${a * b}`);
+    // Review B-49: the verdict sits under the next problem, so it names the one it is about
+    assert.equal((await page.textContent('#feedback')).trim(), `✗ Wrong, it's ${a * b} (${a} × ${b})`);
     await page.type('#answer-input', '4');                // typing the next answer clears it
     assert.equal((await page.textContent('#feedback')).trim(), '');
     await context.close();
 });
 
-for (const width of [320, 390]) {
-    test(`F-02 at ${width} px the score pop covers neither the clock nor the score itself`, async () => {
-        const { page, context } = await fresh({ viewport: { width, height: 640 } });
+// Review B-49: the pop sat on the "Score" label and rose off the top of small phones.
+// Every frame while it is visible: no HUD text, no problem, no combo tab under it, and on screen.
+for (const [w, h] of [[320, 568], [360, 640], [390, 844]]) {
+    test(`F-02 at ${w}x${h} the score pop covers no HUD text, not the problem or the combo tab, and stays on screen`, async () => {
+        const { page, context } = await fresh({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true });
         await startRound(page);
         const hits = await page.evaluate(() => {
-            document.getElementById('score-display').textContent = '1230';   // a wide score
-            UI.showFeedback(true, 40, 4, 0, 9);
-            const pop = document.querySelector('.score-pop').getBoundingClientRect();
+            document.getElementById('score-display').textContent    = '12340';        // a wide score
+            document.getElementById('question-display').textContent = '2999 × 2998';  // the widest problem
+            UI.showFeedback(true, 40, 4, 0, 9, '2999 × 2997');
+            const pop = document.querySelector('.score-pop');
+            const anim = pop.getAnimations()[0];
+            anim.pause();
+            const dur = anim.effect.getComputedTiming().duration;
+            const others = [...document.querySelectorAll('#screen-game .hud-label, #screen-game .hud-value, #question-display, #combo.on')];
             const overlap = (r, s) => r.left < s.right && s.left < r.right && r.top < s.bottom && s.top < r.bottom;
-            return ['timer-display', 'timer-label', 'score-display'].filter(id =>
-                overlap(pop, document.getElementById(id).getBoundingClientRect()));
+            const found = [];
+            for (let f = 0; f <= 1; f += 0.1) {
+                anim.currentTime = f * dur;
+                if (parseFloat(getComputedStyle(pop).opacity) < 0.1) continue;
+                const r = pop.getBoundingClientRect();
+                if (r.top < 0 || r.left < 0 || r.right > innerWidth) found.push(`off screen at ${f.toFixed(1)}`);
+                for (const o of others)
+                    if (overlap(r, o.getBoundingClientRect())) found.push(`${o.id || o.textContent.trim()} at ${f.toFixed(1)}`);
+            }
+            return [...new Set(found)];
         });
         assert.deepEqual(hits, []);
         await context.close();
     });
 }
+
+// Review B-50 / AK-02.5: no new effect makes a sound when sound is off
+test('AK-02.5 with sound off a round makes no sound (combo step-ups, a miss, results); with sound on it does', async () => {
+    const stub = () => {
+        window.__osc = 0;
+        class FakeAudio {
+            constructor() { this.state = 'running'; this.currentTime = 0; this.destination = {}; }
+            resume() { return Promise.resolve(); }
+            createGain() { return { gain: { value: 0, setValueAtTime() {}, exponentialRampToValueAtTime() {}, linearRampToValueAtTime() {} }, connect() {} }; }
+            createOscillator() {
+                window.__osc++;
+                return { frequency: { value: 0, setValueAtTime() {}, exponentialRampToValueAtTime() {}, linearRampToValueAtTime() {} },
+                         connect() {}, start() {}, stop() {}, type: 'sine' };
+            }
+        }
+        window.AudioContext = window.webkitAudioContext = FakeAudio;
+    };
+    const play = async off => {
+        const { page, context } = await fresh({}, off ? `localStorage.setItem('quantquiz_sound', 'off'); (${stub})()` : `(${stub})()`);
+        await startRound(page, 'sprint');
+        for (let i = 0; i < 10; i++) await answer(page, { wrong: i === 7 });
+        await page.waitForSelector('#screen-results.active');
+        await page.clock.runFor(3000);
+        const n = await page.evaluate(() => window.__osc);
+        await context.close();
+        return n;
+    };
+    assert.equal(await play(true), 0, 'sound is off');
+    assert.ok(await play(false) > 0, 'the stub hears sounds when sound is on');
+});
 
 test('Bot duel: my "✓" counter counts my right answers, and a miss stays readable until I type', async () => {
     const { page, context } = await fresh();
@@ -197,9 +243,22 @@ test('Bot duel: my "✓" counter counts my right answers, and a miss stays reada
     await page.press('#duel-input', 'Enter');
     await page.clock.runFor(1000);
     assert.notEqual(await page.textContent('#duel-question'), `${a} × ${b}`);
-    assert.equal((await page.textContent('#duel-feedback')).trim(), `✗ Wrong, it's ${a * b}`);
+    assert.equal((await page.textContent('#duel-feedback')).trim(), `✗ Wrong, it's ${a * b} (${a} × ${b})`);
     assert.equal(await page.textContent('#duel-my-correct'), '2 ✓');
     await page.type('#duel-input', '3');
     assert.equal((await page.textContent('#duel-feedback')).trim(), '');
+    await context.close();
+});
+
+test('AK-02.4 the longest miss verdict fits on one line on a 320 px phone', async () => {
+    const { page, context } = await fresh({ viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
+    await startRound(page);
+    const lines = await page.evaluate(() => {
+        UI.showFeedback(false, 0, 1, 8994001, 0, '2999 × 2999');
+        const range = document.createRange();
+        range.selectNodeContents(document.getElementById('feedback'));
+        return new Set([...range.getClientRects()].map(r => Math.round(r.top))).size;
+    });
+    assert.equal(lines, 1);
     await context.close();
 });

@@ -660,6 +660,10 @@ test('L-46 WP4.6 while a round waits for its problems the screen says so, not th
     assert.doesNotMatch(await text(page, '#question-display'), /×/, 'a stale problem is on screen');
     assert.equal(await page.getAttribute('#question-card', 'aria-busy'), 'true');
     assert.match(await text(page, '#feedback'), /Loading/);
+    assert.equal(await page.evaluate(() => document.getElementById('combo').classList.contains('on')), false,
+        'the last round\'s combo tab is gone');
+    await page.type('#answer-input', '5');                              // typing early keeps the notice
+    assert.match(await text(page, '#feedback'), /Loading/);
     await page.clock.runFor(8500);                                    // timeout: practice problems
     await page.waitForFunction(() => /×/.test(document.getElementById('question-display').textContent));
     assert.equal(await page.getAttribute('#question-card', 'aria-busy'), 'false');
