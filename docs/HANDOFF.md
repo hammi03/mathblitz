@@ -1,8 +1,8 @@
 # Übergabe – QuantQuiz (Claude Code ⇄ Codex ⇄ andere Agenten)
 
-**Zuletzt aktualisiert:** 2026-12-03 · **Sprints 0–2 abgeschlossen**, als Nächstes Sprint 3 (Sprint-Gate: Owner-Freigabe). Branch `release/1.0`.
+**Zuletzt aktualisiert:** 2026-12-03 · **Sprints 0–3 abgeschlossen**, als Nächstes Sprint 4 (Sprint-Gate: Owner-Freigabe). Branch `release/1.0`.
 
-Verbindlich: `AGENTS.md`, `MASTER_PROMPT.md`, `docs/PRODUCT_SPEC.md`, `ROADMAP.md`, `docs/DECISIONS.md`. Befunde: `docs/audits/SPRINT_0_INVENTORY.md` (B-01–B-31 mit Status). Testabdeckung pro Modus: `docs/QA_CHECKLIST.md` A.1.
+Verbindlich: `AGENTS.md`, `MASTER_PROMPT.md`, `docs/PRODUCT_SPEC.md`, `ROADMAP.md`, `docs/DECISIONS.md`. Befunde: `docs/audits/SPRINT_0_INVENTORY.md` (B-01–B-36 mit Status). Testabdeckung pro Modus: `docs/QA_CHECKLIST.md` A.1, Sicherheit und Backend nach Testebene: A.2.
 
 ## Aktueller Stand
 
@@ -10,31 +10,35 @@ Verbindlich: `AGENTS.md`, `MASTER_PROMPT.md`, `docs/PRODUCT_SPEC.md`, `ROADMAP.m
 |---|---|---|
 | 0 ✅ | `d9c229c`, `d201cdc`, `efa8f9a` | Notizen gesichert, Tooling (`npm run check`), Projektdokumente, `.vercelignore` |
 | 1 ✅ | `1f200c6`, `423cdd0`, `8ef081d`, `5aab193` | Mathe-Engine `js/questions.js` mit Invarianten- und Paritätstests; gewertete Runden ohne Pause (B-02) |
-| 2 ✅ | `38b6432`, `03125f6`, `4d67156`, `1ebf9f5`, `f943cce`, `a1a8b68`, `a0628bc`, `cf58c9e`, Docs-Commit | Lifecycle-Matrix, robuster Speicher, Zen-Finish, Hintergrund-Pause, Community-Flag, Regelzeilen |
+| 2 ✅ | `38b6432`, `03125f6`, `4d67156`, `1ebf9f5`, `f943cce`, `a1a8b68`, `a0628bc`, `cf58c9e`, `dcde076` | Lifecycle-Matrix, robuster Speicher, Zen-Finish, Hintergrund-Pause, Community-Flag, Regelzeilen |
+| 3 ✅ | `7a98438`, `1f6e693`, `29b6dab`, `e468cb6`, `5b746d9`, `3b1f9e8`, `d8975c6`, Docs-Commit | PGlite-SQL-Tests; Gast-Daily = Server-Set (WP2.4); Kontolöschung; Namensfilter und Melden; UTC-Tagesziel; Auth-Fehler, Timeouts, Abmelden offline; Rechte-Inventar |
 
-- **Produktion:** Web `a397a72` auf Vercel (unverändert). Supabase-Projekt **pausiert** (B-09, extern).
+- **Produktion:** Web `a397a72` auf Vercel (unverändert). Supabase `luigbtlwavsdlzdbtbot` am 2026-12-03 kostenfrei reaktiviert, ACTIVE_HEALTHY. **Die drei Migrationen in `supabase/migrations/` sind nicht eingespielt** (Owner-Freigabe, Reihenfolge in `docs/RELEASE_CHECKLIST.md` §3).
 - **Budget:** 0 € ausgegeben. Kein Push, kein Deploy.
 
-## Teststand (2026-12-03, Sprint-2-Abschluss)
+## Teststand (2026-12-03, Sprint-3-Abschluss)
 
 `cd tests && npm run check`, tatsächlich ausgeführt:
-- `lint` 0 Befunde · `typecheck` 0 Fehler · `test` **123/123** bestanden, 0 fehlgeschlagen, 0 übersprungen
-- Gegenproben auf dem Code vor Sprint 2: 18 neue Tests rot (B-30, B-26, B-31, Zen, Hintergrund, Community-Flag, Regeln). Grün blieben Bestandsabläufe (gewertete Sprint/Daily, Give up) und L-26, das prüft, dass gewertete Runden im Hintergrund *nicht* pausieren.
-- **NOT RUN:** Integrationstests gegen echte Supabase (DB pausiert, D-011) · Geräteprüfung (ab Sprint 5) · `spec-reviewer` für Sprint 2 (unabhängiges Audit nach Sprint 6 geplant; auf Wunsch vorher).
+- `lint` 0 Befunde · `typecheck` 0 Fehler · `test` **175/175** bestanden, 0 fehlgeschlagen, 0 übersprungen (Sprint 2: 123)
+- Nach Ebene getrennt (`docs/QA_CHECKLIST.md` A.2): **SQL lokal** (PGlite, `sql.test.js` S-01–S-72, `usernames.test.js` U-04) · **Mock** (Browser gegen Fake-Supabase: `account.test.js` A-xx, `lifecycle.test.js` L-30–L-44) · **Live**: nur lesend (Advisors ohne ERROR, Grants/Policies/Funktionen abgeglichen, Namenskonflikte 0, betroffene Bestandsnamen 0 von 5).
+- Gegenproben: Alle neuen Browser- und SQL-Tests zu B-03, B-04, B-10, B-22, B-32–B-34 waren auf dem Code davor rot (A-03 ist ein Schutztest und war vorher schon grün).
+- **NOT RUN:** Live-Integrations- und Schreibtests (keine Testumgebung, keine Testkonten freigegeben, D-024) · Auth-Konfiguration (SMTP, Redirects, Passwortregeln; per MCP nicht lesbar) · Geräteprüfung (ab Sprint 5) · unabhängiges Audit (`spec-reviewer`) siehe Sprint-3-Bericht.
 
 ## Nächste Schritte
 
-1. Sprint 3 nach Freigabe. Zuerst die lokalen Teile: PGlite-Testumgebung für `supabase-security.sql`, Migrationen `supabase/migrations/` für Kontolöschung (WP3.3) und öffentliche Daily-RPC (WP3.1, zusammen mit WP2.4), Streak-Zeitmodell UTC (B-04).
-2. Owner: Supabase reaktivieren (nötig für WP3.2 und alle Live-Prüfungen), SMTP-Option wählen, Bundle-ID und Markenprüfung (vor WP5.1).
+1. Sprint 4 nach Freigabe (Arcade Night, Numpad, Screenshots, 🛑 visuelle Abnahme E8). B-29 und B-27 gehören dazu. Neu zu prüfen in der Abnahme: Kontoknopf (Rang + Name) oben rechts, „Delete account“/„Report this name“ im Profil.
+2. Owner: Migrationen freigeben (dann einspielen, Advisors, Web-Deploy), SMTP, Redirect-URLs, Passwort-Mindestlänge 8, Free-Tier-Pause entscheiden (E7), Bundle-ID und Marke (vor WP5.1), Datenschutztext zur Löschung prüfen (WP6.3).
 
 ## Offene externe Blocker
 
-Supabase pausiert · SMTP/Redirect-URLs · Bundle-ID und Marke · Codemagic-Konto und App-Store-Connect-Integration · Google-Play-Konto (25 $) und geschlossener Test · Datenschutzerklärung für die App · echte Testgeräte.
+Supabase Free-Tier-Pause (E7) · Migrationen nicht eingespielt · SMTP/Redirect-URLs/Passwortregel · Bundle-ID und Marke · Codemagic-Konto und App-Store-Connect-Integration · Google-Play-Konto (25 $) und geschlossener Test · Datenschutzerklärung für die App · echte Testgeräte.
 
 ## Hinweise für den nächsten Agenten
 
-- Klassische Skripte in einem globalen Scope. Neue Module brauchen einen `<script>`-Tag in der richtigen Reihenfolge, einen Eintrag in `sw.js` (Precache und `CACHE`-Version, derzeit v16), in den ESLint-Globals (`tests/eslint.config.js`) und, wenn reine Logik, in `tests/tsconfig.json`. Neue Konstanten in `config.js` ebenso in die ESLint-Globals.
+- Klassische Skripte in einem globalen Scope. Neue Module brauchen einen `<script>`-Tag in der richtigen Reihenfolge, einen Eintrag in `sw.js` (Precache und `CACHE`-Version, derzeit v17), in den ESLint-Globals (`tests/eslint.config.js`) und, wenn reine Logik, in `tests/tsconfig.json`. Neue Konstanten in `config.js` ebenso in die ESLint-Globals.
 - `loadModule()` lädt `js/questions.js` automatisch vor dem jeweiligen Modul. Werte aus dem vm-Sandbox vor `deepEqual` per JSON kopieren (`plain()` in `questions.test.js`).
-- Angemeldete Abläufe: `signedIn(app, { rpc, rest })` vor `page.goto`; `failRpc(status)` für Fehler; `app.log.rpc` enthält alle RPC-Aufrufe. Browser-Hintergrund: `goBackground`/`comeBack` in `lifecycle.test.js`.
+- Angemeldete Abläufe: `signedIn(app, { rpc, rest, auth })` vor `page.goto`; Gast mit erreichbarem Backend: `fakeSupabase(app, …)`; `failRpc(status)` für Fehler, `hangRpc()` für keine Antwort (mit Fake-Uhr 8,5 s laufen lassen); `app.log.rpc` enthält alle RPC-Aufrufe.
+- SQL-Tests: `freshDb()` aus `tests/sql-helpers.js`; `d.as(uid|null, sql)` als API-Rolle, `d.admin(sql)` als Superuser, `d.signUp(name)`. Neue Migration = Datei in `supabase/migrations/` mit Zeitstempel-Präfix, wiederholt ausführbar (S-72 prüft das), und S-70 anpassen, wenn sie Rechte ändert.
+- Beim Editieren per Python-Heredoc wertet Python `\n` und `\'` in JS-Strings selbst aus (echter Zeilenumbruch, Backslash fällt weg; zweimal passiert): Raw-Strings oder das Edit-Werkzeug nutzen. Browser-Hintergrund: `goBackground`/`comeBack` in `lifecycle.test.js`.
 - In Playwright-Assertions keine `ElementHandle` an `assert.equal` geben: `node:assert` serialisiert sie und läuft aus dem Speicher. `locator(...).count()` benutzen.
 - graphify indexiert weder CSS noch SQL. Nach Codeänderungen `graphify update .`.

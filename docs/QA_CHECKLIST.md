@@ -15,6 +15,9 @@ Jeder Punkt hat einen Beleg: automatischer Test (Datei/Name) oder manuelle Prüf
 | Flows | V-01 Sprint als Gast, V-02a–g Teilen, V-03a–f Bot-Duell, V-06 Origins, AK-05.4 CDN aus | `e2e.test.js` |
 | Layout | kein horizontales Scrollen bei 320×568, 360×640, 390×844, 768×1024; Screenshots | `layout.test.js` |
 | Design | Tokens nur in `:root`, Kontraste AA, Schriften, Manifest-Farben | `tokens.test.js`, `contrast.test.js` |
+| SQL (lokal) | RPCs, RLS, Grants, Migrationen in PGlite (S-xx, Matrix A.2) | `sql.test.js` |
+| Namen | Format, Filter, Parität Client ↔ SQL | `usernames.test.js` |
+| Konto | Löschen, Anmelde-/Registrierungsfehler, Abmelden ohne Server, Melden | `account.test.js` |
 
 ### A.1 Lifecycle-Matrix (Sprint 2)
 
@@ -29,7 +32,26 @@ Test-IDs: `L-xx` in `lifecycle.test.js`, `V-xx`/`B-02` in `e2e.test.js`. „–�
 | Community (Web) | L-20 | – | – | gesperrt (L-20) | – | nie gewertet; App ohne Modus: L-21 |
 | Bot-Duell | V-03a/b | V-03c | V-03c | V-03e | L-16 | nie gewertet |
 
-Speicher voll/kaputt (B-26): L-18, L-19. Regelzeilen: L-22–L-24.
+Speicher voll/kaputt (B-26): L-18, L-19. Regelzeilen: L-22–L-24. Gast-Daily (E6): L-30 (Server-Set), L-31/L-32 (Practice daily offline bzw. ohne Antwort). UTC-Tag: L-40. Ohne Antwort vom Server: L-41 (Start), L-42 (Submit), L-43 (Daily-Start), L-44 (Leaderboard).
+
+### A.2 Sicherheit und Backend (Sprint 3)
+
+Drei Ebenen, nicht austauschbar: **SQL lokal** = PGlite mit den echten SQL-Dateien (beweist die Datenbanklogik, nicht die Live-Instanz). **Mock** = Browser gegen die Fake-Supabase im Test (beweist das App-Verhalten bei gegebenen Server-Antworten). **Live** = echte Supabase-Instanz.
+
+| Prüfung | SQL lokal | Mock (Browser) | Live |
+|---|---|---|---|
+| Zugriff ohne Anmeldung (anon-Rechte) | S-01, S-05, S-70 | – | Advisors ohne ERROR; Grants/Policies lesend abgeglichen (2026-12-03) |
+| Zugriff auf fremde Konten | S-03, S-50 (Löschen trifft nur den Aufrufer), S-51 | A-03 (kein Löschen im fremden Profil) | NOT RUN (keine Testkonten) |
+| Score/XP/Streak direkt schreiben | S-02 | – | NOT RUN |
+| Manipulation Score, Zeit, Antworten | S-10 (Neuberechnung), S-13 (Zeitprüfung), S-14, S-16 | B-02, L-08, L-13 | NOT RUN |
+| Dieselbe Session mehrfach einreichen | S-11, S-12 | L-15 (1 Submit) | NOT RUN |
+| Mehr als ein gewerteter Daily-Versuch | S-20, S-21 | L-09, L-10 | NOT RUN |
+| UTC-Tagesgrenze | S-22, S-23 | L-40 | NOT RUN |
+| Unvollständige / abgebrochene Session | S-14, S-15 | L-11, L-12, L-41 | NOT RUN |
+| Kontolöschung vollständig | S-50, S-52 | A-01, A-02 | NOT RUN (E2E gegen echte Instanz in Release-Checkliste §3) |
+| Gast-Daily = Konto-Daily | S-40, S-41 | L-30 | NOT RUN (Migration nicht eingespielt) |
+| Namensfilter | S-60, S-61, U-04 | A-10 | Bestand gezählt: 0 von 5 Namen betroffen |
+| Sicherheitsinventar, wiederholbare Migrationen | S-70–S-72 | – | Funktionsnamen frei (lesend geprüft) |
 
 ## B. Manuell pro Modus (Web, Android, iOS)
 
@@ -46,13 +68,15 @@ Für Classic (30/60/90), Sprint, Zen, Daily, Bot-Duell jeweils:
 
 ## C. Konto und Fortschritt (benötigt erreichbares Backend)
 
-- [ ] Registrierung (Benutzername-Regeln, vergebener Name, Bestätigungs-Mail kommt an)
+- [ ] Registrierung (Benutzername-Regeln, gesperrter und vergebener Name, Passwort ≥ 8, Bestätigungs-Mail kommt an)
 - [ ] Login/Logout; Session bleibt nach App-Neustart
 - [ ] Passwort-Reset per Mail-Link öffnet die App bzw. Web-Seite und setzt das Passwort
 - [ ] Gewertete Runde: Score gespeichert, XP steigt, Rang-Aufstieg, Leaderboard-Eintrag
 - [ ] Daily: ein Versuch pro UTC-Tag; Gast und Konto sehen dieselben Aufgaben
 - [ ] Streak über Tagesgrenze (UTC) korrekt
 - [ ] Kontolöschung: Bestätigung, danach Login unmöglich, Leaderboard-Einträge weg
+- [ ] „Report this name“ öffnet eine Mail mit dem Namen
+- [ ] Flugmodus während Anmeldung, gewertetem Start, Submit und Abmelden: Klartext, nichts hängt
 
 ## D. Geräte-Matrix (Sprint 6)
 

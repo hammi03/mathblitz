@@ -46,8 +46,23 @@ Die Aufgaben erzeugt im Client nur noch `js/questions.js`. Zwei Kopien laufen au
 2. Der Client spielt die gelieferten Aufgaben (`Game.start({predefinedQuestions})`) und sammelt alle Antworten.
 3. `DB.submitGame(sessionId, answers)`: Der Server rechnet Punkte, Streak und Zeit aus den gespeicherten Aufgaben neu, prüft Plausibilität (Mindestzeit pro richtige Antwort, Zeitfenster) und schreibt `scores` bzw. `daily_scores` sowie XP und Tages-Streak in `profiles`.
 4. Ist die Session fehlgeschlagen oder fehlt das Netz, spielt der Client lokal weiter. Das Ergebnis heißt dann „not saved“.
+5. Jede Anfrage, auf die der Spieler wartet, gibt nach 8 s auf (`withTimeout` in `js/db.js`, D-022): Start → Trainingsrunde, Daily-Start → Menü, Submit → „the score may not have been saved“, Abmelden → Sitzung lokal beendet.
+6. Gast-Daily: `DB.getDailyQuestions()` (RPC `get_daily_questions`, dasselbe Set wie `start_daily`, nichts wird gespeichert). Ohne Antwort: lokales Übungs-Set (`Questions.practiceDailySet`), Ergebnis heißt „Practice daily“ (D-018).
 
-## 4. Wettbewerbsintegrität (Ist-Stand)
+## 4. Wettbewerbsintegrität (Stand Sprint 3)
+
+Rechte (geprüft in `tests/sql.test.js` S-70/S-71, nach den Migrationen):
+- `anon` darf aufrufen: `get_daily_questions`, `get_leaderboard`, `username_available`. Lesen: Profile, Scores, Daily-Scores, freigegebene Community-Aufgaben (RLS-Policies nur SELECT).
+- `authenticated` zusätzlich: `start_game`, `start_daily`, `submit_game`, `submit_community_question`, `delete_account`.
+- `game_sessions` und `daily_challenges` sind für beide Rollen nicht lesbar. Alle Security-Definer-Funktionen setzen `search_path`. Tabellen-Schreibrechte sind Supabase-Standard-Grants, RLS ohne Schreib-Policy sperrt sie (S-02).
+- Migrationen: `supabase/migrations/` (Dateiname = Reihenfolge), wiederholt ausführbar (S-72), lokal getestet, **live erst nach Owner-Freigabe**.
+
+Bekannte, akzeptierte Grenzen für 1.0:
+- Aufgaben stehen im Client (B-12), das Daily-Set ist vor dem gewerteten Versuch sichtbar (B-35, Folge von E6). Gebremst durch `min_sec` pro richtiger Antwort, Zeitfenster und einen Versuch pro UTC-Tag.
+- Ein Daily-Start ohne Antwort kann den Versuch verbraucht haben (B-36).
+- Kein eigenes Rate-Limit über die Supabase-Standards hinaus.
+
+Weitere Punkte:
 
 - Score, XP, Streak und Zeit gewerteter Runden kommen **nur** vom Server. Der Client sendet nur Antworten.
 - Direkte Tabellen-Schreibrechte sind entzogen. Interne Tabellen sind nur per RPC erreichbar.
@@ -80,6 +95,8 @@ Die Aufgaben erzeugt im Client nur noch `js/questions.js`. Zwei Kopien laufen au
 - `node:test`: Logik-Unit-Tests über `vm` (`game`, `bot-duel`), Tokens, Kontrast
 - Playwright (Chromium, Gast, `*.supabase.co` blockiert): Sprint, Teilen, Bot-Duell, Netzwerk-Origins, Layout bei 4 Viewports
 - Angemeldete Abläufe: `signedIn()` in `tests/helpers.js` beantwortet alle Supabase-Anfragen im Test selbst (Fake-Session, RPC-Antworten pro Test). Nichts verlässt den Rechner. Das ersetzt keine Integrationstests gegen eine echte Supabase-Instanz; die stehen in `docs/RELEASE_CHECKLIST.md` (Stufe 3).
+- SQL (`sql.test.js`, `usernames.test.js` U-04): PGlite, Postgres im Testprozess mit Supabase-Ersatz (D-017). Prüft Funktionen, RLS und Grants der Live-SQL plus Migrationen, nicht die Live-Instanz.
+- Konto (`account.test.js`): Löschen, Anmelde- und Registrierungsfehler, Abmelden ohne Server, Namen und Melden, gegen die Fake-Supabase.
 - `npm run lint`: ESLint über das ganze Repo
 - `npm run typecheck`: tsc --checkJs über die Logik- und Datenmodule (config, questions, game, daily, bot-duel, db, sound, analytics). `main.js` und `ui.js` (DOM-lastig) prüft vorerst nur ESLint. Der Plattform-Adapter kommt mit Sprint 5 in den Typecheck.
 

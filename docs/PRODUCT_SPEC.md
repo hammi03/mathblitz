@@ -81,8 +81,9 @@ Allgemein: Countdown 3-2-1 → Aufgabe `a × b` → Ganzzahl eingeben (Tastatur 
 
 ## 6. Konten, Backend, Sicherheit
 
-- Supabase-Auth (E-Mail/Passwort). Benutzername `^[A-Za-z0-9_]{3,20}$`, eindeutig (ohne Groß-/Kleinschreibung), mit Filter gegen anstößige Namen und einem Meldeweg (Sprint 3).
-- **Kontolöschung:** in der App, nur das eigene Konto, nach Bestätigung; löscht Auth-User, Profil, Scores, Daily-Scores und Sessions. Eingereichte Community-Aufgaben verlieren den Bezug (`on delete set null`).
+- Supabase-Auth (E-Mail/Passwort, mindestens 8 Zeichen). Benutzername `^[A-Za-z0-9_]{3,20}$`, eindeutig (ohne Groß-/Kleinschreibung), mit Filter gegen anstößige und offiziell wirkende Namen; Meldeweg „Report this name“ im Profil anderer Spieler (D-020).
+- Fehler in Klartext, nie der rohe Server-Text. Keine Anfrage hält die App länger als 8 s auf; Abmelden gelingt auch ohne Server (D-022).
+- **Kontolöschung:** in der App (Rang und Name oben rechts → Profil → „Delete account“), nur das eigene Konto, nach Bestätigung; löscht Auth-User, Profil, Scores, Daily-Scores und Sessions. Eingereichte Community-Aufgaben verlieren den Bezug (`on delete set null`).
 - Schreiben nur über RPCs mit `auth.uid()`; RLS auf allen Tabellen; interne Tabellen ohne direkten Zugriff.
 - Bekannte, akzeptierte Grenze: Die Aufgaben gehen an den Client, ein Skript kann bis zur serverseitigen Plausibilitätsgrenze (Sekunden pro richtige Antwort) punkten. Dokumentiert in `docs/ARCHITECTURE.md` (Abschnitt Wettbewerbsintegrität).
 - Ein funktionierendes, hinreichend zuverlässiges Backend ist Voraussetzung, damit Online-Funktionen in der Store-Version angeboten werden (E7).

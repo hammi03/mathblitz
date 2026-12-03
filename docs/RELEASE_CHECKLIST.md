@@ -23,13 +23,22 @@ Vier getrennte Reife-Stufen. Eine Stufe gilt erst als erreicht, wenn alle Punkte
 ## 3. Backend-Produktionsreife (Owner-Entscheidungen nötig)
 
 - [ ] Supabase-Projekt aktiv; Strategie gegen die Free-Tier-Pause nach 7 Tagen Inaktivität geklärt (E7: Optionen Pro ~25 $/Monat, regelmäßiger Zugriff, Alternativen); **ohne zuverlässiges Backend keine Online-Funktionen in der Store-Version**
-- [ ] Migrationen aus `supabase/migrations/` geprüft und vom Owner freigegeben eingespielt
+- [ ] Migrationen aus `supabase/migrations/` geprüft und vom Owner freigegeben eingespielt, in dieser Reihenfolge (jede ist wiederholt ausführbar, S-72):
+  1. `20261203100000_daily_questions_for_guests.sql` (Gast-Daily, E6)
+  2. `20261203100100_delete_account.sql` (Kontolöschung, B-10)
+  3. `20261203100200_username_filter.sql` (Namensfilter, B-22)
+  Danach: Advisors erneut, Web-Version deployen (der Client ruft `get_daily_questions` und `delete_account`; ohne Migration fällt die Gast-Daily auf „Practice daily“ zurück und Löschen meldet einen Fehler).
 - [ ] Advisors (Security/Performance) ohne ERROR
 - [ ] Eigenes SMTP für Auth-Mails eingerichtet (Supabase-Standard-SMTP stellt nur an Team-Adressen zu; kostenlose Optionen bewerten)
-- [ ] Auth-Redirect-URLs: Web-Origin(s) und App-Deep-Link eingetragen
+- [ ] Auth-Redirect-URLs: Site-URL `https://quantquiz.vercel.app`, Redirect `https://quantquiz.vercel.app/` (der Reset-Link nutzt `location.origin + '/'`), später der App-Deep-Link (WP5.4)
+- [ ] Auth-Einstellung „Minimum password length“ auf 8 (Client verlangt 8, D-023); E-Mail-Bestätigung an
+- [ ] Auth-Konfiguration ist per MCP nicht lesbar: SMTP, Redirects und Passwortregeln hat der Agent **nicht** geprüft (NOT RUN)
 - [ ] „Leaked password protection“ geprüft (Plan-Abhängigkeit beachten)
 - [ ] Kontolöschung end-to-end gegen echte Instanz getestet (Testkonto, danach gelöscht)
 - [ ] Backup-/Wiederherstellungs-Strategie dokumentiert (Free-Tier: keine automatischen Backups)
+- [ ] Moderation: Gemeldeten Namen umbenennen (SQL-Editor, als Owner):
+  `update profiles set username = 'player_' || substr(replace(id::text, '-', ''), 1, 8) where lower(username) = lower('<name>');`
+- [ ] Free-Tier-Pause (E7), Optionen zur Owner-Entscheidung: (a) Pro ~25 $/Monat, keine Pause; (b) Free mit regelmäßigem Zugriff (z. B. geplanter, lesender Aufruf; hält das Projekt aktiv, Supabase-Bedingungen beachten); (c) Free ohne Maßnahme: nach 7 Tagen ohne Zugriff fallen Konten, Leaderboards und gewertete Runden aus, Gastmodus und Practice daily laufen weiter (die App bleibt durch die Timeouts bedienbar)
 
 ## 4. App-Store-Reife (Owner)
 

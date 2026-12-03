@@ -34,21 +34,21 @@ Ziel: eine nachweislich korrekte, einheitliche Multiplikations-Engine und faire 
 | WP2.1 | Lifecycle-Matrix-Tests pro Modus (Start, Antworten, Abbruch, Neustart, Ende, Ergebnis), robuste `localStorage`-Zugriffe (B-26) | Jeder 1.0-Modus besteht die Matrix; voller Speicher bricht kein Ergebnis · ✅ `1ebf9f5`, Matrix in `docs/QA_CHECKLIST.md` A.1 |
 | WP2.2 | Zen: sichtbares „Finish“ (B-13) | Zen endet per Button mit Ergebnis · ✅ `f943cce` |
 | WP2.3 | Trainingsrunden pausieren bei Tab-/App-Hintergrund (B-06) | Test mit `visibilitychange` · ✅ `a1a8b68` (Web; nativ in WP5.3) |
-| WP2.4 | Daily nach E6: Gast lädt das Server-Set (öffentliche RPC aus WP3.1); offline als „Practice daily“ gekennzeichnet (B-03). **Wird zusammen mit WP3.1 umgesetzt**: braucht die öffentliche RPC aus WP3.1 und damit eine Migration (owner-genehmigt am 2026-12-03). Bis dahin unverändert: Gäste spielen ein lokales Set, B-03 offen. | Kein Vergleich unterschiedlicher Sets im UI oder Share-Text |
+| WP2.4 | Daily nach E6: Gast lädt das Server-Set (öffentliche RPC aus WP3.1); offline als „Practice daily“ gekennzeichnet (B-03). Zusammen mit WP3.1 umgesetzt. | Kein Vergleich unterschiedlicher Sets im UI oder Share-Text · ✅ `1f6e693` (L-30–L-32) |
 | WP2.5 | Community in der App ausblenden (Flag, E4) | Flag aus → kein Community-Einstieg; Web unverändert · ✅ `a0628bc` |
 | WP2.6 | Kurze Regelzeile pro Modus | Regeln sichtbar vor dem Start · ✅ `cf58c9e` (3-2-1-Bildschirm, Bot-Duell) |
 
-## Sprint 3 – Progression, Backend, Auth, Sicherheit ⏳
+## Sprint 3 – Progression, Backend, Auth, Sicherheit ✅ (`7a98438`–`d8975c6`; Migrationen live erst nach Owner-Freigabe)
 
 | WP | Inhalt | AK |
 |---|---|---|
-| WP3.1 | `supabase/migrations/` und PGlite-Testumgebung (lokales Postgres im Test); RPC `get_daily_questions` für Gäste | Migrationen laufen lokal fehlerfrei; RPC-Tests grün |
-| WP3.2 | RLS/RPC-Review, Advisors und Anon-Proben gegen die Live-DB (nach Reaktivierung durch den Owner, nur lesend) (B-09) | Keine ERROR-Advisors, sonst NOT RUN mit Grund |
-| WP3.3 | Kontolöschung: RPC `delete_account` (nur `auth.uid()`) und UI mit Bestätigung (B-10) | Löscht nur das eigene Konto samt Daten; Test mit zwei Nutzern |
-| WP3.4 | Streak-Zeitmodell UTC überall (B-04) | Tests über Tagesgrenzen und Zeitzonen |
-| WP3.5 | Username-Filter und Meldeweg (B-22) | Unit-Tests; Server lehnt gesperrte Namen ab |
-| WP3.6 | Wettbewerbsintegrität dokumentieren (B-12) | `docs/ARCHITECTURE.md` §4 aktuell |
-| WP3.7 | Auth-Flows: Reset-Redirect, Checkliste SMTP/Redirect-URLs, Bewertung Backend-Verfügbarkeit und Kosten (E7) (B-11) | Checkliste in `docs/RELEASE_CHECKLIST.md` |
+| WP3.1 | `supabase/migrations/` und PGlite-Testumgebung (lokales Postgres im Test); RPC `get_daily_questions` für Gäste | Migrationen laufen lokal fehlerfrei; RPC-Tests grün · ✅ `7a98438`, `1f6e693` (S-01–S-41) |
+| WP3.2 | RLS/RPC-Review, Advisors und Anon-Proben gegen die Live-DB (nach Reaktivierung durch den Owner, nur lesend) (B-09) | Keine ERROR-Advisors, sonst NOT RUN mit Grund · ✅ Advisors live ohne ERROR; Rechte-Inventar `d8975c6` (S-70–S-72); Live-Schreibproben NOT RUN (keine Testkonten freigegeben) |
+| WP3.3 | Kontolöschung: RPC `delete_account` (nur `auth.uid()`) und UI mit Bestätigung (B-10) | Löscht nur das eigene Konto samt Daten; Test mit zwei Nutzern · ✅ `29b6dab` (S-50–S-52, A-01–A-03) |
+| WP3.4 | Streak-Zeitmodell UTC überall (B-04) | Tests über Tagesgrenzen und Zeitzonen · ✅ `5b746d9` (L-40, S-22, S-23) |
+| WP3.5 | Username-Filter und Meldeweg (B-22) | Unit-Tests; Server lehnt gesperrte Namen ab · ✅ `e468cb6` (U-01–U-04, S-60, S-61, A-10, A-11) |
+| WP3.6 | Wettbewerbsintegrität dokumentieren (B-12) | `docs/ARCHITECTURE.md` §4 aktuell · ✅ Docs-Commit |
+| WP3.7 | Auth-Flows: Reset-Redirect, Checkliste SMTP/Redirect-URLs, Bewertung Backend-Verfügbarkeit und Kosten (E7) (B-11); Fehlerverhalten bei Netz- und Backend-Ausfall | Checkliste in `docs/RELEASE_CHECKLIST.md` · ✅ `3b1f9e8` (B-32–B-34; A-20–A-25, L-41–L-44); SMTP/Redirect/Plan beim Owner (B-11, B-09) |
 
 ## Sprint 4 – Arcade Night, UX, Barrierefreiheit ⏳ 🛑
 
