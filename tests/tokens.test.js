@@ -102,3 +102,11 @@ test('B-25 the legacy alias tokens are gone', () => {
     for (const alias of ['--accent', '--accent2', '--green', '--red', '--yellow', '--surface2', '--border', '--border2'])
         assert.doesNotMatch(root, new RegExp(`${alias}\\s*:`), `${alias} still defined`);
 });
+
+// WP4.6: on touch screens :hover sticks to whatever lands under the finger after a tap
+test('WP4.6 every :hover rule only applies on devices that can hover', () => {
+    const code = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    const bare = code.split('\n').map((l, i) => ({ l: l.trim(), n: i + 1 }))
+        .filter(({ l }) => l.includes(':hover') && !l.startsWith('@media (hover: hover)'));
+    assert.deepEqual(bare, []);
+});

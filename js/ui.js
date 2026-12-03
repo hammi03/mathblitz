@@ -237,7 +237,8 @@ const UI = (() => {
         input.value = '';
         input.className = '';
         input.focus();
-        clearFeedback();
+        // The feedback line stays: after a miss it still shows the right answer while the
+        // next question is up; it clears as soon as the next answer is typed (AK-02.2)
     }
 
     // ── Feedback ──────────────────────────────────────────────────────────────
@@ -308,9 +309,10 @@ const UI = (() => {
         el.className   = 'score-pop';
         el.textContent = multiplier > 1 ? `+${points} ×${multiplier}` : `+${points}`;
 
+        // Rises from just above the score number, left-aligned with it: never over the clock
         const anchor = document.getElementById('score-display');
         const rect   = anchor.getBoundingClientRect();
-        el.style.left = `${rect.right + 6}px`;   // beside the score, not over its label
+        el.style.left = `${rect.left}px`;
         el.style.top  = `${rect.top}px`;
 
         document.body.appendChild(el);
@@ -567,6 +569,7 @@ const UI = (() => {
         updateZenTimer,
         showQuestion,
         showFeedback,
+        clearFeedback,
         showResults,
         updateBestDisplay,
         flashLevelUp,

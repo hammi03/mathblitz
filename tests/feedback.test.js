@@ -152,3 +152,54 @@ test('AK-02.6 without navigator.vibrate the combo steps and the results run with
     assert.deepEqual(log.errors.filter(e => !/Failed to load resource|ERR_FAILED/.test(e)), []);
     await context.close();
 });
+
+test('AK-02.2 a wrong answer stays readable: "Wrong, it\'s N" stays until the next answer is typed', async () => {
+    const { page, context } = await fresh();
+    await startRound(page);
+    const [a, b] = (await page.textContent('#question-display')).split('×').map(x => parseInt(x, 10));
+    await page.fill('#answer-input', String(a * b + 1));
+    await page.press('#answer-input', 'Enter');
+    await page.clock.runFor(1500);                        // the next question is on screen by now
+    assert.notEqual(await page.textContent('#question-display'), `${a} × ${b}`);
+    assert.equal((await page.textContent('#feedback')).trim(), `✗ Wrong, it's ${a * b}`);
+    await page.type('#answer-input', '4');                // typing the next answer clears it
+    assert.equal((await page.textContent('#feedback')).trim(), '');
+    await context.close();
+});
+
+for (const width of [320, 390]) {
+    test(`F-02 at ${width} px the score pop covers neither the clock nor the score itself`, async () => {
+        const { page, context } = await fresh({ viewport: { width, height: 640 } });
+        await startRound(page);
+        const hits = await page.evaluate(() => {
+            document.getElementById('score-display').textContent = '1230';   // a wide score
+            UI.showFeedback(true, 40, 4, 0, 9);
+            const pop = document.querySelector('.score-pop').getBoundingClientRect();
+            const overlap = (r, s) => r.left < s.right && s.left < r.right && r.top < s.bottom && s.top < r.bottom;
+            return ['timer-display', 'timer-label', 'score-display'].filter(id =>
+                overlap(pop, document.getElementById(id).getBoundingClientRect()));
+        });
+        assert.deepEqual(hits, []);
+        await context.close();
+    });
+}
+
+test('Bot duel: my "✓" counter counts my right answers, and a miss stays readable until I type', async () => {
+    const { page, context } = await fresh();
+    await page.click('#duel-btn');
+    for (let i = 0; i < 80 && !(await page.isVisible('#duel-active')); i++) await page.clock.runFor(100);
+    await answer(page, { q: '#duel-question', input: '#duel-input' });
+    await answer(page, { q: '#duel-question', input: '#duel-input' });
+    assert.equal(await page.textContent('#duel-my-correct'), '2 ✓');
+
+    const [a, b] = (await page.textContent('#duel-question')).split('×').map(x => parseInt(x, 10));
+    await page.fill('#duel-input', String(a * b + 1));
+    await page.press('#duel-input', 'Enter');
+    await page.clock.runFor(1000);
+    assert.notEqual(await page.textContent('#duel-question'), `${a} × ${b}`);
+    assert.equal((await page.textContent('#duel-feedback')).trim(), `✗ Wrong, it's ${a * b}`);
+    assert.equal(await page.textContent('#duel-my-correct'), '2 ✓');
+    await page.type('#duel-input', '3');
+    assert.equal((await page.textContent('#duel-feedback')).trim(), '');
+    await context.close();
+});

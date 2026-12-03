@@ -808,6 +808,7 @@ const App = (() => {
 
         Sound.gameStart();
         UI.showCombo(0);
+        UI.clearFeedback();
         track('game_start', {
             mode:       settings.mode,
             difficulty: settings.mode === 'daily' ? 'mixed' : settings.difficulty,
@@ -910,6 +911,15 @@ const App = (() => {
         }
 
         input.addEventListener('keydown',  e => { if (e.key === 'Enter') handleSubmit(); });
+        // The last verdict stays readable until the next answer is being typed
+        input.addEventListener('input', () => { if (input.value) UI.clearFeedback(); });
+        const duelInput = document.getElementById('duel-input');
+        duelInput.addEventListener('input', () => {
+            if (!duelInput.value) return;
+            const fb = document.getElementById('duel-feedback');
+            fb.textContent = ' ';
+            fb.className   = 'feedback';
+        });
         [input, document.getElementById('duel-input')].forEach(el => el.addEventListener('input', () => {
             el.classList.remove('typed');
             void el.offsetWidth;
@@ -1155,6 +1165,7 @@ const App = (() => {
     let _duelDuration  = 60;
     let _duelVsBot     = false;
     let _duelAwaiting  = false;   // answer sent, waiting for the server's verdict
+    let _duelMyCorrect = 0;       // my right answers in this duel (the verdicts carry no count)
     let _duelLastTick  = 0;
     let _duelWatchdog  = null;
 
@@ -1301,6 +1312,10 @@ const App = (() => {
             // Reset HUD
             ['duel-my-score','duel-opp-score'].forEach(id => document.getElementById(id).textContent = '0');
             ['duel-my-correct','duel-opp-correct'].forEach(id => document.getElementById(id).textContent = '0 ✓');
+            _duelMyCorrect = 0;
+            const fbReset = document.getElementById('duel-feedback');
+            fbReset.textContent = ' ';
+            fbReset.className   = 'feedback';
             document.getElementById('duel-timer').textContent = _duelDuration;
             document.getElementById('duel-clock').style.color = '';
             document.getElementById('duel-progress').style.width = '100%';
@@ -1322,6 +1337,7 @@ const App = (() => {
                 fb.textContent = `✓ Correct +${pointsEarned}${bonus}`;
                 fb.className   = 'feedback correct';
                 input.classList.add('correct');
+                document.getElementById('duel-my-correct').textContent = ++_duelMyCorrect + ' ✓';
                 Sound.correct();
             } else {
                 fb.textContent = `✗ Wrong, it's ${correctAnswer}`;
@@ -1333,8 +1349,7 @@ const App = (() => {
             setTimeout(() => {
                 if (nextQuestion) document.getElementById('duel-question').textContent = nextQuestion.display;
                 input.className = '';
-                fb.textContent  = ' ';
-                fb.className    = 'feedback';
+                // The verdict stays readable until the next answer is typed (AK-02.2)
                 _duelAwaiting   = false;
                 input.focus();
             }, 160);
