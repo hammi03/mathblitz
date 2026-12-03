@@ -3,7 +3,9 @@
 // sql-helpers.js for what this does and does not prove.
 const test   = require('node:test');
 const assert = require('node:assert/strict');
-const { freshDb, errorOf } = require('./sql-helpers');
+const fs     = require('node:fs');
+const path   = require('node:path');
+const { freshDb, errorOf, migrationFiles, MIGRATIONS_DIR } = require('./sql-helpers');
 
 let d;
 test.before(async () => { d = await freshDb(); });
@@ -350,4 +352,45 @@ test('S-61 username_available says no for blocked names; the filter itself is no
     assert.equal((await d.as(null, `select username_available('QuantQuizOfficial') as r`))[0].r, false);
     assert.equal((await d.as(null, `select username_available('fresh_name_1') as r`))[0].r, true);
     assert.match(await errorOf(d.as(null, `select _username_blocked('x')`)), /permission denied/);
+});
+
+// ── Inventory: who may do what (anon rights, WP3.2) ─────────────────────────
+// A new function or policy that opens something more makes these fail on purpose.
+
+async function executable(role) {
+    return (await d.admin(`select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+        where n.nspname = 'public' and has_function_privilege($1, p.oid, 'execute') order by 1`, [role])).map(r => r.proname);
+}
+
+test('S-70 the API roles can call exactly these functions', async () => {
+    assert.deepEqual(await executable('anon'), ['get_daily_questions', 'get_leaderboard', 'username_available']);
+    assert.deepEqual(await executable('authenticated'), ['delete_account', 'get_daily_questions', 'get_leaderboard',
+        'start_daily', 'start_game', 'submit_community_question', 'submit_game', 'username_available']);
+});
+
+test('S-71 every table has RLS, every policy only reads, every security definer function pins its search_path', async () => {
+    const noRls = await d.admin(`select relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
+        where n.nspname = 'public' and c.relkind = 'r' and not c.relrowsecurity`);
+    assert.deepEqual(noRls, []);
+    const writing = await d.admin(`select tablename, policyname, cmd from pg_policies where schemaname = 'public' and cmd <> 'SELECT'`);
+    assert.deepEqual(writing, []);
+    const unpinned = await d.admin(`select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+        where n.nspname = 'public' and p.prosecdef
+          and not exists (select 1 from unnest(coalesce(p.proconfig, '{}')) c where c like 'search_path=%')`);
+    assert.deepEqual(unpinned, []);
+    assert.deepEqual(await d.admin(`select relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
+        where n.nspname = 'public' and c.relkind = 'r' and c.relname in ('game_sessions', 'daily_challenges')
+          and (has_table_privilege('anon', c.oid, 'select') or has_table_privilege('authenticated', c.oid, 'select'))`), [],
+        'sessions and daily sets are never readable directly');
+});
+
+test('S-72 the migrations can run a second time without error and change nothing', async () => {
+    const db2 = await freshDb();
+    try {
+        const before = { anon: await executable('anon') };
+        for (const f of migrationFiles()) await db2.db.exec(fs.readFileSync(path.join(MIGRATIONS_DIR, f), 'utf8'));
+        const fns = await db2.admin(`select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+            where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute') order by 1`);
+        assert.deepEqual(fns.map(r => r.proname), before.anon);
+    } finally { await db2.close(); }
 });
