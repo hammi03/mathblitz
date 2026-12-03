@@ -1,0 +1,87 @@
+# QuantQuiz – Roadmap bis Version 1.0
+
+Branch `release/1.0` · Budget 0 € · kein Push, kein Deploy, keine Store-Einreichung ohne Owner-Freigabe.
+Befund-IDs (B-xx): `docs/audits/SPRINT_0_INVENTORY.md`. Entscheidungen (E-xx/D-xxx): `docs/DECISIONS.md`.
+Jedes Arbeitspaket endet mit grünem `cd tests && npm run check` und einem lokalen Commit.
+
+Status: ✅ erledigt · 🔄 in Arbeit · ⏳ offen · ⛔ blockiert (extern) · 🛑 Owner-Abnahme nötig
+
+## Sprint 0 – Bestandsaufnahme, Dokumentation, Tooling ✅
+
+| WP | Inhalt | AK | Status |
+|---|---|---|---|
+| WP0.1 | Branch `release/1.0`, PR #4 geprüft, untracked Dateien gesichert | `git cherry` leer; Notizen committet | ✅ `d9c229c` |
+| WP0.2 | `npm test` repariert, ESLint (ganzes Repo), tsc-Check | `npm run check` Exit 0; Gegenprobe zeigt, dass Lint-Regeln greifen | ✅ `d201cdc` |
+| WP0.3 | Dokumente: `AGENTS.md`, `MASTER_PROMPT.md`, `ROADMAP.md` und in `docs/`: PRODUCT_SPEC, ARCHITECTURE, DESIGN_SYSTEM, DECISIONS, HANDOFF, QA/RELEASE_CHECKLIST, audits | Ist-Stand belegt, keine Duplikate | ✅ |
+| WP0.4 | `.vercelignore` für Repo-Interna (B-21) | Web-Dateien weiter ausgeliefert (manuelle Prüfung der Liste) | ✅ |
+
+## Sprint 1 – Mathe-Engine ⏳
+
+Ziel: eine nachweislich korrekte, einheitliche Multiplikations-Engine und faire gewertete Sessions.
+
+| WP | Inhalt | AK |
+|---|---|---|
+| WP1.1 | Gemeinsames Modul `js/questions.js` (Bereiche, Generator, Seed-RNG, Antwort-Parser); `game.js`, `daily.js` und `bot-duel.js` nutzen es; Kommentare korrigiert (B-01, B-05) | Keine eigene Generator-Kopie mehr im Client; `tests/game.test.js` grün; sw.js aktualisiert |
+| WP1.2 | Paritätstest Client ↔ `server/duel.js` ↔ SQL `_gen_questions` (B-01) | Test schlägt fehl, wenn ein Bereich abweicht (per Mutationsprobe gezeigt) |
+| WP1.3 | Antwort-Parser: nur Ziffern, leer → ignoriert, Überlauf → falsch | Unit-Tests für `"12"`, `"012"`, `" 12 "`, `"12a"`, `""`, `"99999999999"` |
+| WP1.4 | Invarianten-Tests über alle Stufen (Bereich, Ausschluss, `answer === a*b`, safe integer, Daily deterministisch pro Datum, Verteilung mixed 40/40/20 in Toleranz); Punkte-Parität JS ↔ SQL-Formel; B-23 | ≥ 10 000 Aufgaben pro Stufe geprüft; feste Seeds, reproduzierbar |
+| WP1.5 | Gewertete Sessions: keine Pause der Uhr, der Verlassen-Dialog sagt das; Training bleibt pausierbar (B-02, E12) | Regressionstest: gewertete Runde mit offenem Dialog → Uhr läuft weiter; Trainingsrunde → Uhr steht |
+
+## Sprint 2 – Spielmodi und Lifecycle ⏳
+
+| WP | Inhalt | AK |
+|---|---|---|
+| WP2.1 | Lifecycle-Matrix-Tests pro Modus (Start, Antworten, Abbruch, Neustart, Ende, Ergebnis), robuste `localStorage`-Zugriffe (B-26) | Jeder 1.0-Modus besteht die Matrix; voller Speicher bricht kein Ergebnis |
+| WP2.2 | Zen: sichtbares „Finish“ (B-13) | Zen endet per Button mit Ergebnis |
+| WP2.3 | Trainingsrunden pausieren bei Tab-/App-Hintergrund (B-06) | Test mit `visibilitychange` |
+| WP2.4 | Daily nach E6: Gast lädt das Server-Set (öffentliche RPC aus WP3.1); offline als „Practice daily“ gekennzeichnet (B-03) | Kein Vergleich unterschiedlicher Sets im UI oder Share-Text |
+| WP2.5 | Community in der App ausblenden (Flag, E4) | Flag aus → kein Community-Einstieg; Web unverändert |
+| WP2.6 | Kurze Regelzeile pro Modus | Regeln sichtbar vor dem Start |
+
+## Sprint 3 – Progression, Backend, Auth, Sicherheit ⏳
+
+| WP | Inhalt | AK |
+|---|---|---|
+| WP3.1 | `supabase/migrations/` und PGlite-Testumgebung (lokales Postgres im Test); RPC `get_daily_questions` für Gäste | Migrationen laufen lokal fehlerfrei; RPC-Tests grün |
+| WP3.2 | RLS/RPC-Review, Advisors und Anon-Proben gegen die Live-DB (nach Reaktivierung durch den Owner, nur lesend) (B-09) | Keine ERROR-Advisors, sonst NOT RUN mit Grund |
+| WP3.3 | Kontolöschung: RPC `delete_account` (nur `auth.uid()`) und UI mit Bestätigung (B-10) | Löscht nur das eigene Konto samt Daten; Test mit zwei Nutzern |
+| WP3.4 | Streak-Zeitmodell UTC überall (B-04) | Tests über Tagesgrenzen und Zeitzonen |
+| WP3.5 | Username-Filter und Meldeweg (B-22) | Unit-Tests; Server lehnt gesperrte Namen ab |
+| WP3.6 | Wettbewerbsintegrität dokumentieren (B-12) | `docs/ARCHITECTURE.md` §4 aktuell |
+| WP3.7 | Auth-Flows: Reset-Redirect, Checkliste SMTP/Redirect-URLs, Bewertung Backend-Verfügbarkeit und Kosten (E7) (B-11) | Checkliste in `docs/RELEASE_CHECKLIST.md` |
+
+## Sprint 4 – Arcade Night, UX, Barrierefreiheit ⏳ 🛑
+
+| WP | Inhalt | AK |
+|---|---|---|
+| WP4.1 | Feedback F-02: Combo-Fortschritt, höchstens 3 Score-Pops, Reduced-Motion-Test V-04 | AK-02.1–02.6 der Arcade-Spec |
+| WP4.2 | Share-Karte F-03 auf Tokens | AK-03.1–03.4 |
+| WP4.3 | Icons, OG-Bild F-06 | AK-06.1–06.3 |
+| WP4.4 | `--shadow-pop` reparieren, Alias-Tokens abbauen (B-16, B-25) | Token-Test grün; Schatten sichtbar |
+| WP4.5 | Numpad-Qualität, Zahleneingabe in der App ohne OS-Tastatur | Touch-Ziele ≥ 44 px; kein Layout-Sprung |
+| WP4.6 | Screenshot-Set und **visuelle Owner-Abnahme (E8)** | 🛑 Freigabe des Owners |
+
+## Sprint 5 – Capacitor und native Integration ⏳ 🛑
+
+| WP | Inhalt | AK |
+|---|---|---|
+| WP5.1 | `mobile/` mit Capacitor-Projekt, Kopierskript (🛑 Bundle-ID nach E9) | `npx cap sync` fehlerfrei |
+| WP5.2 | supabase-js lokal gebündelt, kein socket.io, kein Service Worker und kein Analytics in der App (B-18, B-19, B-24) | App lädt ohne Netz; keine externen Origins außer Supabase |
+| WP5.3 | `js/platform.js`: Haptik, Share, Speicher, App-State-Pause, Zurück-Taste, StatusBar (B-06, B-17) | Unit-Tests für den Web-Fallback; Typecheck |
+| WP5.4 | Deep Link für den Passwort-Reset | Dokumentierter Ablauf; NOT RUN ohne Gerät |
+| WP5.5 | Android-Debug-Build lokal | APK baut |
+| WP5.6 | `codemagic.yaml` für iOS und Android (vorbereitet, nicht angestoßen) | Workflow vollständig, Geheimnisse nur in Codemagic |
+| WP5.7 | App-Icons und Splash aus den Arcade-Icons | alle Größen erzeugt |
+
+## Sprint 6 – QA, Härtung, Release-Vorbereitung ⏳
+
+| WP | Inhalt | AK |
+|---|---|---|
+| WP6.1 | QA-Checkliste ausführen (automatisch und manuell), Gerätematrix | Ergebnisse protokolliert |
+| WP6.2 | Security-Review (Client-Bundle ohne Geheimnisse, RLS, RPC-Rechte) | keine Critical/High-Befunde |
+| WP6.3 | Datenschutz/Impressum für die App (B-20) | Entwurf zur Prüfung durch den Owner |
+| WP6.4 | Store-Texte, Privacy-Angaben (App Store, Play Data Safety) als Entwurf | vollständig |
+| WP6.5 | Übergabe zum unabhängigen Audit durch einen anderen Agenten | `docs/audits/AUDIT_BRIEF.md` |
+
+## Nach 1.0 (nicht im Umfang)
+Online-Duelle (Härtung, Hosting, Datenschutz) · Community-Freigabeprozess · Monetarisierung (E10) · Math-RPG-Konzept · Push-Erinnerungen · Achievements.

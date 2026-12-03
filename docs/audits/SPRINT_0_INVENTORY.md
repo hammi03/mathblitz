@@ -1,0 +1,75 @@
+# Sprint 0 – Bestandsaufnahme und Befundmatrix
+
+Stand 2026-12-03 · Basis `feat/arcade-design @ 76f1bea` · geprüft per Codeanalyse, Testlauf (72/72 grün), Supabase-MCP (nur lesend), Vercel-MCP (nur lesend).
+
+## Ist-Stand Infrastruktur
+
+| Punkt | Befund | Beleg |
+|---|---|---|
+| Git | `main` = `origin/main` = `a397a72` (PR #3). PR #4 `feat/password-reset` (7 Commits) ist ungemergt, aber vollständig in `feat/arcade-design` enthalten (`git cherry` leer). Arcade-Arbeit: 5 Commits darauf. Das lokale `main` war veraltet (`43c02bd`), harmlos. | `git log`, `git cherry` |
+| Produktion Web | Vercel-Projekt `mathblitz`, Produktions-Deploy `a397a72` (READY). | Vercel `list_deployments` |
+| Supabase | Projekt `luigbtlwavsdlzdbtbot` (eu-west-1) ist **INACTIVE** (Free-Tier-Pause). Live funktionieren Konten, XP und Leaderboard derzeit nicht. Advisors und Schema sind ohne Reaktivierung nicht prüfbar (NOT RUN). | Supabase `list_projects` |
+| Duell-Server | Railway-Testzeitraum abgelaufen, `DUELS_ONLINE=false`. | `js/config.js`, Projektnotizen |
+| Tests | 72/72 grün (über `node --test`); `npm test` war auf Node 22 kaputt. | Testlauf |
+| Lint/Typecheck | gab es nicht. | – |
+| Math-RPG | kein Code in diesem Repo, `C:\Users\hammi\mathnerds` (Flutter/Nakama-Gerüst, nur Starter) oder `C:\Users\hammi\headmath_app` (Flask-MVP). | Suche |
+
+## Funktionsmatrix
+
+Legende: ✅ funktioniert und ist getestet · 🟢 funktioniert (Code gelesen), Test fehlt · 🟡 teilweise · 🔴 Code da, nicht in Betrieb · ⚪ nur Idee
+
+| Bereich | Status | Anmerkung |
+|---|---|---|
+| Classic 30/60/90 s | ✅ | Gast lokal, Konto mit Server-Session (150 Fragen) |
+| Sprint 10 Fragen | ✅ | Leaderboard zählt nur 10/10 |
+| Zen | 🟢 | Ende nur über den Verlassen-Dialog |
+| Daily | 🟡 | Gast-Set ≠ Konto-Set |
+| Community | 🟡 | Freigabe nur von Hand in der DB, Pool unbekannt |
+| Bot-Duell | ✅ | lokal, Tests V-03a–f |
+| Online-Duell | 🔴 | Server offline |
+| Konten | 🟡 | Reset vorhanden; SMTP/Redirect offen; keine Löschung |
+| XP/Ränge | 🟢 | serverseitig |
+| Streaks | 🟡 | drei Arten, UTC und lokales Datum gemischt |
+| Bestwerte/Verlauf | 🟢 | lokal |
+| Leaderboards | 🟢 | live aus (DB pausiert) |
+| Teilen | ✅ | Karte noch in alter Palette |
+| Sound/Haptik | 🟢 | iOS ohne Haptik (`navigator.vibrate` fehlt) |
+| Offline/PWA | 🟢 | `sw.js` v15 |
+| Achievements, Push, RPG | ⚪ | – |
+
+## Befundmatrix
+
+Schwere: Critical / High / Medium / Low. Status: offen · ✔ erledigt (Commit) · extern (Owner).
+
+| ID | Befund | Schwere | Arbeitspaket | Status |
+|---|---|---|---|---|
+| B-01 | Aufgabengenerator 5-fach dupliziert (`game.js`, `daily.js`, `bot-duel.js`, `server/duel.js`, SQL), kein Paritätstest | Medium | WP1.1, WP1.2 | offen |
+| B-02 | **Verdacht:** Pause (Verlassen-Dialog) in gewerteter Classic-Runde > ~7 s → Server lehnt ab (`elapsed > time_limit + 10`). In Sprint/Daily fließt die Pausenzeit in die Server-Zeit. | High | WP1.5 | offen |
+| B-03 | Gast-Daily-Set ≠ Konto-Daily-Set; „Beat me“-Vergleich irreführend | Medium | WP2.4, WP3.1 | offen |
+| B-04 | Streaks mischen UTC (Daily/Server) und lokales Datum (Tagesziel/Spiel-Streak) | Medium | WP3.4 | offen |
+| B-05 | Kommentare zur Schwierigkeit in `js/game.js` widersprechen den Werten | Low | WP1.1 | offen |
+| B-06 | Keine Pause bei Tab- oder App-Hintergrund (`visibilitychange` fehlt) | Medium | WP2.3, WP5.3 | offen |
+| B-07 | `npm test` auf Node 22 kaputt | Medium | WP0.2 | ✔ `d201cdc` |
+| B-08 | Kein Lint, kein Typecheck | Medium | WP0.2 | ✔ `d201cdc` |
+| B-09 | Supabase-Projekt pausiert | Blocker | WP3.2 | extern |
+| B-10 | Keine Kontolöschung in der App (Store-Pflicht: Apple 5.1.1(v), Google Play) | High | WP3.3 | offen |
+| B-11 | SMTP und Redirect-URLs für Auth-Mails nicht konfiguriert (Supabase-Standard-SMTP stellt nur an Team-Adressen zu) | Blocker | WP3.7 | extern |
+| B-12 | Aufgaben liegen im Client; ein Skript kann bis zur Plausibilitätsgrenze punkten | Low | WP3.6 (dokumentieren) | offen |
+| B-13 | Zen hat kein sichtbares „Finish“ | Low | WP2.2 | offen |
+| B-14 | Community in der App ohne Pool und Freigabeprozess | Medium | WP2.5 (E4: ausblenden) | offen |
+| B-15 | Arcade-Reste: Combo-Fortschritt, höchstens 3 Score-Pops, Test V-04, Share-Karte mit Hex-Werten, Icons/OG | Medium | WP4.1–4.3 | offen |
+| B-16 | `--shadow-pop: var(--shadow-pop)` ist zirkulär, der Schatten an `css/style.css:1292` fehlt | Low | WP4.4 | offen |
+| B-17 | Haptik auf iOS fehlt | Medium | WP5.3 | offen |
+| B-18 | supabase-js und socket.io kommen per CDN: App nicht offline-fähig, jsDelivr steht im Datenschutz | Medium | WP5.2 | offen |
+| B-19 | Service Worker in der Capacitor-WebView unnötig und unzuverlässig | Low | WP5.2 | offen |
+| B-20 | Impressum und Datenschutz sind auf das Web ausgerichtet (Vercel Analytics, jsDelivr) | Medium | WP6.3 | offen |
+| B-21 | Vercel liefert Repo-Interna mit aus (Docs, Tests, Server, SQL) | Low | WP0.4 | offen |
+| B-22 | Benutzernamen sind nutzergenerierte Inhalte ohne Filter oder Meldeweg (Apple 1.2) | Medium | WP3.5 | offen |
+| B-23 | Gewertete Classic-Runde: mehr als 150 Antworten → lokale Ersatzfragen → Server lehnt ab | Low | WP1.4 (Test) | offen |
+| B-24 | Vercel Analytics funktioniert in der App nicht (`/_vercel/insights`) | Low | WP5.2 | offen |
+| B-25 | `flashLevelUp` und `setSaveStatus` nutzen Alias-Tokens per Inline-Style | Low | WP4.4 | offen |
+| B-26 | `saveGameHistory` (`js/main.js:56`) ruft `localStorage` ohne try/catch auf. Bei vollem Speicher oder gesperrtem Storage bricht `finishGame` ab, bevor das Ergebnis erscheint. | Medium | WP2.1 | offen |
+
+## Mobile-Architektur: Vergleich (Kurzfassung)
+
+Capacitor: ~95 % Wiederverwendung, eine Codebasis, Store-Risiko „Apple 4.2“ durch native Funktionen und Offline-Betrieb abfedern. Expo/React Native: UI-Rewrite (~2.400 Zeilen JS und 1.300 Zeilen CSS). Bestehende mobile Architektur: keine. → **Capacitor** (Owner E5).

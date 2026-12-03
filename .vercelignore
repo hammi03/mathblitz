@@ -1,0 +1,13 @@
+# Repo internals that are not part of the website (D-007).
+# Everything the page loads (index.html, impressum.html, datenschutz.html, css/, js/, fonts/,
+# icons/, manifest.webmanifest, sw.js) must stay deployable.
+/tests
+/docs
+/server
+/mobile
+/supabase
+/supabase-*.sql
+/graphify-out
+/screenshots
+/.claude
+/*.md
