@@ -96,25 +96,19 @@ const App = (() => {
     }
 
     // ── Daily goal + play streak (local, works for guests too) ────────────────
+    // Counted in UTC days, like the daily, the guest daily streak and the account
+    // streak, so all of them change day at the same moment (WP3.4).
 
     const DAILY_GOAL   = 3;   // rounds per day
     const PROGRESS_KEY = 'quantquiz_progress';
 
-    function localISO(d = new Date()) {
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    }
-    function yesterdayISO() {
-        const d = new Date();
-        d.setDate(d.getDate() - 1);
-        return localISO(d);
-    }
 
     // { last: 'YYYY-MM-DD', streak, rounds } — rounds counts today's finished games
     function loadProgress() {
         try {
             const p = JSON.parse(localStorage.getItem(PROGRESS_KEY) || '{}');
-            const today = localISO();
-            const alive = p.last === today || p.last === yesterdayISO();
+            const today = Daily.getTodayISO();
+            const alive = p.last === today || p.last === Daily.isoDaysBefore(today, 1);
             return {
                 last:   p.last ?? null,
                 streak: alive ? (p.streak ?? 0) : 0,
@@ -127,7 +121,7 @@ const App = (() => {
 
     function recordRound() {
         const p     = loadProgress();
-        const today = localISO();
+        const today = Daily.getTodayISO();
         const firstToday = p.last !== today;
         const next = {
             last:   today,

@@ -70,5 +70,5 @@ const Daily = (() => {
         return g.streak;
     }
 
-    return { QUESTION_COUNT, getTodayISO, getDateLabel, guestQuestions, guestDone, guestStreak, markGuestStarted, recordGuestDaily };
+    return { QUESTION_COUNT, getTodayISO, getDateLabel, isoDaysBefore, guestQuestions, guestDone, guestStreak, markGuestStarted, recordGuestDaily };
 })();

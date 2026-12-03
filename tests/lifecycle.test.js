@@ -18,12 +18,12 @@ const RANKED_OK = { ok: true, score: 100, correct: 10, wrong: 0, best_streak: 10
 
 // options: signed = signedIn() options (omit for a guest), backend = a guest with a reachable
 // fake backend (fakeSupabase options), init = script before the app loads
-async function open({ signed, backend, init } = {}) {
-    const app = await openApp(browser);
+async function open({ signed, backend, init, timezoneId, time = T0 } = {}) {
+    const app = await openApp(browser, timezoneId ? { timezoneId } : {});
     if (signed) await signedIn(app, signed);
     if (backend) await fakeSupabase(app, backend);
     if (init) await app.page.addInitScript(init);
-    await app.page.clock.install({ time: T0 });
+    await app.page.clock.install({ time });
     await app.page.goto(server.url + '/');
     await app.page.waitForSelector('#start-btn');
     if (signed) await app.page.waitForSelector('#user-loggedin:not(.hidden)');
@@ -252,6 +252,29 @@ test('L-32 E6 a guest whose server does not answer gets the practice set after a
     await page.waitForFunction(() => /×/.test(document.getElementById('question-display').textContent));
     assert.equal((await snapshot(page)).practiceSet, true);
     await context.close();
+});
+
+// ── One day for everything: UTC (WP3.4, B-04) ──
+
+test('L-40 WP3.4 daily goal and play streak follow the UTC day, like the daily and the account streak', async () => {
+    // 04:30 UTC on Nov 21 is still 20:30 on Nov 20 in Los Angeles and 05:30 on Nov 21 in Berlin
+    const earlier = { last: '2026-11-21', streak: 4, rounds: 2 };   // played earlier today (UTC)
+    for (const timezoneId of ['America/Los_Angeles', 'Europe/Berlin', 'Pacific/Auckland']) {
+        const { page, context } = await open({ timezoneId, time: '2026-11-21T04:30:00Z' });
+        await page.evaluate(p => { localStorage.setItem('quantquiz_progress', JSON.stringify(p)); }, earlier);
+        await page.reload();
+        await page.waitForSelector('#start-btn');
+        assert.equal(await text(page, '#screen-menu .today-text'), "1 more round to today's goal", timezoneId);
+        assert.match(await text(page, '#screen-menu .today-streak'), /4/, timezoneId);
+
+        await choose(page, 'sprint');
+        await startRound(page);
+        for (let i = 0; i < 10; i++) await answer(page);
+        await page.waitForSelector('#screen-results.active');
+        const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('quantquiz_progress')));
+        assert.deepEqual(stored, { last: '2026-11-21', streak: 4, rounds: 3 }, timezoneId);
+        await context.close();
+    }
 });
 
 // ── Ranked rounds (signed in, fake backend) ─────────────────────────────────
