@@ -52,6 +52,10 @@ Die Aufgaben erzeugt im Client nur noch `js/questions.js`. Zwei Kopien laufen au
 - Score, XP, Streak und Zeit gewerteter Runden kommen **nur** vom Server. Der Client sendet nur Antworten.
 - Direkte Tabellen-Schreibrechte sind entzogen. Interne Tabellen sind nur per RPC erreichbar.
 - Grenzen: Die Aufgaben stehen im Client. Ein Skript kann richtig antworten, gebremst nur durch `min_sec` (1,0/1,5/2,5 s pro richtiger Antwort) und die Zeitfenster. Ein Rate-Limit gibt es nur über die Supabase-Standards. Das ist für 1.0 akzeptiert und wird nicht weiter ausgebaut.
+- Lebenszyklus einer Runde: `Game.start` → Antworten → Ende genau einmal (letzte Antwort, Uhr bei 0, `finish()` bei Zen oder `stop()` beim Aufgeben). Ab dem Ende steht die Rundenzeit (`endedAt`). `finishGame` läuft nur nach einem echten Ende und schickt höchstens einmal `submit_game` (die Session wird vorher geleert).
+- Hintergrund: `visibilitychange` → `pauseForBackground()` in `main.js` (Training: Verlassen-Dialog, gewertet: nichts). WP5.3 hängt das native `appStateChange` daran.
+- Gerätespeicher: `readStored`/`writeStored` in `main.js` fangen vollen, gesperrten oder kaputten Speicher ab (B-26).
+- `COMMUNITY_MODE` (`js/config.js`): in der App aus, im Web an (E4, D-013).
 - Gewertete Runden (`Game.start({ranked: true})`, d. h. mit Server-Session) lassen sich nicht pausieren. Der Verlassen-Dialog sagt „Ranked round: the clock keeps running.“ und schließt sich, wenn die Runde abläuft. Trainingsrunden pausieren weiterhin (B-02, E12).
 - Gegenüber dem Server zählen nur Antworten. Was der Client misst (Zeit, Punkte), ist Anzeige; maßgeblich sind die Werte aus `submit_game`.
 

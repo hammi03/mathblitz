@@ -41,14 +41,18 @@ Allgemein: Countdown 3-2-1 → Aufgabe `a × b` → Ganzzahl eingeben (Tastatur 
 | Classic | Uhr bei 0 | ja: Server-Session, Server-Zeit | **in gewerteten Sessions keine Pause**: die Uhr läuft weiter, der Dialog sagt das (Sprint 1, B-02) |
 | Sprint | 10. Antwort | ja: Server-Zeit für das Leaderboard | wie Classic |
 | Daily | 20. Antwort | ja, ein Versuch pro UTC-Tag (der Start zählt) | wie Classic |
-| Zen | „Finish“ durch den Spieler | nein (Training) | ja |
+| Zen | „Finish“-Button (Ergebnisbildschirm); „Quit“ verlässt ohne Ergebnis | nein (Training) | ja |
 | Bot-Duell | 60 s | nein (lokal) | ja, Uhr und Bot stehen still |
 | Community (nur Web) | 20. Antwort | nein | ja |
 
 - **Gewertet vs. Training:** Gewertet ist eine Runde nur mit Konto, erfolgreich gestarteter Server-Session und erfolgreichem `submit_game`. Alles andere ist Training. Training erscheint nie im Leaderboard, und das UI sagt eindeutig, wenn ein Ergebnis nicht gespeichert wurde.
 - **Gast-Daily (E6):** Gäste bekommen dasselbe Aufgaben-Set wie Kontoinhaber, sobald es vom Server ladbar ist. Startet ein Gast offline, spielt er ein deterministisches Übungs-Set, und das Ergebnis heißt eindeutig „Practice daily“ und wird nicht mit gewerteten Dailies verglichen (Share-Text inklusive).
+- Regeln: Vor jeder Runde zeigt der 3-2-1-Bildschirm eine Regelzeile; gewertete Runden sagen dort, dass die Uhr nicht anhält.
 - Abbruch: Verlassen über Dialog oder Zurück-Taste beendet die Runde ohne Wertung. Ein abgebrochener Daily-Versuch ist verbraucht.
-- Neustart: „Play again“ startet eine neue Runde mit frischem Zustand. Das Teilen bezieht sich immer auf die letzte Runde.
+- Hintergrund (Tab oder App): Trainingsrunden und Bot-Duell pausieren hinter ihrem Verlassen-Dialog, gewertete Runden laufen weiter.
+- Rundenzeit: endet mit der letzten Antwort bzw. bei 0; die Feedback-Pause vor dem Ergebnis zählt nicht.
+- Neustart: „Play again“ startet eine neue Runde mit frischem Zustand (nicht bei Daily und Community: deren Liste wird einmal gespielt). Das Teilen bezieht sich immer auf die letzte Runde.
+- Gerätespeicher voll, gesperrt oder kaputt: Die Runde endet trotzdem mit Ergebnis; nur Historie und Bestwert werden dann nicht gespeichert.
 
 ## 4. Mathe-Engine
 

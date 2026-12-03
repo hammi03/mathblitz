@@ -48,14 +48,14 @@ Schwere: Critical / High / Medium / Low. Status: offen · ✔ erledigt (Commit) 
 | B-03 | Gast-Daily-Set ≠ Konto-Daily-Set; „Beat me“-Vergleich irreführend | Medium | WP2.4, WP3.1 | offen |
 | B-04 | Streaks mischen UTC (Daily/Server) und lokales Datum (Tagesziel/Spiel-Streak) | Medium | WP3.4 | offen |
 | B-05 | Kommentare zur Schwierigkeit in `js/game.js` widersprechen den Werten | Low | WP1.1 | ✔ `1f200c6` |
-| B-06 | Keine Pause bei Tab- oder App-Hintergrund (`visibilitychange` fehlt) | Medium | WP2.3, WP5.3 | offen |
+| B-06 | Keine Pause bei Tab- oder App-Hintergrund (`visibilitychange` fehlt) | Medium | WP2.3, WP5.3 | ✔ Web `a1a8b68` (L-14–L-17); native App-Events folgen in WP5.3 |
 | B-07 | `npm test` auf Node 22 kaputt | Medium | WP0.2 | ✔ `d201cdc` |
 | B-08 | Kein Lint, kein Typecheck | Medium | WP0.2 | ✔ `d201cdc` |
 | B-09 | Supabase-Projekt pausiert | Blocker | WP3.2 | extern |
 | B-10 | Keine Kontolöschung in der App (Store-Pflicht: Apple 5.1.1(v), Google Play) | High | WP3.3 | offen |
 | B-11 | SMTP und Redirect-URLs für Auth-Mails nicht konfiguriert (Supabase-Standard-SMTP stellt nur an Team-Adressen zu) | Blocker | WP3.7 | extern |
 | B-12 | Aufgaben liegen im Client; ein Skript kann bis zur Plausibilitätsgrenze punkten | Low | WP3.6 (dokumentieren) | offen |
-| B-13 | Zen hat kein sichtbares „Finish“ | Low | WP2.2 | offen |
+| B-13 | Zen hat kein sichtbares „Finish“ | Low | WP2.2 | ✔ `f943cce` (L-04, L-05) |
 | B-14 | Community in der App ohne Pool und Freigabeprozess | Medium | WP2.5 (E4: ausblenden) | offen |
 | B-15 | Arcade-Reste: Combo-Fortschritt, höchstens 3 Score-Pops, Test V-04, Share-Karte mit Hex-Werten, Icons/OG | Medium | WP4.1–4.3 | offen |
 | B-16 | `--shadow-pop: var(--shadow-pop)` ist zirkulär, der Schatten an `css/style.css:1292` fehlt | Low | WP4.4 | offen |
@@ -65,13 +65,15 @@ Schwere: Critical / High / Medium / Low. Status: offen · ✔ erledigt (Commit) 
 | B-20 | Impressum und Datenschutz sind auf das Web ausgerichtet (Vercel Analytics, jsDelivr) | Medium | WP6.3 | offen |
 | B-21 | Vercel liefert Repo-Interna mit aus (Docs, Tests, Server, SQL) | Low | WP0.4 | offen |
 | B-22 | Benutzernamen sind nutzergenerierte Inhalte ohne Filter oder Meldeweg (Apple 1.2) | Medium | WP3.5 | offen |
-| B-23 | Gewertete Classic-Runde: mehr als 150 Antworten → lokale Ersatzfragen → Server lehnt ab | – | WP1.4 (Test) | ✔ kein Defekt: `submit_game` akzeptiert höchstens 90 richtige Antworten als plausibel, 150 Aufgaben reichen (Test `1f200c6`) |
+| B-23 | Gewertete Classic-Runde: mehr als 150 Antworten → lokale Ersatzfragen → `submit_game` lehnt ab (`too_many_answers`). **Korrigiert (Sprint 2):** Die frühere Begründung zählte nur richtige Antworten; die Grenze gilt aber für alle Antworten. Erreichbar nur mit über 150 Versuchen in höchstens 90 s, also durch Spammen. | Low | WP1.4, WP3.1 | ✔ geprüft `38b6432`: Ablehnung gewollt (D-015), Meldung präzisiert; SQL-Seite prüft der PGlite-Test in Sprint 3 |
 | B-24 | Vercel Analytics funktioniert in der App nicht (`/_vercel/insights`) | Low | WP5.2 | offen |
 | B-25 | `flashLevelUp` und `setSaveStatus` nutzen Alias-Tokens per Inline-Style | Low | WP4.4 | offen |
-| B-26 | `saveGameHistory` (`js/main.js:56`) ruft `localStorage` ohne try/catch auf. Bei vollem Speicher oder gesperrtem Storage bricht `finishGame` ab, bevor das Ergebnis erscheint. | Medium | WP2.1 | offen |
+| B-26 | `saveGameHistory` und Bestwerte nutzten `localStorage` ohne Fehlerbehandlung. Bei vollem oder gesperrtem Speicher oder kaputten Daten brach `finishGame` vor dem Ergebnis ab. | Medium | WP2.1 | ✔ `1ebf9f5` (L-18, L-19, auf altem Code rot) |
 | B-27 | Das Numpad hat eine Minus-Taste, obwohl jedes Ergebnis positiv ist; ein Minus macht jede Antwort falsch | Low | WP4.5 (Design, Owner-Abnahme E8) | offen |
 | B-28 | Antwort-Parser: `parseInt` hätte `"12abc"` als 12 gewertet. **Nicht erreichbar**, weil `ui.js` die Eingabe schon filtert; Parser und Filter jetzt zentral in `js/questions.js` | – | WP1.3 | ✔ Härtung `1f200c6` |
 | B-29 | Design-Hook (impeccable) meldet „cramped padding“ in `index.html` (Text zu nah am Rand eines umrandeten oder farbigen Containers). Element nicht benannt; die Meldung ist nicht durch Sprint 0/1 entstanden (dort nur ein Script-Tag ergänzt) | Low | WP4.6 (prüfen bei der visuellen Abnahme) | offen |
+| B-30 | Rundenzeit lief nach dem Ende weiter: Sprint und Daily zählten die 400 ms Feedback bis zum Ergebnis mit (10,40 s statt 10,00 s), Classic bis zu 100 ms. Betraf Anzeige, Bestwert und Historie (die Server-Zeit gewerteter Runden nicht). | Low | Sprint 2 | ✔ `03125f6` (auf altem Code rot) |
+| B-31 | Nach einer Community-Runde stand „Play again“, führte aber nur ins Menü | Low | WP2.5 | ✔ `a0628bc` (L-20, auf altem Code rot) |
 
 ## Mobile-Architektur: Vergleich (Kurzfassung)
 

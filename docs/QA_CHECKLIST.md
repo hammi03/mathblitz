@@ -8,11 +8,28 @@ Jeder Punkt hat einen Beleg: automatischer Test (Datei/Name) oder manuelle Prüf
 |---|---|---|
 | Statik | ESLint ganzes Repo, tsc-Check der Logik/Datenmodule | `eslint.config.js`, `tsconfig.json` |
 | Engine | Punkte, Streak, Level, Sprint-Ende | `game.test.js` |
-| Engine | Invarianten, Parität, Parser (Sprint 1) | geplant |
+| Engine | Invarianten, Parität, Parser; Rundenzeit-Ende, `finish()` | `questions.test.js`, `game.test.js` |
+| Gewertet | Keine Pause, Zeit inkl. Dialog, B-23-Ablauf | `ranked.test.js` |
+| Lifecycle | Matrix A.1 (Gast und angemeldet gegen eine Fake-Supabase im Test) | `lifecycle.test.js`, `e2e.test.js` |
 | Bot-Duell | Ablauf-Events, Pause/Resume, Aufgeben | `bot-duel.test.js` |
 | Flows | V-01 Sprint als Gast, V-02a–g Teilen, V-03a–f Bot-Duell, V-06 Origins, AK-05.4 CDN aus | `e2e.test.js` |
 | Layout | kein horizontales Scrollen bei 320×568, 360×640, 390×844, 768×1024; Screenshots | `layout.test.js` |
 | Design | Tokens nur in `:root`, Kontraste AA, Schriften, Manifest-Farben | `tokens.test.js`, `contrast.test.js` |
+
+### A.1 Lifecycle-Matrix (Sprint 2)
+
+Test-IDs: `L-xx` in `lifecycle.test.js`, `V-xx`/`B-02` in `e2e.test.js`. „–“ = nicht eigens getestet.
+
+| Modus | Start → Ende → Ergebnis | Verlassen + weiter | Give up | Play again | Hintergrund | Gewertet (angemeldet) |
+|---|---|---|---|---|---|---|
+| Classic | L-01 (Zeit exakt) | L-01, B-02 | L-02 (kein Ergebnis, kein später Timer) | L-01 (frischer Zustand, eine Uhr) | L-14, L-17 | B-02 (Dialog, Uhr, Submit), L-11 (Give up: kein Submit), L-15 (Hintergrund: 1 Submit), L-12 (Start scheitert → Training) |
+| Sprint | L-03, V-01 | – | – | L-03 | L-25 | L-08 (Dialog zählt, 1 Submit mit 10 Antworten), L-13 (Ablehnung bleibt sichtbar), L-26 (Hintergrund: Zeit läuft) |
+| Zen | L-04, L-05 (Finish) | L-04 | L-04 (ohne Ergebnis) | L-04 | L-25 | nie gewertet |
+| Daily | L-06, AK-04.10 | L-07 (Warnung) | L-07 (Versuch verbraucht) | gesperrt (L-06) | L-25 | L-09 (Dialog, Give up ohne Submit), L-10 (20 Antworten, 1 Submit), L-26 (Hintergrund: Zeit läuft) |
+| Community (Web) | L-20 | – | – | gesperrt (L-20) | – | nie gewertet; App ohne Modus: L-21 |
+| Bot-Duell | V-03a/b | V-03c | V-03c | V-03e | L-16 | nie gewertet |
+
+Speicher voll/kaputt (B-26): L-18, L-19. Regelzeilen: L-22–L-24.
 
 ## B. Manuell pro Modus (Web, Android, iOS)
 

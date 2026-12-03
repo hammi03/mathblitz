@@ -27,16 +27,16 @@ Ziel: eine nachweislich korrekte, einheitliche Multiplikations-Engine und faire 
 | WP1.4 | Invarianten-Tests über alle Stufen (Bereich, Ausschluss, `answer === a*b`, safe integer, Daily deterministisch pro Datum, Verteilung mixed 40/40/20 in Toleranz); Punkte-Parität JS ↔ SQL-Formel; B-23 | ≥ 10 000 Aufgaben pro Stufe geprüft; feste Seeds, reproduzierbar · ✅ `1f200c6` (20 000 pro Stufe) |
 | WP1.5 | Gewertete Sessions: keine Pause der Uhr, der Verlassen-Dialog sagt das; Training bleibt pausierbar (B-02, E12) | Regressionstest: gewertete Runde mit offenem Dialog → Uhr läuft weiter; Trainingsrunde → Uhr steht · ✅ `423cdd0` |
 
-## Sprint 2 – Spielmodi und Lifecycle ⏳
+## Sprint 2 – Spielmodi und Lifecycle ✅ (`03125f6`–`cf58c9e`; WP2.4 mit WP3.1)
 
 | WP | Inhalt | AK |
 |---|---|---|
-| WP2.1 | Lifecycle-Matrix-Tests pro Modus (Start, Antworten, Abbruch, Neustart, Ende, Ergebnis), robuste `localStorage`-Zugriffe (B-26) | Jeder 1.0-Modus besteht die Matrix; voller Speicher bricht kein Ergebnis |
-| WP2.2 | Zen: sichtbares „Finish“ (B-13) | Zen endet per Button mit Ergebnis |
-| WP2.3 | Trainingsrunden pausieren bei Tab-/App-Hintergrund (B-06) | Test mit `visibilitychange` |
-| WP2.4 | Daily nach E6: Gast lädt das Server-Set (öffentliche RPC aus WP3.1); offline als „Practice daily“ gekennzeichnet (B-03). **Wird zusammen mit WP3.1 umgesetzt** (braucht die RPC). | Kein Vergleich unterschiedlicher Sets im UI oder Share-Text |
-| WP2.5 | Community in der App ausblenden (Flag, E4) | Flag aus → kein Community-Einstieg; Web unverändert |
-| WP2.6 | Kurze Regelzeile pro Modus | Regeln sichtbar vor dem Start |
+| WP2.1 | Lifecycle-Matrix-Tests pro Modus (Start, Antworten, Abbruch, Neustart, Ende, Ergebnis), robuste `localStorage`-Zugriffe (B-26) | Jeder 1.0-Modus besteht die Matrix; voller Speicher bricht kein Ergebnis · ✅ `1ebf9f5`, Matrix in `docs/QA_CHECKLIST.md` A.1 |
+| WP2.2 | Zen: sichtbares „Finish“ (B-13) | Zen endet per Button mit Ergebnis · ✅ `f943cce` |
+| WP2.3 | Trainingsrunden pausieren bei Tab-/App-Hintergrund (B-06) | Test mit `visibilitychange` · ✅ `a1a8b68` (Web; nativ in WP5.3) |
+| WP2.4 | Daily nach E6: Gast lädt das Server-Set (öffentliche RPC aus WP3.1); offline als „Practice daily“ gekennzeichnet (B-03). **Wird zusammen mit WP3.1 umgesetzt**: braucht die öffentliche RPC aus WP3.1 und damit eine Migration (owner-genehmigt am 2026-12-03). Bis dahin unverändert: Gäste spielen ein lokales Set, B-03 offen. | Kein Vergleich unterschiedlicher Sets im UI oder Share-Text |
+| WP2.5 | Community in der App ausblenden (Flag, E4) | Flag aus → kein Community-Einstieg; Web unverändert · ✅ `a0628bc` |
+| WP2.6 | Kurze Regelzeile pro Modus | Regeln sichtbar vor dem Start · ✅ `cf58c9e` (3-2-1-Bildschirm, Bot-Duell) |
 
 ## Sprint 3 – Progression, Backend, Auth, Sicherheit ⏳
 
