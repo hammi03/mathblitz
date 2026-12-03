@@ -69,3 +69,36 @@ test('AK-01.6 manifest and theme-color match --bg', () => {
     const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
     assert.equal(html.match(/<meta name="theme-color" content="(#[0-9A-Fa-f]{6})"/)[1].toLowerCase(), bg);
 });
+
+// B-16 / B-25 / WP4.4: every token in use exists, none refers to itself, no legacy aliases
+const SOURCES = ['css/style.css', 'index.html', ...fs.readdirSync(path.join(ROOT, 'js')).map(f => 'js/' + f)];
+// Custom properties that are set per element by script (confetti), not tokens
+const LOCAL_PROPS = new Set(['--dx', '--dy', '--rot']);
+
+test('WP4.4 every var(--token) used in CSS, HTML and JS is defined in :root', () => {
+    const { root } = splitRoot(css);
+    const defined = new Set([...root.matchAll(/(--[\w-]+)\s*:/g)].map(m => m[1]));
+    const missing = [];
+    for (const f of SOURCES) {
+        const src = fs.readFileSync(path.join(ROOT, f), 'utf8');
+        for (const [, name] of src.matchAll(/var\((--[\w-]+)/g))
+            if (!defined.has(name) && !LOCAL_PROPS.has(name)) missing.push(`${f}: ${name}`);
+        // setSaveStatus-style helpers build `var(--${color})` from a word: those words must be tokens too
+        for (const [, word] of src.matchAll(/setSaveStatus\([^)]*,\s*'([\w-]+)'\)/g))
+            if (!defined.has('--' + word)) missing.push(`${f}: --${word} (setSaveStatus)`);
+    }
+    assert.deepEqual([...new Set(missing)], []);
+});
+
+test('WP4.4 no token is defined through itself (--shadow-pop had no value)', () => {
+    const { root } = splitRoot(css);
+    const circular = [...root.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)]
+        .filter(([, name, value]) => value.includes(`var(${name})`)).map(([, name]) => name);
+    assert.deepEqual(circular, []);
+});
+
+test('B-25 the legacy alias tokens are gone', () => {
+    const { root } = splitRoot(css);
+    for (const alias of ['--accent', '--accent2', '--green', '--red', '--yellow', '--surface2', '--border', '--border2'])
+        assert.doesNotMatch(root, new RegExp(`${alias}\\s*:`), `${alias} still defined`);
+});

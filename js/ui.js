@@ -205,7 +205,7 @@ const UI = (() => {
         const fill = document.getElementById('progress-fill');
         fill.style.width = `${(timeLeft / totalTime) * 100}%`;
         const el = document.getElementById('timer-display');
-        const color = timeLeft <= 20 ? 'var(--yellow)' : 'var(--accent)';   // orange is kept for mistakes
+        const color = timeLeft <= 20 ? 'var(--spark)' : 'var(--hit)';   // orange is kept for mistakes
         el.style.color = color;
         fill.style.background = timeLeft <= 20 ? color : '';
         // Final seconds: the clock beats once per second
@@ -216,7 +216,7 @@ const UI = (() => {
     function updateSprintProgress(answered, total) {
         document.getElementById('timer-label').textContent   = 'Done';
         document.getElementById('timer-display').textContent = `${answered}/${total}`;
-        document.getElementById('timer-display').style.color = 'var(--accent)';
+        document.getElementById('timer-display').style.color = 'var(--hit)';
         document.getElementById('progress-fill').style.background = '';
         document.getElementById('progress-fill').style.width = `${(answered / total) * 100}%`;
         document.getElementById('progress-fill').style.transition = 'width 0.2s ease';
@@ -225,7 +225,7 @@ const UI = (() => {
     function updateZenTimer(elapsed) {
         document.getElementById('timer-label').textContent   = 'Time';
         document.getElementById('timer-display').textContent = elapsed + 's';
-        document.getElementById('timer-display').style.color = 'var(--accent)';
+        document.getElementById('timer-display').style.color = 'var(--hit)';
         document.getElementById('progress-fill').style.background = '';
     }
 
@@ -242,27 +242,38 @@ const UI = (() => {
 
     // ── Feedback ──────────────────────────────────────────────────────────────
 
-    // Correct: the card flashes ball-yellow; wrong: it shakes
+    // Correct: a glow ring on the card; wrong: it shakes
     function flashCard(card, correct) {
         replay(card, correct ? 'hit' : 'miss');
     }
 
-    function showCombo(multiplier) {
-        const el = document.getElementById('combo');
-        if (multiplier > 1) {
-            const text = `×${multiplier} combo`;
-            if (el.textContent !== text) { el.textContent = text; replay(el, 'pop'); }
-            el.classList.add('on');
-        } else {
-            el.classList.remove('on');
+    // Combo tab on the card: the current multiplier and three pips that fill up to the
+    // next one (Questions.STREAK_BONUS_EVERY in a row). Hidden until the first hit.
+    function showCombo(streak) {
+        const el    = document.getElementById('combo');
+        const every = Questions.STREAK_BONUS_EVERY;
+        if (!el.firstChild) {
+            el.innerHTML = '<span class="combo-mult"></span><span class="combo-pips">' + '<i></i>'.repeat(every) + '</span>';
         }
+        if (streak < 1) { el.classList.remove('on', 'hot'); return; }
+        const mult   = Questions.multiplier(streak);
+        const label  = el.querySelector('.combo-mult');
+        const text   = `×${mult}`;
+        if (label.textContent !== text) {
+            const stepUp = label.textContent !== '' && mult > 1;
+            label.textContent = text;
+            if (stepUp) replay(el, 'pop');
+        }
+        el.querySelectorAll('.combo-pips i').forEach((pip, i) => pip.classList.toggle('on', i < streak % every));
+        el.classList.toggle('hot', mult > 1);
+        el.classList.add('on');
     }
 
-    function showFeedback(correct, pointsEarned, multiplier, correctAnswer) {
+    function showFeedback(correct, pointsEarned, multiplier, correctAnswer, streak = 0) {
         const fb    = document.getElementById('feedback');
         const input = document.getElementById('answer-input');
         flashCard(document.getElementById('question-card'), correct);
-        showCombo(correct ? multiplier : 1);
+        showCombo(correct ? streak : 0);
 
         if (correct) {
             const bonus = multiplier > 1 ? ` ×${multiplier}` : '';
@@ -284,8 +295,15 @@ const UI = (() => {
     }
 
     // ── Floating score pop ────────────────────────────────────────────────────
+    // At most MAX_POPS at once (the oldest goes first); none with reduced motion, where
+    // the feedback line already says "+N".
+
+    const MAX_POPS = 3;
 
     function spawnScorePop(points, multiplier) {
+        if (reduceMotion()) return;
+        const live = document.querySelectorAll('.score-pop');
+        for (let i = 0; i <= live.length - MAX_POPS; i++) live[i].remove();
         const el       = document.createElement('div');
         el.className   = 'score-pop';
         el.textContent = multiplier > 1 ? `+${points} ×${multiplier}` : `+${points}`;
@@ -297,13 +315,14 @@ const UI = (() => {
 
         document.body.appendChild(el);
         el.addEventListener('animationend', () => el.remove());
+        setTimeout(() => el.remove(), 1200);   // in case the animation never runs
     }
 
     // ── Level-up flash ────────────────────────────────────────────────────────
 
     function flashLevelUp(level) {
         const el = document.getElementById('level-display');
-        el.style.color = 'var(--yellow)';
+        el.style.color = 'var(--spark)';
         el.style.transform = 'scale(1.4)';
         setTimeout(() => {
             el.style.color = '';
@@ -377,12 +396,12 @@ const UI = (() => {
         setTimeout(() => { el.textContent = text; }, 60);
     }
 
-    // ── Confetti: ball-yellow and court-white bits from the score ─────────────
+    // ── Confetti: bits in the accent colours burst from the score ─────────────
 
     function confetti() {
         if (reduceMotion()) return;
         const origin = document.getElementById('res-hero').getBoundingClientRect();
-        const colors = ['var(--ball)', 'var(--text)', 'var(--amber)', 'var(--rally)'];
+        const colors = ['var(--hit)', 'var(--text)', 'var(--spark)', 'var(--violet)'];
         const layer  = document.createElement('div');
         layer.className = 'confetti';
         for (let i = 0; i < 46; i++) {

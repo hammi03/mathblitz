@@ -262,7 +262,7 @@ const App = (() => {
                 if (data.session) {
                     closeAuthModal();
                 } else {
-                    errEl.style.color = 'var(--green)';
+                    errEl.style.color = 'var(--hit)';
                     errEl.textContent = 'Account created! Check your email to confirm, then sign in.';
                 }
             } catch (e) {
@@ -698,7 +698,7 @@ const App = (() => {
         const btn = document.getElementById('notif-btn');
         if (permission === 'granted') {
             btn.textContent = '🔔✓';
-            btn.style.color = 'var(--green)';
+            btn.style.color = 'var(--hit)';
             new Notification('QuantQuiz', { body: 'Notifications are on.', icon: '/icons/icon-192.png' });
         } else {
             btn.textContent = '🔕';
@@ -807,7 +807,7 @@ const App = (() => {
         }
 
         Sound.gameStart();
-        UI.showCombo(1);
+        UI.showCombo(0);
         track('game_start', {
             mode:       settings.mode,
             difficulty: settings.mode === 'daily' ? 'mixed' : settings.difficulty,
@@ -892,7 +892,7 @@ const App = (() => {
                 Sound.wrong();
             }
 
-            UI.showFeedback(result.correct, result.pointsEarned, result.multiplier, result.correctAnswer);
+            UI.showFeedback(result.correct, result.pointsEarned, result.multiplier, result.correctAnswer, result.state.streak);
             UI.updateHUD(result.state);
             if (result.leveledUp) UI.flashLevelUp(result.state.level);
 
@@ -980,7 +980,7 @@ const App = (() => {
         if (!session) {
             // Zen and community are practice modes: no leaderboard, no XP
             if (state.mode === 'zen' || state.mode === 'community') return;
-            if (currentUser)          setSaveStatus('Offline: score not saved.', 'red');
+            if (currentUser)          setSaveStatus('Offline: score not saved.', 'miss');
             else if (state.mode === 'daily') setSaveStatus('Sign in to save your streak and rank.');
             else if (DB.isConfigured) setSaveStatus('Sign in to compete on the leaderboard');
             return;
@@ -993,7 +993,7 @@ const App = (() => {
         try {
             const res = await DB.submitGame(sessionId, state.answers);
             if (!res.ok) {
-                setSaveStatus(REJECT_MESSAGES[res.reason] ?? 'Score not saved.', 'red');
+                setSaveStatus(REJECT_MESSAGES[res.reason] ?? 'Score not saved.', 'miss');
                 return;
             }
 
@@ -1014,13 +1014,13 @@ const App = (() => {
 
             prepareShareCard();
 
-            if (state.mode === 'daily')                           setSaveStatus('Daily score saved! ✓', 'green');
-            else if (state.mode === 'sprint' && res.correct < 10) setSaveStatus('Saved ✓ · Sprint leaderboard needs 10/10 correct', 'green');
-            else                                                  setSaveStatus('Score saved to leaderboard ✓', 'green');
+            if (state.mode === 'daily')                           setSaveStatus('Daily score saved! ✓', 'hit');
+            else if (state.mode === 'sprint' && res.correct < 10) setSaveStatus('Saved ✓ · Sprint leaderboard needs 10/10 correct', 'hit');
+            else                                                  setSaveStatus('Score saved to leaderboard ✓', 'hit');
         } catch (e) {
             // Without an answer the server may still have saved it: say so instead of "not saved"
             setSaveStatus(e?.message === 'timeout' ? 'No answer from the server: the score may not have been saved.'
-                                                   : 'Could not save score.', 'red');
+                                                   : 'Could not save score.', 'miss');
         }
     }
 
@@ -1145,7 +1145,7 @@ const App = (() => {
                 el.addEventListener('click', () => showProfile(el.dataset.username));
             });
         } catch (e) {
-            list.innerHTML = `<p class="lb-empty" style="color:var(--red)">Could not load the leaderboard. Check your connection and try again.</p>`;
+            list.innerHTML = `<p class="lb-empty" style="color:var(--miss)">Could not load the leaderboard. Check your connection and try again.</p>`;
         }
     }
 
@@ -1345,14 +1345,14 @@ const App = (() => {
             document.getElementById('duel-opp-correct').textContent = correct + ' ✓';
             // Flash to show they answered
             const el = document.getElementById('duel-opp-score');
-            el.style.color = 'var(--accent2)';
+            el.style.color = 'var(--duel)';
             setTimeout(() => el.style.color = '', 350);
         });
 
         DuelClient.on('timer_tick', ({ timeLeft }) => {
             _duelLastTick = Date.now();
             document.getElementById('duel-timer').textContent = timeLeft;
-            document.getElementById('duel-clock').style.color = timeLeft <= 20 ? 'var(--yellow)' : '';
+            document.getElementById('duel-clock').style.color = timeLeft <= 20 ? 'var(--spark)' : '';
             document.getElementById('duel-progress').style.width = `${(timeLeft / _duelDuration) * 100}%`;
         });
 
@@ -1451,6 +1451,7 @@ const App = (() => {
         el.style.top   = `${30 + Math.random() * 30}%`;
         overlay.appendChild(el);
         el.addEventListener('animationend', () => el.remove());
+        setTimeout(() => el.remove(), 2200);   // in case the animation never runs (reduced motion)
     }
 
     function enterDuelSearch(title, sub) {
@@ -1788,7 +1789,7 @@ const App = (() => {
             const a = parseInt(aInput.value, 10);
             const b = parseInt(bInput.value, 10);
             if (isNaN(a) || isNaN(b) || a < 2 || b < 2 || a > 999 || b > 999) {
-                msgEl.style.color = 'var(--red)';
+                msgEl.style.color = 'var(--miss)';
                 msgEl.textContent = 'Both numbers must be between 2 and 999.';
                 return;
             }
@@ -1796,11 +1797,11 @@ const App = (() => {
             msgEl.textContent = 'Submitting...';
             try {
                 await DB.submitCommunityQuestion(a, b);
-                msgEl.style.color = 'var(--green)';
+                msgEl.style.color = 'var(--hit)';
                 msgEl.textContent = 'Submitted! It will appear after review ✓';
                 setTimeout(() => modal.classList.remove('active'), 1800);
             } catch (e) {
-                msgEl.style.color = 'var(--red)';
+                msgEl.style.color = 'var(--miss)';
                 msgEl.textContent = NETWORK_ERROR.test(e?.message ?? '') ? NO_CONNECTION : e.message;
             }
         });
