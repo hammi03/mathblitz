@@ -938,6 +938,8 @@ const App = (() => {
         // (not the "Loading problems…" notice while a round waits for its problems)
         input.addEventListener('input', () => {
             if (input.value && document.getElementById('question-card').getAttribute('aria-busy') !== 'true') UI.clearFeedback();
+            // The pop sits at the left of the answer window: the next answer's digits take its place
+            if (input.value) document.querySelectorAll('.score-pop').forEach(pop => pop.remove());
         });
         const duelInput = document.getElementById('duel-input');
         duelInput.addEventListener('input', () => {
@@ -1150,7 +1152,7 @@ const App = (() => {
                 const username  = row.username ?? 'anonymous';
                 const pos       = i + 1;
                 const isMe      = currentUsername && username === currentUsername;
-                const place     = `<span class="led">${pos}</span><span class="sr-only">. place</span>`;
+                const place     = `<span class="sr-only">Place </span><span class="led">${pos}</span>`;
 
                 let primary, secondary, rankBadge = '';
                 if (lb.mode === 'global') {

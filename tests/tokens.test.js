@@ -62,6 +62,8 @@ test('AK-01.5 fonts are self-hosted with OFL text, swap, and small enough', () =
         assert.ok(fs.statSync(path.join(ROOT, 'fonts', file)).size <= 120 * 1024, `${file} over 120 kB`);
     }
     assert.ok(total > 0);
+    // Spec review L9: the fonts together stay in the 120 kB budget of ARCADE §7
+    assert.ok(total <= 120 * 1024, `fonts total ${total} bytes, over 120 kB`);
 });
 
 test('AK-01.5 no Google Fonts link anywhere', () => {

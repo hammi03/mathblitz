@@ -1439,7 +1439,7 @@ input::placeholder { color: var(--ink-muted); opacity: 1; }
 /* A leaderboard row: position window, name plate, result window */
 .lb-row {
     display: grid;
-    grid-template-columns: 2.9rem 1fr auto;
+    grid-template-columns: 2.9rem 1fr 6.4rem;   /* one score column for every row */
     gap: 0.3rem;
     align-items: stretch;
     min-height: 52px;
@@ -1489,7 +1489,7 @@ input::placeholder { color: var(--ink-muted); opacity: 1; }
 .lb-secondary { font-family: var(--font-plate); font-weight: 600; font-size: 0.8rem; color: var(--muted); }
 .lb-name-link {
     max-width: 100%;
-    min-height: 40px;
+    min-height: 44px;
     padding: 0;
     background: none;
     border: none;
@@ -1560,7 +1560,7 @@ input::placeholder { color: var(--ink-muted); opacity: 1; }
 .history-toggle {
     grid-column: 1;
     justify-self: stretch;
-    min-height: 40px;
+    min-height: 44px;
     padding: 0 0.65rem 0.3rem;
     background: var(--plate);
     border: none;

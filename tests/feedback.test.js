@@ -122,7 +122,9 @@ test('V-04 AK-02.1 reduced motion: no CSS animation on the feedback elements, no
     await page.fill('#answer-input', '1');
     await page.press('#answer-input', 'Enter');           // a wrong answer: the shake must not run either
     const names = await page.evaluate(() => {
-        const sel = ['#question-card', '#combo', '#answer-input', '#score-display', '#timer-display', '#streak-display'];
+        // WP4.1.4: the pulse and jolt sit on the windows of the readout, not on the card (spec review L3)
+        const sel = ['#question-card', '#combo', '#answer-input', '#score-display', '#timer-display', '#streak-display',
+                     '#screen-game .problem-window', '#screen-game .score-window', '#screen-game .answer-well', '#countdown-number'];
         const out = {};
         for (const s of sel) {
             const el = document.querySelector(s);
@@ -139,6 +141,7 @@ test('V-04 AK-02.1 reduced motion: no CSS animation on the feedback elements, no
     await page.clock.runFor(2000);
     assert.equal(await page.locator('.confetti').count(), 0, 'confetti with reduced motion');
     assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.result-hero')).animationName), 'none');
+    assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('res-hero')).animationName), 'none', 'record blink');
     assert.match(await page.textContent('#results-title'), /New best/);
     await context.close();
 });
@@ -171,18 +174,18 @@ test('AK-02.2 a wrong answer stays readable: "Wrong, it\'s N" stays until the ne
 // Review B-49: the pop sat on the "Score" label and rose off the top of small phones.
 // Every frame while it is visible: no HUD text, no problem, no combo tab under it, and on screen.
 for (const [w, h] of [[320, 568], [360, 640], [390, 844]]) {
-    test(`F-02 at ${w}x${h} the score pop covers no HUD text, not the progress bar, the problem or the combo tab, and stays on screen`, async () => {
+    test(`F-02 at ${w}x${h} the score pop covers no readout text, not the problem or the combo tab, and stays on screen`, async () => {
         const { page, context } = await fresh({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true });
         await startRound(page);
         const hits = await page.evaluate(() => {
             document.getElementById('score-display').textContent    = '12340';        // a wide score
-            document.getElementById('question-display').textContent = '2999 × 2998';  // the widest problem
+            UI.renderProblem(document.getElementById('question-display'), '2999 × 2998');  // the widest problem
             UI.showFeedback(true, 40, 4, 0, 9, '2999 × 2997');
             const pop = document.querySelector('.score-pop');
             const anim = pop.getAnimations()[0];
             anim.pause();
             const dur = anim.effect.getComputedTiming().duration;
-            const others = [...document.querySelectorAll('#screen-game .hud-label, #screen-game .hud-value, #screen-game .progress-bar, #question-display, #combo.on')];
+            const others = [...document.querySelectorAll('#screen-game .hud-label, #screen-game .hud-value, #question-display, #combo.on')];
             const overlap = (r, s) => r.left < s.right && s.left < r.right && r.top < s.bottom && s.top < r.bottom;
             const found = [];
             for (let f = 0; f <= 1; f += 0.1) {
@@ -303,5 +306,60 @@ test('WP4.1.4 a miss clears the score pops of the answer before', async () => {
     });
     assert.equal(pops.before, 1, 'the hit shows its pop');
     assert.equal(pops.after, 0, 'no pop left next to the miss');
+    await context.close();
+});
+
+// Spec review L2: the pop sits at the left of the answer window and covered the first digits of
+// a long answer typed within its 0.85 s; typing the next answer clears it, like the verdict
+test('WP4.1.4 typing the next answer clears the score pop', async () => {
+    const { page, context } = await fresh();
+    await startRound(page);
+    assert.equal(await page.evaluate(() => { UI.showFeedback(true, 20, 2, 0, 4, '12 × 13'); return document.querySelectorAll('.score-pop').length; }), 1);
+    await page.type('#answer-input', '1');
+    assert.equal(await page.locator('.score-pop').count(), 0);
+    await context.close();
+});
+
+// Spec review M2: the bot is named by a drawn "Bot" plate (the 🤖 in the text is hidden); the
+// honesty label must stay visible, also where the name is cut at 320 px
+test('U-05 AK-04.1 the bot carries a visible Bot plate on the found screen and in the duel', async () => {
+    const { page, context } = await fresh({ viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
+    await page.click('#duel-btn');
+    const check = sel => page.evaluate(s => {
+        const tag = document.querySelector(`${s} .bot-tag`);
+        if (!tag) return 'no tag';
+        const content = getComputedStyle(tag, '::before').content;
+        return { content, width: tag.getBoundingClientRect().width };
+    }, sel);
+    for (let i = 0; i < 40 && !(await page.locator('#duel-opp-found .bot-tag').isVisible()); i++) await page.clock.runFor(100);
+    const found = await check('#duel-opp-found');
+    assert.match(found.content, /Bot/, 'found screen');
+    assert.ok(found.width > 10, `found screen tag is ${found.width} px`);
+    await page.clock.runFor(6000);
+    await page.waitForSelector('#duel-active:not(.hidden)');
+    const active = await check('#duel-opp-name');
+    assert.match(active.content, /Bot/, 'duel');
+    assert.ok(active.width > 10, `duel tag is ${active.width} px`);
+    assert.match((await check('#dr-opp-name')).content, /Bot/, 'duel result');
+    await context.close();
+});
+
+// Spec review L4: every tap target is at least 44 px high, also the history and leaderboard links
+test('WP4.1.4 history toggle and leaderboard name links are at least 44 px high', async () => {
+    const { page, context } = await fresh({ viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
+    const heights = await page.evaluate(() => {
+        const out = {};
+        for (const [cls, parent] of [['history-toggle', 'screen-history'], ['lb-name-link', 'screen-leaderboard']]) {
+            const screen = document.getElementById(parent);
+            screen.hidden = false; screen.classList.add('active');
+            const b = document.createElement('button');
+            b.className = cls; b.textContent = 'Show problems';
+            screen.appendChild(b);
+            out[cls] = b.getBoundingClientRect().height;
+            b.remove(); screen.hidden = true; screen.classList.remove('active');
+        }
+        return out;
+    });
+    for (const [cls, h] of Object.entries(heights)) assert.ok(h >= 44, `${cls} is ${h} px`);
     await context.close();
 });
