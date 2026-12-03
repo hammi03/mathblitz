@@ -71,6 +71,7 @@ Schwere: Critical / High / Medium / Low. Status: offen · ✔ erledigt (Commit) 
 | B-26 | `saveGameHistory` (`js/main.js:56`) ruft `localStorage` ohne try/catch auf. Bei vollem Speicher oder gesperrtem Storage bricht `finishGame` ab, bevor das Ergebnis erscheint. | Medium | WP2.1 | offen |
 | B-27 | Das Numpad hat eine Minus-Taste, obwohl jedes Ergebnis positiv ist; ein Minus macht jede Antwort falsch | Low | WP4.5 (Design, Owner-Abnahme E8) | offen |
 | B-28 | Antwort-Parser: `parseInt` hätte `"12abc"` als 12 gewertet. **Nicht erreichbar**, weil `ui.js` die Eingabe schon filtert; Parser und Filter jetzt zentral in `js/questions.js` | – | WP1.3 | ✔ Härtung `1f200c6` |
+| B-29 | Design-Hook (impeccable) meldet „cramped padding“ in `index.html` (Text zu nah am Rand eines umrandeten oder farbigen Containers). Element nicht benannt; die Meldung ist nicht durch Sprint 0/1 entstanden (dort nur ein Script-Tag ergänzt) | Low | WP4.6 (prüfen bei der visuellen Abnahme) | offen |
 
 ## Mobile-Architektur: Vergleich (Kurzfassung)
 
