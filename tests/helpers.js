@@ -67,14 +67,17 @@ async function openApp(browser, { viewport = { width: 390, height: 844 }, blockC
 
 // A signed-in player against a fake Supabase that runs inside the test: every request to
 // *.supabase.co is answered here and never leaves the machine (no production access).
-// rpc: { name: body => response }; every RPC call is recorded in app.log.rpc.
+// rpc: { name: body => response }, a response of failRpc(...) answers with an error;
+// rest: { table: () => rows } for table reads. Every RPC call is recorded in app.log.rpc.
 const SUPABASE_REF = /https:\/\/(\w+)\.supabase\.co/.exec(fs.readFileSync(path.join(ROOT, 'js', 'config.js'), 'utf8'))[1];
 const TEST_USER = {
     id: '00000000-0000-4000-8000-000000000001', email: 'player@example.test',
     aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {},
 };
 
-async function signedIn(app, { rpc = {}, profile = {} } = {}) {
+const failRpc = (status = 500, message = 'test failure') => ({ __status: status, body: { message } });
+
+async function signedIn(app, { rpc = {}, rest = {}, profile = {} } = {}) {
     const session = {
         access_token: 'test-access-token', refresh_token: 'test-refresh-token', token_type: 'bearer',
         expires_in: 3600, expires_at: 4102444800,   // 2100: never refreshed during a test
@@ -94,13 +97,17 @@ async function signedIn(app, { rpc = {}, profile = {} } = {}) {
         if (call) {
             const body = req.postDataJSON();
             app.log.rpc.push({ name: call[1], body });
-            return rpc[call[1]] ? json(rpc[call[1]](body)) : json({ message: `rpc ${call[1]} not mocked` }, 404);
+            if (!rpc[call[1]]) return json({ message: `rpc ${call[1]} not mocked` }, 404);
+            const out = rpc[call[1]](body);
+            return out?.__status ? json(out.body, out.__status) : json(out);
         }
         const single = (req.headers()['accept'] || '').includes('vnd.pgrst.object');
         if (url.pathname === '/rest/v1/profiles') {
             const row = { id: TEST_USER.id, username: 'tester', total_xp: 0, current_streak: 0, longest_streak: 0, ...profile };
             return json(single ? row : [row]);
         }
+        const table = url.pathname.replace('/rest/v1/', '');
+        if (rest[table]) return json(rest[table]());
         return json(single ? null : []);
     });
     await app.page.addInitScript(([key, value]) => localStorage.setItem(key, value),
@@ -108,4 +115,17 @@ async function signedIn(app, { rpc = {}, profile = {} } = {}) {
     return app;
 }
 
-module.exports = { ROOT, startServer, loadModule, openApp, signedIn, TEST_USER };
+// Answers the current question (wrong = off by one), then lets the fake clock run until the next
+// question is on screen or the round is over, like a player who waits for the next question.
+async function answer(page, { q = '#question-display', input = '#answer-input', wrong = false } = {}) {
+    const before = await page.textContent(q);
+    const [a, b] = before.split('×').map(x => parseInt(x, 10));
+    await page.fill(input, String(a * b + (wrong ? 1 : 0)));
+    await page.press(input, 'Enter');
+    for (let i = 0; i < 40; i++) {
+        await page.clock.runFor(50);
+        if ((await page.textContent(q)) !== before) return;
+    }
+}
+
+module.exports = { ROOT, startServer, loadModule, openApp, signedIn, failRpc, answer, TEST_USER };

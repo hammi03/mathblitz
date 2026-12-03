@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
-const { startServer, openApp, signedIn } = require('./helpers');
+const { startServer, openApp, signedIn, answer } = require('./helpers');
 
 let server, browser;
 test.before(async () => { server = await startServer(); browser = await chromium.launch(); });
@@ -24,18 +24,6 @@ const solve = async (page, sel) => {
     return a * b;
 };
 
-// Answers the current question (wrong = off by one), then lets the fake clock run until the next
-// question is on screen or the round is over, like a player who waits for the next question.
-async function answer(page, { q = '#question-display', input = '#answer-input', wrong = false } = {}) {
-    const before = await page.textContent(q);
-    const [a, b] = before.split('×').map(x => parseInt(x, 10));
-    await page.fill(input, String(a * b + (wrong ? 1 : 0)));
-    await page.press(input, 'Enter');
-    for (let i = 0; i < 40; i++) {
-        await page.clock.runFor(50);
-        if ((await page.textContent(q)) !== before) return;
-    }
-}
 
 async function chooseSprint(page) {
     await page.click('#options-toggle');
