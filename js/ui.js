@@ -467,7 +467,7 @@ const UI = (() => {
 
             const keys = [
                 ['1'], ['2'], ['3'], ['4'], ['5'], ['6'], ['7'], ['8'], ['9'],
-                ['−', 'minus', 'Minus'], ['0'], ['⌫', 'del', 'Delete'],
+                ['C', 'clear', 'Clear'], ['0'], ['⌫', 'del', 'Delete'],   // no minus: every answer is positive (B-27)
             ];
             pad.innerHTML = keys.map(([label, key = label, aria]) =>
                 `<button type="button" class="key" data-key="${key}"${aria ? ` aria-label="${aria}"` : ''}>${label}</button>`
@@ -481,7 +481,7 @@ const UI = (() => {
                 if (key === 'enter') { submit.click(); return; }
                 let v = input.value;
                 if      (key === 'del')   v = v.slice(0, -1);
-                else if (key === 'minus') v = v.startsWith('-') ? v.slice(1) : '-' + v;
+                else if (key === 'clear') v = '';
                 else if (v.replace('-', '').length < 9) v += key;
                 input.value = v;
                 input.dispatchEvent(new Event('input', { bubbles: true }));
