@@ -468,9 +468,9 @@ const UI = (() => {
                 input.dispatchEvent(new Event('input', { bubbles: true }));
             });
 
-            // Typed or pasted text: digits and one leading minus only
+            // Typed or pasted text: digits and one leading minus only (js/questions.js)
             input.addEventListener('input', () => {
-                const clean = input.value.replace(/[^\d-]/g, '').replace(/(?!^)-/g, '');
+                const clean = Questions.sanitizeInput(input.value);
                 if (clean !== input.value) input.value = clean;
             });
         });

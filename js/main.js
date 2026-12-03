@@ -803,8 +803,8 @@ const App = (() => {
         const submit = document.getElementById('submit-btn');
 
         function handleSubmit() {
-            const value = parseInt(input.value, 10);
-            if (isNaN(value)) return;
+            const value = Questions.parseAnswer(input.value);
+            if (value === null) return;
             input.value = '';
 
             const result = Game.submitAnswer(value);
@@ -1149,8 +1149,8 @@ const App = (() => {
 
         function handleDuelSubmit() {
             if (_duelAwaiting) return;   // a double Enter would be graded against the next question
-            const val = parseInt(duelInput.value, 10);
-            if (isNaN(val)) return;
+            const val = Questions.parseAnswer(duelInput.value);
+            if (val === null) return;
             _duelAwaiting = true;
             DuelClient.submitAnswer(val);
             duelInput.value = '';

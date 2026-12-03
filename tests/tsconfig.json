@@ -13,6 +13,6 @@
     "types": []
   },
   "files": ["types/globals.d.ts"],
-  "include": ["../js/config.js", "../js/game.js", "../js/daily.js", "../js/bot-duel.js", "../js/db.js", "../js/sound.js", "../js/analytics.js"],
+  "include": ["../js/config.js", "../js/questions.js", "../js/game.js", "../js/daily.js", "../js/bot-duel.js", "../js/db.js", "../js/sound.js", "../js/analytics.js"],
   "exclude": ["../js/vendor/**"]
 }

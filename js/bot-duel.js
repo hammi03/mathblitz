@@ -9,17 +9,8 @@
  */
 const BotDuel = (() => {
 
-    const DURATION     = 60;   // seconds
-    const POINTS_BASE  = 10;
-    const STREAK_EVERY = 3;
-    const QUESTION_POOL = 80;
-
-    // Same ranges as js/game.js and server/duel.js
-    const DIFFICULTY = {
-        easy:   { min: 11,  max: 49,   noMult: 10  },
-        medium: { min: 51,  max: 99,   noMult: 10  },
-        hard:   { min: 101, max: 3000, noMult: 100 },
-    };
+    const DURATION      = 60;   // seconds
+    const QUESTION_POOL = 80;   // problems, ranges and points come from js/questions.js
 
     // Same as server/duel.js: seconds per answer (mean ± jitter) and accuracy
     const BOT = {
@@ -42,20 +33,8 @@ const BotDuel = (() => {
         return Math.floor(Math.random() * (max - min + 1)) + min;
     }
 
-    function randNoMult(min, max, divisor) {
-        let n, attempts = 0;
-        do { n = randInt(min, max); attempts++; }
-        while (n % divisor === 0 && attempts < 100);
-        return n;
-    }
-
     function generateQuestions(difficulty) {
-        const cfg = DIFFICULTY[difficulty];
-        return Array.from({ length: QUESTION_POOL }, () => {
-            const a = randNoMult(cfg.min, cfg.max, cfg.noMult);
-            const b = randNoMult(cfg.min, cfg.max, cfg.noMult);
-            return { display: `${a} × ${b}`, answer: a * b };
-        });
+        return Questions.generateSet(difficulty, QUESTION_POOL);
     }
 
     // Same scoring as server/duel.js processAnswer
@@ -70,8 +49,8 @@ const BotDuel = (() => {
             player.streak++;
             player.correct++;
             if (player.streak > player.bestStreak) player.bestStreak = player.streak;
-            multiplier   = Math.floor(player.streak / STREAK_EVERY) + 1;
-            pointsEarned = POINTS_BASE * multiplier;
+            multiplier   = Questions.multiplier(player.streak);
+            pointsEarned = Questions.points(player.streak);
             player.score += pointsEarned;
         } else {
             player.streak = 0;
@@ -140,7 +119,7 @@ const BotDuel = (() => {
     function start(difficulty, onEvent) {
         stop();
         dispatch = onEvent;
-        const diff = DIFFICULTY[difficulty] ? difficulty : 'medium';
+        const diff = Questions.RANGES[difficulty] ? difficulty : 'medium';
 
         room = {
             difficulty: diff,

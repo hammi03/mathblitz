@@ -5,17 +5,7 @@
  */
 const Game = (() => {
 
-    // 💀 Hard: 13×17 style — no trivial ×10 numbers
-    // 💀💀 Harder: 51–99 range
-    // 💀💀💀 Hardest: 101–3000
-    const DIFFICULTY = {
-        easy:   { mulMin: 11,  mulMax: 49,   noMult: 10  },
-        medium: { mulMin: 51,  mulMax: 99,   noMult: 10  },
-        hard:   { mulMin: 101, mulMax: 3000, noMult: 100 },
-    };
-
-    const POINTS_BASE        = 10;
-    const STREAK_BONUS_EVERY = 3;
+    // Problems, difficulty ranges and points come from js/questions.js
     const SPRINT_QUESTIONS   = 10;
     const SCALE_EVERY        = 5;
 
@@ -57,22 +47,8 @@ const Game = (() => {
 
     // ── Question generation ───────────────────────────────────────────────────
 
-    function rand(min, max) {
-        return Math.floor(Math.random() * (max - min + 1)) + min;
-    }
-
-    function randNoMult(min, max, divisor) {
-        let n, attempts = 0;
-        do { n = rand(min, max); attempts++; }
-        while (n % divisor === 0 && attempts < 100);
-        return n;
-    }
-
     function generateQuestion(difficulty) {
-        const cfg = DIFFICULTY[difficulty];
-        const a = randNoMult(cfg.mulMin, cfg.mulMax, cfg.noMult);
-        const b = randNoMult(cfg.mulMin, cfg.mulMax, cfg.noMult);
-        return { display: `${a} × ${b}`, answer: a * b };
+        return Questions.generate(difficulty);
     }
 
     function nextQuestion() {
@@ -141,8 +117,8 @@ const Game = (() => {
             state.streak++;
             state.correct++;
             if (state.streak > state.bestStreak) state.bestStreak = state.streak;
-            multiplier   = Math.floor(state.streak / STREAK_BONUS_EVERY) + 1;
-            pointsEarned = POINTS_BASE * multiplier;
+            multiplier   = Questions.multiplier(state.streak);
+            pointsEarned = Questions.points(state.streak);
             state.score += pointsEarned;
             if (!FIXED_LIST_MODES.includes(state.mode)) leveledUp = updateScale();
         } else {

@@ -66,6 +66,25 @@ test('V-01 sprint as a guest: play to the result screen, Share is there', async 
     await context.close();
 });
 
+test('WP1.3 the answer field keeps only an integer; text is never graded', async () => {
+    const { page, context } = await fresh();
+    await chooseSprint(page);
+    await page.click('#start-btn');
+    await page.clock.runFor(3500);
+    await page.waitForSelector('#answer-input');
+    const question = await page.textContent('#question-display');
+
+    await page.type('#answer-input', '4a2');
+    assert.equal(await page.inputValue('#answer-input'), '42');
+    await page.fill('#answer-input', 'abc');
+    assert.equal(await page.inputValue('#answer-input'), '');
+    await page.press('#answer-input', 'Enter');                    // nothing to grade
+    await page.clock.runFor(500);
+    assert.equal(await page.textContent('#question-display'), question);
+    assert.equal(await page.evaluate(() => Game.snapshot().questionIdx), 0);
+    await context.close();
+});
+
 // ── V-02 ────────────────────────────────────────────────────────────────────
 
 // Stubs for navigator.share / canShare / clipboard; calls are recorded on window.__calls

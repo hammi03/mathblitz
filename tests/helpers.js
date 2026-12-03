@@ -42,7 +42,10 @@ function loadModule(file, name, globals = {}) {
         ...globals,
     };
     const ctx = vm.createContext(sandbox);
-    vm.runInContext(fs.readFileSync(path.join(ROOT, 'js', file), 'utf8') + `\n;globalThis.__m = ${name};`, ctx);
+    // Like the page: the shared engine (js/questions.js) is loaded before the modules that use it
+    const files = file === 'questions.js' ? [file] : ['questions.js', file];
+    for (const f of files) vm.runInContext(fs.readFileSync(path.join(ROOT, 'js', f), 'utf8'), ctx, { filename: f });
+    vm.runInContext(`globalThis.__m = ${name};`, ctx);
     return ctx.__m;
 }
 
