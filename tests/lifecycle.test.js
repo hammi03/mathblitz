@@ -374,6 +374,42 @@ test('L-17 WP2.3 sent to the background during the 3-2-1: the practice round sta
     await context.close();
 });
 
+test('L-25 WP2.3 sprint, zen and daily practice in the background: each pauses behind its leave dialog', async () => {
+    for (const mode of ['sprint', 'zen', 'daily']) {
+        const { page, context } = await open();
+        if (mode === 'daily') await startRound(page, '#daily-mode-btn');
+        else { await choose(page, mode); await startRound(page); }
+        await answer(page);
+        await goBackground(page);
+        const before = await page.evaluate(() => Game.elapsedSeconds());
+        await page.clock.runFor(30_000);
+        await comeBack(page);
+        assert.equal(await page.isVisible('#app-dialog.active'), true, mode);
+        assert.equal((await snapshot(page)).paused, true, mode);
+        assert.equal(await page.evaluate(() => Game.elapsedSeconds()), before, `${mode}: no time passed`);
+        await context.close();
+    }
+});
+
+test('L-26 WP2.3 ranked sprint and daily in the background: no dialog, the time keeps counting', async () => {
+    for (const mode of ['sprint', 'daily']) {
+        const { page, context } = await open({ signed: { rpc: {
+            start_game:  () => ({ session_id: 's', questions: PROBLEMS(10) }),
+            start_daily: () => ({ session_id: 'd', questions: PROBLEMS(20) }),
+        } } });
+        if (mode === 'daily') await startRound(page, '#daily-mode-btn');
+        else { await choose(page, mode); await startRound(page); }
+        assert.equal((await snapshot(page)).ranked, true, mode);
+        await goBackground(page);
+        const before = parseFloat(await page.evaluate(() => Game.elapsedSeconds()));
+        await page.clock.runFor(30_000);
+        await comeBack(page);
+        assert.equal(await page.isVisible('#app-dialog.active'), false, mode);
+        assert.ok(parseFloat(await page.evaluate(() => Game.elapsedSeconds())) >= before + 30, `${mode}: time ran on`);
+        await context.close();
+    }
+});
+
 // ── Storage (B-26) ──────────────────────────────────────────────────────────
 
 test('L-18 B-26 storage full: the round still ends with its result', async () => {
