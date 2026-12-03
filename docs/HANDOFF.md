@@ -13,7 +13,7 @@ Verbindlich: `AGENTS.md`, `MASTER_PROMPT.md`, `docs/PRODUCT_SPEC.md`, `ROADMAP.m
 | 2 ✅ | `38b6432`, `03125f6`, `4d67156`, `1ebf9f5`, `f943cce`, `a1a8b68`, `a0628bc`, `cf58c9e`, `dcde076` | Lifecycle-Matrix, robuster Speicher, Zen-Finish, Hintergrund-Pause, Community-Flag, Regelzeilen |
 | 3 ✅ | `7a98438`, `1f6e693`, `29b6dab`, `e468cb6`, `5b746d9`, `3b1f9e8`, `d8975c6`, `916b09a`, Review-Fix-Commit | PGlite-SQL-Tests; Gast-Daily = Server-Set (WP2.4); Kontolöschung; Namensfilter und Melden; UTC-Tagesziel; Auth-Fehler, Timeouts, Abmelden offline; Rechte-Inventar |
 
-- **Produktion:** Web `a397a72` auf Vercel (unverändert). Supabase `luigbtlwavsdlzdbtbot` am 2026-12-03 kostenfrei reaktiviert, ACTIVE_HEALTHY. **Die drei Migrationen sind live** (D-025), Live-Sicherheitsproben T00–T33 grün und zurückgerollt. Keep-alive-Workflow auf `main` (`acb4a22`, D-026), einziger Push bisher; kein Vercel-Build dafür.
+- **Produktion:** Web `a397a72` auf Vercel (unverändert). Supabase `luigbtlwavsdlzdbtbot` am 2026-12-03 kostenfrei reaktiviert, ACTIVE_HEALTHY. **Die drei Migrationen sind live** (D-025), Live-Sicherheitsproben T00–T33 grün und zurückgerollt. Keep-alive-Workflow auf `main` (`acb4a22`, D-026), einziger Push bisher; kein Vercel-Build dafür. Eigene Domain: Produktion zusätzlich unter **https://www.getquantquiz.com** (D-029); Auth-Mails über Resend von `noreply@getquantquiz.com`, live getestet (D-030).
 - **Budget:** 0 € ausgegeben. Kein Push, kein Deploy.
 
 ## Teststand (2026-12-03, Sprint-3-Abschluss)
@@ -29,11 +29,11 @@ Verbindlich: `AGENTS.md`, `MASTER_PROMPT.md`, `docs/PRODUCT_SPEC.md`, `ROADMAP.m
 ## Nächste Schritte
 
 1. Sprint 4 nach Freigabe (Arcade Night, Numpad, Screenshots, 🛑 visuelle Abnahme E8). B-29 und B-27 gehören dazu. Neu zu prüfen in der Abnahme: Kontoknopf (Rang + Name) oben rechts, „Delete account“/„Report this name“ im Profil.
-2. Owner: SMTP (Domain-Entscheidung), Bundle-ID und Marke (vor WP5.1), Datenschutztext zur Löschung prüfen (WP6.3). Erledigt: Migrationen, Redirect-URLs, Passwortlänge, Pause-Strategie.
+2. Owner: Bundle-ID und Marke (vor WP5.1; `quantquiz.com` ist vergeben), Datenschutztext prüfen (WP6.3; jetzt auch Resend als Mail-Dienstleister nennen), Entscheidung, ob `quantquiz.vercel.app` zum Release auf die neue Domain weiterleitet. Erledigt: Migrationen, Redirect-URLs, Passwortlänge, Pause-Strategie, Domain, SMTP, Confirm email.
 
 ## Offene externe Blocker
 
-SMTP (eigene Domain?) · Bundle-ID und Marke · Codemagic-Konto und App-Store-Connect-Integration · Google-Play-Konto (25 $) und geschlossener Test · Datenschutzerklärung für die App · echte Testgeräte.
+Reset-Mail live testen (nach Release-Deploy) · Bundle-ID und Marke · Codemagic-Konto und App-Store-Connect-Integration · Google-Play-Konto (25 $) und geschlossener Test · Datenschutzerklärung für die App · echte Testgeräte.
 
 ## Hinweise für den nächsten Agenten
 

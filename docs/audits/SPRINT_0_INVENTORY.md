@@ -53,7 +53,7 @@ Schwere: Critical / High / Medium / Low. Status: offen · ✔ erledigt (Commit) 
 | B-08 | Kein Lint, kein Typecheck | Medium | WP0.2 | ✔ `d201cdc` |
 | B-09 | Supabase-Projekt pausiert | Blocker | WP3.2 | reaktiviert 2026-12-03 (D-024); Keep-alive alle 3 Tage (D-026); Risiko bleibt, falls GitHub den Workflow abschaltet |
 | B-10 | Keine Kontolöschung in der App (Store-Pflicht: Apple 5.1.1(v), Google Play) | High | WP3.3 | ✔ `29b6dab` (S-50–S-52, A-01–A-04; live seit 2026-12-03, Live-Probe T30–T33; Löschen über die echte App-Oberfläche NOT RUN) |
-| B-11 | SMTP und Redirect-URLs für Auth-Mails nicht konfiguriert (Supabase-Standard-SMTP stellt nur an Team-Adressen zu) | Blocker | WP3.7 | extern; Checkliste in `docs/RELEASE_CHECKLIST.md` §3 (Auth-Konfiguration per MCP nicht lesbar: NOT RUN) |
+| B-11 | SMTP und Redirect-URLs für Auth-Mails nicht konfiguriert (Supabase-Standard-SMTP stellt nur an Team-Adressen zu) | Blocker | WP3.7 | ✔ 2026-12-03: eigene Domain, Resend-SMTP, Confirm email an, Bestätigungsmail live getestet (D-030); Reset-Mail live nach Release-Deploy |
 | B-12 | Aufgaben liegen im Client; ein Skript kann bis zur Plausibilitätsgrenze punkten | Low | WP3.6 (dokumentieren) | akzeptiert, dokumentiert (`docs/ARCHITECTURE.md` §4) |
 | B-13 | Zen hat kein sichtbares „Finish“ | Low | WP2.2 | ✔ `f943cce` (L-04, L-05) |
 | B-14 | Community in der App ohne Pool und Freigabeprozess | Medium | WP2.5 (E4: ausblenden) | offen |
