@@ -15,7 +15,7 @@ Jeder Punkt hat einen Beleg: automatischer Test (Datei/Name) oder manuelle Prüf
 | Flows | V-01 Sprint als Gast, V-02a–g Teilen, V-03a–f Bot-Duell, V-06 Origins, AK-05.4 CDN aus | `e2e.test.js` |
 | Layout | kein horizontales Scrollen bei 320×568, 360×640, 390×844, 768×1024; Screenshots | `layout.test.js` |
 | Design | Tokens nur in `:root`, alle benutzten Tokens definiert, keine Aliase, Hover nur bei `(hover: hover)`, Kontraste AA, Schriften, Manifest-Farben | `tokens.test.js`, `contrast.test.js` |
-| Feedback | Combo-Anzeige, max. 3 Score-Pops, Pop nicht über der Uhr, keine Layout-Sprünge, Konfetti-Farben, V-04 Reduced Motion, Auflösung bleibt lesbar, Duell-Zähler, ohne `navigator.vibrate` | `feedback.test.js` |
+| Feedback | Combo-Anzeige, max. 3 Score-Pops, Pop über keinem HUD-Text/Aufgabe/Reiter und im Bild (3 Größen), Sound aus = kein Ton (AK-02.5), Fehlerzeile einzeilig bei 320 px, keine Layout-Sprünge, Konfetti-Farben, V-04 Reduced Motion, Auflösung bleibt lesbar, Duell-Zähler, ohne `navigator.vibrate` | `feedback.test.js` |
 | Share-Karte | alle Modi 1080×1350, Farben aus Tokens, kein Text über dem Rand, keine Überlappung | `share-card.test.js` |
 | Icons | Namen/Größen, Palette, Maskable-Sicherheitszone, OG-Bild | `icons.test.js` |
 | Numpad | Tasten, ≥ 44 px und sichtbar bei 4 Handygrößen, Tippen/Löschen/Clear, Fokus, keine OS-Tastatur, Duell, Maus ohne Pad | `numpad.test.js` |

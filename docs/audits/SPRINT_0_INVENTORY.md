@@ -91,6 +91,9 @@ Schwere: Critical / High / Medium / Low. Status: offen · ✔ erledigt (Commit) 
 | B-46 | Numpad und Fußleiste auf Handys bis 600 px Höhe nur 40 px hoch (unter 44 px) | Low | WP4.5 | ✔ `1e1cd9b` (auf altem Code rot) |
 | B-47 | Während eine Runde ihre Aufgaben vom Server lädt (bis 8 s), stand die Aufgabe der Vorrunde auf der Karte | Low | WP4.6 | ✔ `b0232a2` (L-46, auf altem Code rot) |
 | B-48 | Abmelden ohne Ladezustand, doppelt drückbar (Hinweis aus dem Sprint-3-Review) | Low | WP4.6 | ✔ `b0232a2` (A-26) |
+| B-49 | Review Sprint 4 (Muss): Die stehende Auflösung „✗ Wrong, it's N“ stand unter der nächsten Aufgabe und las sich wie deren Lösung | Medium | WP4.6 | ✔ `801253d` (nennt jetzt die Aufgabe: „✗ Wrong, it's 396 (18 × 22)“; auf altem Code rot) |
+| B-50 | Review Sprint 4 (Soll): Score-Pop lag auf dem Label „Score“ und stieg auf kleinen Handys aus dem Bild | Low | WP4.6 | ✔ `801253d` (Pop an der linken Kartenkante; Test prüft jedes sichtbare Bild bei 3 Größen; auf altem Code rot) |
+| B-51 | Review Sprint 4 (Hinweis): Tippen während „Loading problems…“ löschte den Hinweis; der Combo-Reiter der Vorrunde blieb beim Laden stehen | Low | WP4.6 | ✔ `801253d` (L-46, auf altem Code rot) |
 
 ## Mobile-Architektur: Vergleich (Kurzfassung)
 

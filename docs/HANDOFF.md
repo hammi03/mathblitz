@@ -2,7 +2,7 @@
 
 **Zuletzt aktualisiert:** 2026-12-03 · **Sprints 0–3 abgeschlossen, Sprint 4 technisch fertig**: 🛑 wartet auf die visuelle Owner-Abnahme (E8). Sprint 5 erst nach Freigabe. Branch `release/1.0`.
 
-Verbindlich: `AGENTS.md`, `MASTER_PROMPT.md`, `docs/PRODUCT_SPEC.md`, `ROADMAP.md`, `docs/DECISIONS.md`. Befunde: `docs/audits/SPRINT_0_INVENTORY.md` (B-01–B-48 mit Status). Testabdeckung pro Modus: `docs/QA_CHECKLIST.md` A.1, Sicherheit und Backend nach Testebene: A.2.
+Verbindlich: `AGENTS.md`, `MASTER_PROMPT.md`, `docs/PRODUCT_SPEC.md`, `ROADMAP.md`, `docs/DECISIONS.md`. Befunde: `docs/audits/SPRINT_0_INVENTORY.md` (B-01–B-51 mit Status). Testabdeckung pro Modus: `docs/QA_CHECKLIST.md` A.1, Sicherheit und Backend nach Testebene: A.2.
 
 ## Aktueller Stand
 
@@ -11,7 +11,7 @@ Verbindlich: `AGENTS.md`, `MASTER_PROMPT.md`, `docs/PRODUCT_SPEC.md`, `ROADMAP.m
 | 0 ✅ | `d9c229c`, `d201cdc`, `efa8f9a` | Notizen gesichert, Tooling (`npm run check`), Projektdokumente, `.vercelignore` |
 | 1 ✅ | `1f200c6`, `423cdd0`, `8ef081d`, `5aab193` | Mathe-Engine `js/questions.js` mit Invarianten- und Paritätstests; gewertete Runden ohne Pause (B-02) |
 | 2 ✅ | `38b6432`, `03125f6`, `4d67156`, `1ebf9f5`, `f943cce`, `a1a8b68`, `a0628bc`, `cf58c9e`, `dcde076` | Lifecycle-Matrix, robuster Speicher, Zen-Finish, Hintergrund-Pause, Community-Flag, Regelzeilen |
-| 4 🛑 | `2d3e20d`, `2fc159c`, `290d362`, `1e1cd9b`, `385b95e`, `b0232a2`, Doku-Commit | Combo-Reiter, max. 3 Score-Pops, Reduced Motion V-04, Share-Karte auf Tokens, Icons/OG neu, `--shadow-pop` und Aliase, Numpad mit Clear und 44 px, Abnahme-Funde (Auflösung lesbar, Pop über der Uhr, Hover auf Touch, Duell-Zähler, Ladezustand, Abmelden) |
+| 4 🛑 | `2d3e20d`, `2fc159c`, `290d362`, `1e1cd9b`, `385b95e`, `b0232a2`, `dc2f14b` (Doku), `801253d` (Review-Fixes) | Combo-Reiter, max. 3 Score-Pops, Reduced Motion V-04, Share-Karte auf Tokens, Icons/OG neu, `--shadow-pop` und Aliase, Numpad mit Clear und 44 px, Abnahme-Funde (Auflösung lesbar, Pop über der Uhr, Hover auf Touch, Duell-Zähler, Ladezustand, Abmelden) |
 | 3 ✅ | `7a98438`, `1f6e693`, `29b6dab`, `e468cb6`, `5b746d9`, `3b1f9e8`, `d8975c6`, `916b09a`, Review-Fix-Commit | PGlite-SQL-Tests; Gast-Daily = Server-Set (WP2.4); Kontolöschung; Namensfilter und Melden; UTC-Tagesziel; Auth-Fehler, Timeouts, Abmelden offline; Rechte-Inventar |
 
 - **Produktion:** Web `a397a72` auf Vercel (unverändert). Supabase `luigbtlwavsdlzdbtbot` am 2026-12-03 kostenfrei reaktiviert, ACTIVE_HEALTHY. **Die drei Migrationen sind live** (D-025), Live-Sicherheitsproben T00–T33 grün und zurückgerollt. Keep-alive-Workflow auf `main` (`acb4a22`, D-026), einziger Push bisher; kein Vercel-Build dafür. Eigene Domain: Produktion zusätzlich unter **https://www.getquantquiz.com** (D-029); Auth-Mails über Resend von `noreply@getquantquiz.com`, live getestet (D-030).
@@ -19,8 +19,9 @@ Verbindlich: `AGENTS.md`, `MASTER_PROMPT.md`, `docs/PRODUCT_SPEC.md`, `ROADMAP.m
 
 ## Teststand (2026-12-03, Sprint-4-Abschluss)
 
-`cd tests && npm run check`, tatsächlich ausgeführt: `lint` 0 · `typecheck` 0 · `test` **209/209** bestanden, 0 übersprungen (Sprint 3: 177).
-- Neu: `feedback.test.js`, `share-card.test.js`, `icons.test.js`, `numpad.test.js`, Token-Tests (WP4.4, Hover), L-46, A-26. Jeder gefundene Fehler (B-16, B-27, B-41–B-48) hatte zuerst einen roten Test.
+`cd tests && npm run check`, tatsächlich ausgeführt: `lint` 0 · `typecheck` 0 · `test` **212/212** bestanden, 0 übersprungen (Sprint 3: 177).
+- Neu: `feedback.test.js`, `share-card.test.js`, `icons.test.js`, `numpad.test.js`, Token-Tests (WP4.4, Hover), L-46, A-26. Jeder gefundene Fehler (B-16, B-27, B-41–B-51) hatte zuerst einen roten Test.
+- Unabhängige Prüfung: `spec-reviewer` über `3fbece1..b0232a2`: 1 Muss (B-49), 2 Soll (B-50, AK-02.5-Test), Hinweise (B-51); alle in `801253d` behoben. Offen als Hinweise: Share-Karten-Test prüft nur die Hintergrundfarbe; AK-02.4 misst nicht im Handy-Layout; `.rankup-ring` bei Reduced Motion statisch sichtbar (gewollt akzeptiert).
 - Abnahme-Set: `cd tests && node acceptance-shots.js` → 22 Screens je 390×844 und 360×640 in `tests/screenshots/acceptance/` (gitignored); private Galerie für den Owner auf claude.ai. Icons neu erzeugen: `node make-icons.js` (danach `icons.test.js`).
 - **NOT RUN:** echte Geräte (Haptik iOS, Numpad in der WebView, Safe Areas), Screenreader. Kommt in Sprint 5/6.
 

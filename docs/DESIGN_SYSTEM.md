@@ -42,8 +42,8 @@ Es gibt keine Alias-Tokens mehr (Sprint 4). JS setzt Farben nur über Rollen-Tok
 
 ## Feedback
 
-- Richtig: Leuchtring um die Karte, Score-Pop mit Combo-Faktor über der Punktzahl (höchstens 3 gleichzeitig, nie über der Uhr), Ton, Haptik.
-- Falsch: Shake der Eingabe, Auflösung „✗ Wrong, it's N“; die Zeile bleibt stehen, bis die nächste Antwort getippt wird (D-032). Ton, Haptik. Die Bedeutung steckt nie nur in der Farbe.
+- Richtig: Leuchtring um die Karte, Score-Pop mit Combo-Faktor an der oberen linken Kartenkante, Gegenstück zum Combo-Reiter (höchstens 3 gleichzeitig, verdeckt keine HUD-Zahl und keine Aufgabe), Ton, Haptik.
+- Falsch: Shake der Eingabe, Auflösung „✗ Wrong, it's N (a × b)“ mit der Aufgabe, zu der sie gehört; die Zeile bleibt stehen, bis die nächste Antwort getippt wird (D-032). Ton, Haptik. Die Bedeutung steckt nie nur in der Farbe.
 - Combo: Reiter an der Kartenkante mit Multiplikator und drei Punkten bis zur nächsten Stufe; ab ×2 in `--hit`.
 - Laden: Wartet eine Runde auf ihre Aufgaben, zeigt die Karte „…“ und „Loading problems…“ (`aria-busy`).
 - Haptik nur über `Sound.vibrate`, das in der App auf die native Haptik geht (Sprint 5).
