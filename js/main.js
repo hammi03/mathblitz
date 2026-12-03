@@ -279,8 +279,16 @@ const App = (() => {
         });
         document.getElementById('sign-in-menu-btn').addEventListener('click', openAuthModal);
         document.getElementById('forgot-btn').addEventListener('click', () => openForgotPassword());
-        document.getElementById('sign-out-btn').addEventListener('click', async () => {
-            await DB.signOut();
+        const signOutBtn = document.getElementById('sign-out-btn');
+        signOutBtn.addEventListener('click', async () => {
+            signOutBtn.disabled    = true;
+            signOutBtn.textContent = 'Signing out…';
+            try {
+                await DB.signOut();   // signs out on this device even without an answer (B-34)
+            } finally {
+                signOutBtn.disabled    = false;
+                signOutBtn.textContent = 'Sign out';
+            }
         });
     }
 
@@ -756,8 +764,10 @@ const App = (() => {
         UI.showScreen('game');
         await runCountdown();
 
-        // Questions are fetched after the countdown so the server clock starts with the game
+        // Questions are fetched after the countdown so the server clock starts with the game.
+        // Until they are here the card says so (no problem from the last round on screen).
         const gameSettings = { ...settings };
+        UI.showLoading();
         try {
             if (settings.mode === 'daily' && !currentUser) {
                 // Guests play the same set as everyone (E6). Without the server they play

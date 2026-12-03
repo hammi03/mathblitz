@@ -642,3 +642,27 @@ test('L-24 WP2.6 the bot duel shows its rules before it starts', async () => {
     assert.match(await text(page, '#duel-rules'), /60 seconds/);
     await context.close();
 });
+
+test('L-46 WP4.6 while a round waits for its problems the screen says so, not the last round\'s problem', async () => {
+    let starts = 0;
+    const { page, context } = await open({ signed: { rpc: {
+        start_game: () => (++starts === 1 ? { session_id: 's1', questions: PROBLEMS(10) } : hangRpc()),
+        submit_game: () => RANKED_OK,
+    } } });
+    await choose(page, 'sprint');
+    await startRound(page);
+    for (let i = 0; i < 10; i++) await answer(page);
+    await page.waitForSelector('#screen-results.active');
+    await page.click('#menu-btn');
+
+    await page.click('#start-btn');
+    await page.clock.runFor(3500);                                    // countdown over, server silent
+    assert.doesNotMatch(await text(page, '#question-display'), /×/, 'a stale problem is on screen');
+    assert.equal(await page.getAttribute('#question-card', 'aria-busy'), 'true');
+    assert.match(await text(page, '#feedback'), /Loading/);
+    await page.clock.runFor(8500);                                    // timeout: practice problems
+    await page.waitForFunction(() => /×/.test(document.getElementById('question-display').textContent));
+    assert.equal(await page.getAttribute('#question-card', 'aria-busy'), 'false');
+    assert.doesNotMatch(await text(page, '#feedback'), /Loading/);
+    await context.close();
+});

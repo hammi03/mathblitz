@@ -186,3 +186,15 @@ for (const [id, label, logout] of [['A-24', 'the server fails', () => failRpc(50
         await context.close();
     });
 }
+
+test('A-26 WP4.6 sign-out shows that it is working and cannot be pressed twice', async () => {
+    const { page, context } = await open({ clock: true, signed: { auth: { logout: hangRpc } } });
+    await page.click('#sign-out-btn');
+    assert.equal(await page.textContent('#sign-out-btn'), 'Signing out…');
+    assert.equal(await page.isDisabled('#sign-out-btn'), true);
+    await page.clock.runFor(9000);
+    await page.waitForSelector('#user-guest:not(.hidden)');
+    assert.equal(await page.textContent('#sign-out-btn'), 'Sign out');
+    assert.equal(await page.isDisabled('#sign-out-btn'), false);
+    await context.close();
+});

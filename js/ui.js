@@ -231,7 +231,17 @@ const UI = (() => {
 
     // ── Question ──────────────────────────────────────────────────────────────
 
+    // While a round waits for its problems from the server
+    function showLoading() {
+        document.getElementById('question-card').setAttribute('aria-busy', 'true');
+        document.getElementById('question-display').textContent = '…';
+        const fb = document.getElementById('feedback');
+        fb.textContent = 'Loading problems…';
+        fb.className   = 'feedback';
+    }
+
     function showQuestion(question) {
+        document.getElementById('question-card').setAttribute('aria-busy', 'false');
         document.getElementById('question-display').textContent = question.display;
         const input = document.getElementById('answer-input');
         input.value = '';
@@ -567,6 +577,7 @@ const UI = (() => {
         updateTimer,
         updateSprintProgress,
         updateZenTimer,
+        showLoading,
         showQuestion,
         showFeedback,
         clearFeedback,
