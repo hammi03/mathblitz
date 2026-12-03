@@ -660,11 +660,11 @@ input::placeholder { color: var(--muted); opacity: 1; }
 .score-pop {
     position: fixed;
     font-family: var(--font-num);
-    font-size: 1.05rem;
+    font-size: 0.95rem;
     line-height: 1;
     color: var(--hit);
     background: var(--bg);
-    padding: 0.15rem 0.45rem;
+    padding: 0.1rem 0.45rem;
     border-radius: var(--r-sm);
     pointer-events: none;
     z-index: 50;
@@ -677,7 +677,7 @@ input::placeholder { color: var(--muted); opacity: 1; }
     0%   { opacity: 0; transform: translateY(-50%) scale(0.9); }
     20%  { opacity: 1; transform: translateY(-50%) scale(1); }
     70%  { opacity: 1; transform: translateY(-50%) scale(1); }
-    100% { opacity: 0; transform: translateY(calc(-50% - 4px)) scale(1); }
+    100% { opacity: 0; transform: translateY(-50%) scale(1); }
 }
 
 /* ── Results ── */

@@ -328,9 +328,12 @@ const UI = (() => {
 
         // Sits on the card's top edge at the left, the twin of the combo tab on the right:
         // the strip between progress bar and problem is free on every phone size
+        // (centred in that strip, so it touches neither the bar nor the problem)
         const rect = document.getElementById('question-card').getBoundingClientRect();
+        const bar  = document.querySelector('#screen-game .progress-bar').getBoundingClientRect();
+        const q    = document.getElementById('question-display').getBoundingClientRect();
         el.style.left = `${rect.left + 16}px`;
-        el.style.top  = `${rect.top}px`;
+        el.style.top  = `${(bar.bottom + q.top) / 2}px`;
 
         document.body.appendChild(el);
         el.addEventListener('animationend', () => el.remove());

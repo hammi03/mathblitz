@@ -94,6 +94,7 @@ Schwere: Critical / High / Medium / Low. Status: offen · ✔ erledigt (Commit) 
 | B-49 | Review Sprint 4 (Muss): Die stehende Auflösung „✗ Wrong, it's N“ stand unter der nächsten Aufgabe und las sich wie deren Lösung | Medium | WP4.6 | ✔ `801253d` (nennt jetzt die Aufgabe: „✗ Wrong, it's 396 (18 × 22)“; auf altem Code rot) |
 | B-50 | Review Sprint 4 (Soll): Score-Pop lag auf dem Label „Score“ und stieg auf kleinen Handys aus dem Bild | Low | WP4.6 | ✔ `801253d` (Pop an der linken Kartenkante; Test prüft jedes sichtbare Bild bei 3 Größen; auf altem Code rot) |
 | B-51 | Review Sprint 4 (Hinweis): Tippen während „Loading problems…“ löschte den Hinweis; der Combo-Reiter der Vorrunde blieb beim Laden stehen | Low | WP4.6 | ✔ `801253d` (L-46, auf altem Code rot) |
+| B-52 | Nachprüfung Review: Score-Pop verdeckte auf 320/360 px das linke Ende der Fortschrittsleiste (bis 5 px) | Low | WP4.6 | ✔ Folge-Commit (Pop mittig zwischen Leiste und Aufgabe, ohne Aufstieg; Test um die Leiste erweitert, auf altem Code rot) |
 
 ## Mobile-Architektur: Vergleich (Kurzfassung)
 

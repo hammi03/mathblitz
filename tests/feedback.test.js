@@ -171,7 +171,7 @@ test('AK-02.2 a wrong answer stays readable: "Wrong, it\'s N" stays until the ne
 // Review B-49: the pop sat on the "Score" label and rose off the top of small phones.
 // Every frame while it is visible: no HUD text, no problem, no combo tab under it, and on screen.
 for (const [w, h] of [[320, 568], [360, 640], [390, 844]]) {
-    test(`F-02 at ${w}x${h} the score pop covers no HUD text, not the problem or the combo tab, and stays on screen`, async () => {
+    test(`F-02 at ${w}x${h} the score pop covers no HUD text, not the progress bar, the problem or the combo tab, and stays on screen`, async () => {
         const { page, context } = await fresh({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true });
         await startRound(page);
         const hits = await page.evaluate(() => {
@@ -182,7 +182,7 @@ for (const [w, h] of [[320, 568], [360, 640], [390, 844]]) {
             const anim = pop.getAnimations()[0];
             anim.pause();
             const dur = anim.effect.getComputedTiming().duration;
-            const others = [...document.querySelectorAll('#screen-game .hud-label, #screen-game .hud-value, #question-display, #combo.on')];
+            const others = [...document.querySelectorAll('#screen-game .hud-label, #screen-game .hud-value, #screen-game .progress-bar, #question-display, #combo.on')];
             const overlap = (r, s) => r.left < s.right && s.left < r.right && r.top < s.bottom && s.top < r.bottom;
             const found = [];
             for (let f = 0; f <= 1; f += 0.1) {

@@ -2,7 +2,7 @@
 
 **Zuletzt aktualisiert:** 2026-12-03 · **Sprints 0–3 abgeschlossen, Sprint 4 technisch fertig**: 🛑 wartet auf die visuelle Owner-Abnahme (E8). Sprint 5 erst nach Freigabe. Branch `release/1.0`.
 
-Verbindlich: `AGENTS.md`, `MASTER_PROMPT.md`, `docs/PRODUCT_SPEC.md`, `ROADMAP.md`, `docs/DECISIONS.md`. Befunde: `docs/audits/SPRINT_0_INVENTORY.md` (B-01–B-51 mit Status). Testabdeckung pro Modus: `docs/QA_CHECKLIST.md` A.1, Sicherheit und Backend nach Testebene: A.2.
+Verbindlich: `AGENTS.md`, `MASTER_PROMPT.md`, `docs/PRODUCT_SPEC.md`, `ROADMAP.md`, `docs/DECISIONS.md`. Befunde: `docs/audits/SPRINT_0_INVENTORY.md` (B-01–B-52 mit Status). Testabdeckung pro Modus: `docs/QA_CHECKLIST.md` A.1, Sicherheit und Backend nach Testebene: A.2.
 
 ## Aktueller Stand
 
@@ -20,8 +20,8 @@ Verbindlich: `AGENTS.md`, `MASTER_PROMPT.md`, `docs/PRODUCT_SPEC.md`, `ROADMAP.m
 ## Teststand (2026-12-03, Sprint-4-Abschluss)
 
 `cd tests && npm run check`, tatsächlich ausgeführt: `lint` 0 · `typecheck` 0 · `test` **212/212** bestanden, 0 übersprungen (Sprint 3: 177).
-- Neu: `feedback.test.js`, `share-card.test.js`, `icons.test.js`, `numpad.test.js`, Token-Tests (WP4.4, Hover), L-46, A-26. Jeder gefundene Fehler (B-16, B-27, B-41–B-51) hatte zuerst einen roten Test.
-- Unabhängige Prüfung: `spec-reviewer` über `3fbece1..b0232a2`: 1 Muss (B-49), 2 Soll (B-50, AK-02.5-Test), Hinweise (B-51); alle in `801253d` behoben. Offen als Hinweise: Share-Karten-Test prüft nur die Hintergrundfarbe; AK-02.4 misst nicht im Handy-Layout; `.rankup-ring` bei Reduced Motion statisch sichtbar (gewollt akzeptiert).
+- Neu: `feedback.test.js`, `share-card.test.js`, `icons.test.js`, `numpad.test.js`, Token-Tests (WP4.4, Hover), L-46, A-26. Jeder gefundene Fehler (B-16, B-27, B-41–B-52) hatte zuerst einen roten Test.
+- Unabhängige Prüfung: `spec-reviewer` über `3fbece1..b0232a2`: 1 Muss (B-49), 2 Soll (B-50, AK-02.5-Test), Hinweise (B-51); alle in `801253d` behoben; Nachprüfung bestätigt (212/212), ein neuer Hinweis (B-52) im Folge-Commit behoben. Offen als Hinweise: Share-Karten-Test prüft nur die Hintergrundfarbe; AK-02.4 misst nicht im Handy-Layout; `.rankup-ring` bei Reduced Motion statisch sichtbar (gewollt akzeptiert).
 - Abnahme-Set: `cd tests && node acceptance-shots.js` → 22 Screens je 390×844 und 360×640 in `tests/screenshots/acceptance/` (gitignored); private Galerie für den Owner auf claude.ai. Icons neu erzeugen: `node make-icons.js` (danach `icons.test.js`).
 - **NOT RUN:** echte Geräte (Haptik iOS, Numpad in der WebView, Safe Areas), Screenreader. Kommt in Sprint 5/6.
 
