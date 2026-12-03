@@ -7,7 +7,7 @@
 // runs as a guest instead of failing on load and leaving DB undefined.
 const SUPABASE_CONFIGURED =
     typeof SUPABASE_URL !== 'undefined' &&
-    SUPABASE_URL !== 'YOUR_PROJECT_URL' &&
+    /** @type {string} */ (SUPABASE_URL) !== 'YOUR_PROJECT_URL' &&
     typeof window.supabase?.createClient === 'function';
 
 // Read before the client starts: it handles and then clears the link's

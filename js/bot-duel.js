@@ -30,6 +30,7 @@ const BotDuel = (() => {
 
     let room     = null;
     let timers   = [];
+    /** @type {(event: string, data?: any) => void} */
     let dispatch = () => {};
 
     // ── Helpers ───────────────────────────────────────────────────────────────
