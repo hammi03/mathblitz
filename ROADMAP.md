@@ -15,17 +15,17 @@ Status: ✅ erledigt · 🔄 in Arbeit · ⏳ offen · ⛔ blockiert (extern) ·
 | WP0.3 | Dokumente: `AGENTS.md`, `MASTER_PROMPT.md`, `ROADMAP.md` und in `docs/`: PRODUCT_SPEC, ARCHITECTURE, DESIGN_SYSTEM, DECISIONS, HANDOFF, QA/RELEASE_CHECKLIST, audits | Ist-Stand belegt, keine Duplikate | ✅ |
 | WP0.4 | `.vercelignore` für Repo-Interna (B-21) | Web-Dateien weiter ausgeliefert (manuelle Prüfung der Liste) | ✅ |
 
-## Sprint 1 – Mathe-Engine ⏳
+## Sprint 1 – Mathe-Engine ✅ (`1f200c6`, `423cdd0`)
 
 Ziel: eine nachweislich korrekte, einheitliche Multiplikations-Engine und faire gewertete Sessions.
 
 | WP | Inhalt | AK |
 |---|---|---|
-| WP1.1 | Gemeinsames Modul `js/questions.js` (Bereiche, Generator, Seed-RNG, Antwort-Parser); `game.js`, `daily.js` und `bot-duel.js` nutzen es; Kommentare korrigiert (B-01, B-05) | Keine eigene Generator-Kopie mehr im Client; `tests/game.test.js` grün; sw.js aktualisiert |
-| WP1.2 | Paritätstest Client ↔ `server/duel.js` ↔ SQL `_gen_questions` (B-01) | Test schlägt fehl, wenn ein Bereich abweicht (per Mutationsprobe gezeigt) |
-| WP1.3 | Antwort-Parser: nur Ziffern, leer → ignoriert, Überlauf → falsch | Unit-Tests für `"12"`, `"012"`, `" 12 "`, `"12a"`, `""`, `"99999999999"` |
-| WP1.4 | Invarianten-Tests über alle Stufen (Bereich, Ausschluss, `answer === a*b`, safe integer, Daily deterministisch pro Datum, Verteilung mixed 40/40/20 in Toleranz); Punkte-Parität JS ↔ SQL-Formel; B-23 | ≥ 10 000 Aufgaben pro Stufe geprüft; feste Seeds, reproduzierbar |
-| WP1.5 | Gewertete Sessions: keine Pause der Uhr, der Verlassen-Dialog sagt das; Training bleibt pausierbar (B-02, E12) | Regressionstest: gewertete Runde mit offenem Dialog → Uhr läuft weiter; Trainingsrunde → Uhr steht |
+| WP1.1 | Gemeinsames Modul `js/questions.js` (Bereiche, Generator, Seed-RNG, Antwort-Parser); `game.js`, `daily.js` und `bot-duel.js` nutzen es; Kommentare korrigiert (B-01, B-05) | Keine eigene Generator-Kopie mehr im Client; `tests/game.test.js` grün; sw.js aktualisiert · ✅ `1f200c6` |
+| WP1.2 | Paritätstest Client ↔ `server/duel.js` ↔ SQL `_gen_questions` (B-01) | Test schlägt fehl, wenn ein Bereich abweicht (per Mutationsprobe gezeigt) · ✅ `1f200c6` (3 Mutationen, alle erkannt) |
+| WP1.3 | Antwort-Parser: nur Ziffern, leer → ignoriert, Überlauf → falsch | Unit-Tests für `"12"`, `"012"`, `" 12 "`, `"12a"`, `""`, `"99999999999"` · ✅ `1f200c6` |
+| WP1.4 | Invarianten-Tests über alle Stufen (Bereich, Ausschluss, `answer === a*b`, safe integer, Daily deterministisch pro Datum, Verteilung mixed 40/40/20 in Toleranz); Punkte-Parität JS ↔ SQL-Formel; B-23 | ≥ 10 000 Aufgaben pro Stufe geprüft; feste Seeds, reproduzierbar · ✅ `1f200c6` (20 000 pro Stufe) |
+| WP1.5 | Gewertete Sessions: keine Pause der Uhr, der Verlassen-Dialog sagt das; Training bleibt pausierbar (B-02, E12) | Regressionstest: gewertete Runde mit offenem Dialog → Uhr läuft weiter; Trainingsrunde → Uhr steht · ✅ `423cdd0` |
 
 ## Sprint 2 – Spielmodi und Lifecycle ⏳
 
@@ -34,7 +34,7 @@ Ziel: eine nachweislich korrekte, einheitliche Multiplikations-Engine und faire 
 | WP2.1 | Lifecycle-Matrix-Tests pro Modus (Start, Antworten, Abbruch, Neustart, Ende, Ergebnis), robuste `localStorage`-Zugriffe (B-26) | Jeder 1.0-Modus besteht die Matrix; voller Speicher bricht kein Ergebnis |
 | WP2.2 | Zen: sichtbares „Finish“ (B-13) | Zen endet per Button mit Ergebnis |
 | WP2.3 | Trainingsrunden pausieren bei Tab-/App-Hintergrund (B-06) | Test mit `visibilitychange` |
-| WP2.4 | Daily nach E6: Gast lädt das Server-Set (öffentliche RPC aus WP3.1); offline als „Practice daily“ gekennzeichnet (B-03) | Kein Vergleich unterschiedlicher Sets im UI oder Share-Text |
+| WP2.4 | Daily nach E6: Gast lädt das Server-Set (öffentliche RPC aus WP3.1); offline als „Practice daily“ gekennzeichnet (B-03). **Wird zusammen mit WP3.1 umgesetzt** (braucht die RPC). | Kein Vergleich unterschiedlicher Sets im UI oder Share-Text |
 | WP2.5 | Community in der App ausblenden (Flag, E4) | Flag aus → kein Community-Einstieg; Web unverändert |
 | WP2.6 | Kurze Regelzeile pro Modus | Regeln sichtbar vor dem Start |
 
@@ -58,7 +58,7 @@ Ziel: eine nachweislich korrekte, einheitliche Multiplikations-Engine und faire 
 | WP4.2 | Share-Karte F-03 auf Tokens | AK-03.1–03.4 |
 | WP4.3 | Icons, OG-Bild F-06 | AK-06.1–06.3 |
 | WP4.4 | `--shadow-pop` reparieren, Alias-Tokens abbauen (B-16, B-25) | Token-Test grün; Schatten sichtbar |
-| WP4.5 | Numpad-Qualität, Zahleneingabe in der App ohne OS-Tastatur | Touch-Ziele ≥ 44 px; kein Layout-Sprung |
+| WP4.5 | Numpad-Qualität (u. a. Minus-Taste, B-27), Zahleneingabe in der App ohne OS-Tastatur | Touch-Ziele ≥ 44 px; kein Layout-Sprung |
 | WP4.6 | Screenshot-Set und **visuelle Owner-Abnahme (E8)** | 🛑 Freigabe des Owners |
 
 ## Sprint 5 – Capacitor und native Integration ⏳ 🛑

@@ -43,11 +43,11 @@ Schwere: Critical / High / Medium / Low. Status: offen · ✔ erledigt (Commit) 
 
 | ID | Befund | Schwere | Arbeitspaket | Status |
 |---|---|---|---|---|
-| B-01 | Aufgabengenerator 5-fach dupliziert (`game.js`, `daily.js`, `bot-duel.js`, `server/duel.js`, SQL), kein Paritätstest | Medium | WP1.1, WP1.2 | offen |
-| B-02 | **Verdacht:** Pause (Verlassen-Dialog) in gewerteter Classic-Runde > ~7 s → Server lehnt ab (`elapsed > time_limit + 10`). In Sprint/Daily fließt die Pausenzeit in die Server-Zeit. | High | WP1.5 | offen |
+| B-01 | Aufgabengenerator 5-fach dupliziert (`game.js`, `daily.js`, `bot-duel.js`, `server/duel.js`, SQL), kein Paritätstest | Medium | WP1.1, WP1.2 | ✔ `1f200c6` |
+| B-02 | **Verdacht:** Pause (Verlassen-Dialog) in gewerteter Classic-Runde > ~7 s → Server lehnt ab (`elapsed > time_limit + 10`). In Sprint/Daily fließt die Pausenzeit in die Server-Zeit. **Bestätigt** (Browser-Test war auf dem alten Code rot). | High | WP1.5 | ✔ `423cdd0` |
 | B-03 | Gast-Daily-Set ≠ Konto-Daily-Set; „Beat me“-Vergleich irreführend | Medium | WP2.4, WP3.1 | offen |
 | B-04 | Streaks mischen UTC (Daily/Server) und lokales Datum (Tagesziel/Spiel-Streak) | Medium | WP3.4 | offen |
-| B-05 | Kommentare zur Schwierigkeit in `js/game.js` widersprechen den Werten | Low | WP1.1 | offen |
+| B-05 | Kommentare zur Schwierigkeit in `js/game.js` widersprechen den Werten | Low | WP1.1 | ✔ `1f200c6` |
 | B-06 | Keine Pause bei Tab- oder App-Hintergrund (`visibilitychange` fehlt) | Medium | WP2.3, WP5.3 | offen |
 | B-07 | `npm test` auf Node 22 kaputt | Medium | WP0.2 | ✔ `d201cdc` |
 | B-08 | Kein Lint, kein Typecheck | Medium | WP0.2 | ✔ `d201cdc` |
@@ -65,10 +65,12 @@ Schwere: Critical / High / Medium / Low. Status: offen · ✔ erledigt (Commit) 
 | B-20 | Impressum und Datenschutz sind auf das Web ausgerichtet (Vercel Analytics, jsDelivr) | Medium | WP6.3 | offen |
 | B-21 | Vercel liefert Repo-Interna mit aus (Docs, Tests, Server, SQL) | Low | WP0.4 | offen |
 | B-22 | Benutzernamen sind nutzergenerierte Inhalte ohne Filter oder Meldeweg (Apple 1.2) | Medium | WP3.5 | offen |
-| B-23 | Gewertete Classic-Runde: mehr als 150 Antworten → lokale Ersatzfragen → Server lehnt ab | Low | WP1.4 (Test) | offen |
+| B-23 | Gewertete Classic-Runde: mehr als 150 Antworten → lokale Ersatzfragen → Server lehnt ab | – | WP1.4 (Test) | ✔ kein Defekt: `submit_game` akzeptiert höchstens 90 richtige Antworten als plausibel, 150 Aufgaben reichen (Test `1f200c6`) |
 | B-24 | Vercel Analytics funktioniert in der App nicht (`/_vercel/insights`) | Low | WP5.2 | offen |
 | B-25 | `flashLevelUp` und `setSaveStatus` nutzen Alias-Tokens per Inline-Style | Low | WP4.4 | offen |
 | B-26 | `saveGameHistory` (`js/main.js:56`) ruft `localStorage` ohne try/catch auf. Bei vollem Speicher oder gesperrtem Storage bricht `finishGame` ab, bevor das Ergebnis erscheint. | Medium | WP2.1 | offen |
+| B-27 | Das Numpad hat eine Minus-Taste, obwohl jedes Ergebnis positiv ist; ein Minus macht jede Antwort falsch | Low | WP4.5 (Design, Owner-Abnahme E8) | offen |
+| B-28 | Antwort-Parser: `parseInt` hätte `"12abc"` als 12 gewertet. **Nicht erreichbar**, weil `ui.js` die Eingabe schon filtert; Parser und Filter jetzt zentral in `js/questions.js` | – | WP1.3 | ✔ Härtung `1f200c6` |
 
 ## Mobile-Architektur: Vergleich (Kurzfassung)
 

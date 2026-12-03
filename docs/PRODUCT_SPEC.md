@@ -63,7 +63,7 @@ Allgemein: Countdown 3-2-1 → Aufgabe `a × b` → Ganzzahl eingeben (Tastatur 
 | mixed (Daily) | 40 % easy, 40 % medium, 20 % 101–999 (ohne Vielfache von 100) | |
 
 - Alle Erzeuger (Client, Bot, Duell-Server, SQL) nutzen dieselben Bereiche. Ein Paritätstest bricht ab, wenn eine Kopie abweicht.
-- Antwortvalidierung: Eingabe nur aus Ziffern (das Numpad erlaubt nichts anderes). Leere Eingabe wird ignoriert. Werte außerhalb von int32 gelten als falsch (Server: `-1`).
+- Antwortvalidierung (`Questions.parseAnswer`/`sanitizeInput`): Das Eingabefeld nimmt nur Ziffern und ein führendes Minus an. Gewertet wird eine ganze Zahl. Leere oder unvollständige Eingaben (nur `-`) werden ignoriert. Negative Zahlen und Werte außerhalb von int32 sind immer falsch (Werte außerhalb von int32 schickt der Client als `-1`).
 - Punkte: richtige Antwort `10 × (floor(streak / 3) + 1)` (streak **nach** der Antwort), falsche Antwort 0 Punkte und streak = 0. Client und Server rechnen identisch. Gewertet wird nur die Server-Rechnung.
 - Level im Spiel: kosmetisch, +1 je 5 richtige Antworten (nicht in Daily/Community).
 - Reproduzierbarkeit: Das Daily-Set ist pro UTC-Datum fest. Gäste und Kontoinhaber teilen es (E6). Das Offline-Übungs-Set ist seeded deterministisch.

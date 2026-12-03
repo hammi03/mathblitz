@@ -8,7 +8,7 @@ Stand 2026-12-03 (Sprint 0). Wird mit jedem Sprint fortgeschrieben. Geplante, no
 Browser / Capacitor-WebView (geplant)
  ├─ index.html + css/style.css (Arcade Night, Tokens in :root)
  ├─ js/*.js (klassische Skripte, ein globaler Scope, Reihenfolge = index.html)
- │    config → analytics → db → sound → game → daily → bot-duel → duel-client → ui → share-card → main
+ │    config → analytics → db → sound → questions → game → daily → bot-duel → duel-client → ui → share-card → main
  ├─ sw.js (Precache/Offline, nur Web)
  └─ localStorage (Gast-Daten, Verlauf, Bestwerte, Einstellungen)
         │ HTTPS (supabase-js, RPCs)
@@ -29,7 +29,8 @@ server/ (Node + Socket.io, Online-Duelle) – deaktiviert (DUELS_ONLINE=false), 
 | `js/analytics.js` | `track()` → Vercel Web Analytics (nur Web), UTM-Anreicherung | – |
 | `js/db.js` | einzige Supabase-Schnittstelle: Auth, Sessions, Leaderboards, Daily, Community | – |
 | `js/sound.js` | Web-Audio-Synth-Sounds, Mute-Schalter, `Sound.vibrate` (Haptik-Einstieg) | Audio |
-| `js/game.js` | reine Spiellogik: Fragen, Punkte, Streak, Level, Uhr per Zeitstempel (pausierbar) | nein |
+| `js/questions.js` | Mathe-Engine: Schwierigkeitsbereiche, Generator, Daily-Mix, Seed-RNG, Punkte, Antwort-Parser | nein |
+| `js/game.js` | reine Spiellogik: Rundenablauf, Streak, Level, Uhr per Zeitstempel (pausierbar, außer bei gewerteten Runden) | nein |
 | `js/daily.js` | UTC-Datum, Gast-Daily-Set (seeded mulberry32), Gast-Daily-Fortschritt | localStorage |
 | `js/bot-duel.js` | Bot-Duell im Browser (Ablauf-Events wie der Server), pausierbar | Timer |
 | `js/duel-client.js` | Socket.io-Client für Online-Duelle (inaktiv) | – |
@@ -37,7 +38,7 @@ server/ (Node + Socket.io, Online-Duelle) – deaktiviert (DUELS_ONLINE=false), 
 | `js/share-card.js` | Canvas-Bild 1080×1350 für das Teilen | Canvas |
 | `js/main.js` | App-Controller: Menü, Auth, Spielablauf, Ergebnis, Leaderboard, Duell, Teilen, Verlauf | DOM |
 
-Die Aufgabengeneratoren stehen derzeit in `js/game.js`, `js/daily.js`, `js/bot-duel.js`, `server/duel.js` und `_gen_questions` (SQL). Sprint 1 bündelt den Client-Teil in einem gemeinsamen Modul und sichert Server und SQL per Paritätstest ab.
+Die Aufgaben erzeugt im Client nur noch `js/questions.js`. Zwei Kopien laufen außerhalb des Browsers und bleiben bewusst eigenständig: `server/duel.js` (Node) und `_gen_questions` (SQL). `tests/questions.test.js` prüft, dass Bereiche, Daily-Mix und Punkte überall gleich sind.
 
 ## 3. Datenfluss einer gewerteten Runde
 
@@ -51,7 +52,8 @@ Die Aufgabengeneratoren stehen derzeit in `js/game.js`, `js/daily.js`, `js/bot-d
 - Score, XP, Streak und Zeit gewerteter Runden kommen **nur** vom Server. Der Client sendet nur Antworten.
 - Direkte Tabellen-Schreibrechte sind entzogen. Interne Tabellen sind nur per RPC erreichbar.
 - Grenzen: Die Aufgaben stehen im Client. Ein Skript kann richtig antworten, gebremst nur durch `min_sec` (1,0/1,5/2,5 s pro richtiger Antwort) und die Zeitfenster. Ein Rate-Limit gibt es nur über die Supabase-Standards. Das ist für 1.0 akzeptiert und wird nicht weiter ausgebaut.
-- Bekannter Defekt-Verdacht B-02: Pausen in gewerteten Sessions verfälschen die Server-Zeit oder führen zur Ablehnung. Lösung in Sprint 1: keine Pause in gewerteten Sessions.
+- Gewertete Runden (`Game.start({ranked: true})`, d. h. mit Server-Session) lassen sich nicht pausieren. Der Verlassen-Dialog sagt „Ranked round: the clock keeps running.“ und schließt sich, wenn die Runde abläuft. Trainingsrunden pausieren weiterhin (B-02, E12).
+- Gegenüber dem Server zählen nur Antworten. Was der Client misst (Zeit, Punkte), ist Anzeige; maßgeblich sind die Werte aus `submit_game`.
 
 ## 5. Persistenz (Gerät)
 
@@ -73,8 +75,9 @@ Die Aufgabengeneratoren stehen derzeit in `js/game.js`, `js/daily.js`, `js/bot-d
 `tests/` (eigene `package.json`):
 - `node:test`: Logik-Unit-Tests über `vm` (`game`, `bot-duel`), Tokens, Kontrast
 - Playwright (Chromium, Gast, `*.supabase.co` blockiert): Sprint, Teilen, Bot-Duell, Netzwerk-Origins, Layout bei 4 Viewports
+- Angemeldete Abläufe: `signedIn()` in `tests/helpers.js` beantwortet alle Supabase-Anfragen im Test selbst (Fake-Session, RPC-Antworten pro Test). Nichts verlässt den Rechner. Das ersetzt keine Integrationstests gegen eine echte Supabase-Instanz; die stehen in `docs/RELEASE_CHECKLIST.md` (Stufe 3).
 - `npm run lint`: ESLint über das ganze Repo
-- `npm run typecheck`: tsc --checkJs über die Logik- und Datenmodule (config, game, daily, bot-duel, db, sound, analytics). `main.js` und `ui.js` (DOM-lastig) prüft vorerst nur ESLint. Der Plattform-Adapter kommt mit Sprint 5 in den Typecheck.
+- `npm run typecheck`: tsc --checkJs über die Logik- und Datenmodule (config, questions, game, daily, bot-duel, db, sound, analytics). `main.js` und `ui.js` (DOM-lastig) prüft vorerst nur ESLint. Der Plattform-Adapter kommt mit Sprint 5 in den Typecheck.
 
 ## 9. Auslieferung
 
