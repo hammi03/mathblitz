@@ -5,7 +5,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
-const { startServer, openApp, signedIn, failRpc, answer } = require('./helpers');
+const { startServer, openApp, signedIn, fakeSupabase, failRpc, hangRpc, answer } = require('./helpers');
 
 let server, browser;
 test.before(async () => { server = await startServer(); browser = await chromium.launch(); });
@@ -16,10 +16,12 @@ const PROBLEMS = n => Array.from({ length: n }, () => ({ a: 12, b: 13 }));
 const RANKED_OK = { ok: true, score: 100, correct: 10, wrong: 0, best_streak: 10, elapsed: 21.5,
                     old_xp: 0, total_xp: 100, current_streak: 1, longest_streak: 1 };
 
-// options: signed = signedIn() options (omit for a guest), init = script before the app loads
-async function open({ signed, init } = {}) {
+// options: signed = signedIn() options (omit for a guest), backend = a guest with a reachable
+// fake backend (fakeSupabase options), init = script before the app loads
+async function open({ signed, backend, init } = {}) {
     const app = await openApp(browser);
     if (signed) await signedIn(app, signed);
+    if (backend) await fakeSupabase(app, backend);
     if (init) await app.page.addInitScript(init);
     await app.page.clock.install({ time: T0 });
     await app.page.goto(server.url + '/');
@@ -48,7 +50,7 @@ const history  = page => page.evaluate(() => JSON.parse(localStorage.getItem('qu
 const snapshot = page => page.evaluate(() => {
     const s = Game.snapshot();
     return { mode: s.mode, ranked: s.ranked, running: Game.isRunning(), paused: Game.isPaused(),
-             score: s.score, answers: s.answers.length };
+             score: s.score, answers: s.answers.length, practiceSet: s.practiceSet };
 });
 
 async function leaveDialog(page) {
@@ -89,7 +91,7 @@ test('L-01 classic practice: answer, leave and keep playing, time runs out, resu
 
     await page.click('#play-again-btn');
     await page.clock.runFor(3500);
-    assert.deepEqual(await snapshot(page), { mode: 'classic', ranked: false, running: true, paused: false, score: 0, answers: 0 });
+    assert.deepEqual(await snapshot(page), { mode: 'classic', ranked: false, running: true, paused: false, score: 0, answers: 0, practiceSet: false });
     assert.equal(await text(page, '#timer-display'), '30');
     assert.equal(await text(page, '#score-display'), '0');
     await page.clock.runFor(5000);
@@ -207,6 +209,48 @@ test('L-07 daily as a guest: giving up uses the attempt; the dialog says so', as
     await page.click('#app-dialog-secondary');
     await page.waitForSelector('#screen-menu.active');
     assert.equal(await page.isVisible('#daily-done-badge'), true);
+    await context.close();
+});
+
+// Captures what the share button hands to the share sheet (text only)
+const CAPTURE_SHARE = () => {
+    navigator.canShare = () => false;
+    navigator.share = async d => { window.__shared = d.text; };
+};
+
+test('L-30 E6 daily as a guest online: the same server set as signed-in players, labelled Daily', async () => {
+    const { page, context, log } = await open({ init: CAPTURE_SHARE, backend: { rpc: {
+        get_daily_questions: () => ({ date: '2026-11-20', questions: PROBLEMS(20) }),
+    } } });
+    await startRound(page, '#daily-mode-btn');
+    assert.equal(await text(page, '#question-display'), '12 × 13', 'the server set, not the local one');
+    for (let i = 0; i < 20; i++) await answer(page);
+    await page.waitForSelector('#screen-results.active');
+    assert.equal(await text(page, '#results-sub'), 'Daily challenge');
+    await page.click('#share-btn');
+    assert.match(await page.evaluate(() => window.__shared), /^QuantQuiz Daily Nov 20 · 20\/20/);
+    assert.deepEqual(log.rpc.map(c => c.name), ['get_daily_questions'], 'nothing is submitted for a guest');
+    await context.close();
+});
+
+test('L-31 E6 daily as a guest without the server: a practice set, labelled Practice daily everywhere', async () => {
+    const { page, context } = await open({ init: CAPTURE_SHARE });   // *.supabase.co blocked
+    await startRound(page, '#daily-mode-btn');
+    for (let i = 0; i < 20; i++) await answer(page);
+    await page.waitForSelector('#screen-results.active');
+    assert.equal(await text(page, '#results-sub'), 'Practice daily');
+    await page.click('#share-btn');
+    assert.match(await page.evaluate(() => window.__shared), /^QuantQuiz Practice daily Nov 20 · /);
+    await context.close();
+});
+
+test('L-32 E6 a guest whose server does not answer gets the practice set after a short wait', async () => {
+    const { page, context } = await open({ backend: { rpc: { get_daily_questions: hangRpc } } });
+    await page.click('#daily-mode-btn');
+    await page.clock.runFor(3500);
+    await page.clock.runFor(8000);
+    await page.waitForFunction(() => /×/.test(document.getElementById('question-display').textContent));
+    assert.equal((await snapshot(page)).practiceSet, true);
     await context.close();
 });
 

@@ -1,9 +1,9 @@
 /**
  * daily.js — Daily challenge date helpers.
- * Signed-in players get their questions from the server (start_daily) so nobody
- * sees them in advance. Guests get a set generated here from the UTC date: the
- * same for every guest on a day, kept only in this browser.
- * The daily resets at 00:00 UTC for everyone.
+ * Everyone plays the same server set (E6): signed-in players through start_daily
+ * (scored, one attempt), guests through get_daily_questions. A guest without the
+ * server plays a set generated here from the UTC date instead, shown as
+ * "Practice daily". The daily resets at 00:00 UTC for everyone.
  */
 const Daily = (() => {
 

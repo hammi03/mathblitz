@@ -26,6 +26,18 @@ const _client = SUPABASE_CONFIGURED
 
 const DB = (() => {
 
+    // A request without an answer (dead connection, a server waking up) must not hold
+    // up a round: after this the caller treats it as failed.
+    const TIMEOUT_MS = 8000;
+
+    function withTimeout(request, ms = TIMEOUT_MS) {
+        let timer;
+        const timeout = new Promise((_, reject) => {
+            timer = setTimeout(() => reject(new Error('timeout')), ms);
+        });
+        return Promise.race([request, timeout]).finally(() => clearTimeout(timer));
+    }
+
     // ── Auth ──────────────────────────────────────────────────────────────────
 
     async function signUp(email, password, username) {
@@ -139,6 +151,15 @@ const DB = (() => {
 
     // ── Daily challenge ───────────────────────────────────────────────────────
 
+    // Today's 20 problems, the same set start_daily hands to signed-in players (E6).
+    // For guests: nothing is scored or stored on the server.
+    async function getDailyQuestions() {
+        if (!_client) throw new Error('Supabase not configured');
+        const { data, error } = await withTimeout(_client.rpc('get_daily_questions'));
+        if (error) throw error;
+        return { date: data.date, questions: toQuestions(data.questions) };
+    }
+
     async function getDailyLeaderboard(date, limit = 25) {
         if (!_client) return [];
         const { data, error } = await _client
@@ -228,7 +249,7 @@ const DB = (() => {
         requestPasswordReset, updatePassword, authLink: AUTH_LINK,
         getAccessToken, isUsernameAvailable,
         startGame, startDaily, submitGame,
-        getDailyLeaderboard, hasUserCompletedDaily,
+        getDailyQuestions, getDailyLeaderboard, hasUserCompletedDaily,
         getLeaderboard, getGlobalLeaderboard, getUserProfileByUsername,
         getCommunityQuestions, submitCommunityQuestion,
     };

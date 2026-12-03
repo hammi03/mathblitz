@@ -257,3 +257,24 @@ test('S-31 community problems: only from Silver II (2500 XP) and only numbers 2-
     await d.as(uid, 'select submit_community_question(12, 13)');
     assert.equal((await d.as(null, 'select count(*)::int n from community_questions'))[0].n, 0, 'not approved: invisible');
 });
+
+// ── Migration: the same daily for guests (E6, WP3.1/WP2.4) ──────────────────
+
+test('S-40 guests read today\'s daily via get_daily_questions: the same 20 problems start_daily hands out', async () => {
+    const guestFirst = await call(null, 'get_daily_questions()');
+    assert.equal(guestFirst.questions.length, 20);
+    assert.equal(guestFirst.date, (await d.admin(`select (now() at time zone 'utc')::date::text as t`))[0].t);
+    const uid = await d.signUp('daily_vs_guest');
+    const ranked = await call(uid, 'start_daily()');
+    assert.deepEqual(ranked.questions, guestFirst.questions);
+    assert.deepEqual((await call(null, 'get_daily_questions()')).questions, guestFirst.questions, 'stable for the day');
+});
+
+test('S-41 get_daily_questions uses up no attempt and opens nothing else to guests', async () => {
+    const uid = await d.signUp('peeker');
+    await call(uid, 'get_daily_questions()');
+    assert.equal((await d.admin('select count(*)::int n from daily_scores where user_id = $1', [uid]))[0].n, 0);
+    await call(uid, 'start_daily()');                                   // the attempt is still there
+    assert.match(await errorOf(d.as(null, 'select * from daily_challenges')), /permission denied/);
+    assert.match(await errorOf(d.as(null, `select _gen_questions('mixed', 20)`)), /permission denied/);
+});

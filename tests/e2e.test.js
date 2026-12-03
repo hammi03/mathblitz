@@ -247,6 +247,8 @@ test('AK-04.10 Share is on the result screen of every mode; in Daily it is prima
     // Daily uses the same start button path; fall back to Play if the card only selects the mode
     if (!(await page.isVisible('#countdown-overlay.active, #screen-game.active'))) await page.click('#start-btn');
     await page.clock.runFor(3500);
+    // The guest daily asks the server for today's set first (E6); here it is blocked
+    await page.waitForFunction(() => /×/.test(document.getElementById('question-display').textContent));
     for (let i = 0; i < 20; i++) {
         await answer(page);
     }

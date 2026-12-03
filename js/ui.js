@@ -342,7 +342,7 @@ const UI = (() => {
         document.getElementById('results-sub').textContent =
             state.mode === 'classic'   ? `Classic, ${state.totalTime} seconds, ${state.difficulty}` :
             sprint                     ? `Sprint, 10 questions, ${state.difficulty}` :
-            state.mode === 'daily'     ? 'Daily challenge' :
+            state.mode === 'daily'     ? (state.practiceSet ? 'Practice daily' : 'Daily challenge') :
             state.mode === 'community' ? 'Community problems' : 'Zen session';
 
         const v = verdict(state, elapsed, best);

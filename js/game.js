@@ -23,6 +23,7 @@ const Game = (() => {
         return {
             mode:        settings.mode,
             ranked:      !!settings.ranked,   // server-scored: its clock runs from start to submit
+            practiceSet: !!settings.practiceSet,   // daily played offline on the local set: not comparable
             difficulty:  settings.difficulty  ?? 'medium',
             operations:  ['mul'],
             score:       0,

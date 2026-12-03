@@ -564,7 +564,6 @@ const App = (() => {
         badge.classList.toggle('hidden', !done);
         btn.classList.toggle('done', done);
         desc.textContent  = done          ? `Done ✓ Next one in ${timeToNextDaily()}`
-                          : !currentUser  ? '20 questions, a new set every day'
                           :                 '20 questions, the same for everyone';
     }
 
@@ -740,11 +739,15 @@ const App = (() => {
         const gameSettings = { ...settings };
         try {
             if (settings.mode === 'daily' && !currentUser) {
-                // Guests: local question set, the attempt is used up on start
+                // Guests play the same set as everyone (E6). Without the server they play
+                // the local practice set, labelled "Practice daily" so nobody compares the two.
+                // The attempt is used up on start either way.
                 Daily.markGuestStarted();
                 dailyDone = true;
                 updateDailyButton();
-                gameSettings.predefinedQuestions = Daily.guestQuestions();
+                const shared = DB.isConfigured ? await DB.getDailyQuestions().catch(() => null) : null;
+                gameSettings.predefinedQuestions = shared?.questions ?? Daily.guestQuestions();
+                gameSettings.practiceSet = !shared;
             } else if (settings.mode === 'daily') {
                 session   = await DB.startDaily();
                 dailyDone = true;
@@ -1565,7 +1568,8 @@ const App = (() => {
         let line;
 
         if (state.mode === 'daily') {
-            const parts = [`QuantQuiz Daily ${Daily.getDateLabel()}`, `${state.correct}/${state.totalQuestions} ✅`, `${secs}s`];
+            const name  = state.practiceSet ? 'Practice daily' : 'Daily';
+            const parts = [`QuantQuiz ${name} ${Daily.getDateLabel()}`, `${state.correct}/${state.totalQuestions} ✅`, `${secs}s`];
             if (currentStreak > 0) parts.push(`🔥 Streak ${currentStreak}`);
             const squares = state.answeredQuestions.map(q => q.correct ? '🟩' : '🟥');
             const rows = [];
@@ -1593,7 +1597,7 @@ const App = (() => {
 
         switch (state.mode) {
             case 'daily':
-                return { title: 'Daily challenge', date: Daily.getDateLabel(),
+                return { title: state.practiceSet ? 'Practice daily' : 'Daily challenge', date: Daily.getDateLabel(),
                          headline: `${state.correct}/${state.totalQuestions}`, headlineLabel: 'correct',
                          stats: [['Time', `${Math.round(secs)}s`], ['Accuracy', `${acc}%`], ...streak], grid, host };
             case 'sprint':

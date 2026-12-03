@@ -76,8 +76,14 @@ const TEST_USER = {
 };
 
 const failRpc = (status = 500, message = 'test failure') => ({ __status: status, body: { message } });
+const hangRpc = () => ({ __hang: true });
 
-async function signedIn(app, { rpc = {}, rest = {}, profile = {} } = {}) {
+// The fake backend alone (a guest with a reachable server); signedIn() adds a session
+async function fakeSupabase(app, opts = {}) {
+    return signedIn(app, { ...opts, session: false });
+}
+
+async function signedIn(app, { rpc = {}, rest = {}, profile = {}, session: withSession = true } = {}) {
     const session = {
         access_token: 'test-access-token', refresh_token: 'test-refresh-token', token_type: 'bearer',
         expires_in: 3600, expires_at: 4102444800,   // 2100: never refreshed during a test
@@ -99,6 +105,7 @@ async function signedIn(app, { rpc = {}, rest = {}, profile = {} } = {}) {
             app.log.rpc.push({ name: call[1], body });
             if (!rpc[call[1]]) return json({ message: `rpc ${call[1]} not mocked` }, 404);
             const out = rpc[call[1]](body);
+            if (out?.__hang) return;                         // never answered: a dead connection
             return out?.__status ? json(out.body, out.__status) : json(out);
         }
         const single = (req.headers()['accept'] || '').includes('vnd.pgrst.object');
@@ -110,8 +117,10 @@ async function signedIn(app, { rpc = {}, rest = {}, profile = {} } = {}) {
         if (rest[table]) return json(rest[table]());
         return json(single ? null : []);
     });
-    await app.page.addInitScript(([key, value]) => localStorage.setItem(key, value),
-        [`sb-${SUPABASE_REF}-auth-token`, JSON.stringify(session)]);
+    if (withSession) {
+        await app.page.addInitScript(([key, value]) => localStorage.setItem(key, value),
+            [`sb-${SUPABASE_REF}-auth-token`, JSON.stringify(session)]);
+    }
     return app;
 }
 
@@ -128,4 +137,4 @@ async function answer(page, { q = '#question-display', input = '#answer-input', 
     }
 }
 
-module.exports = { ROOT, startServer, loadModule, openApp, signedIn, failRpc, answer, TEST_USER };
+module.exports = { ROOT, startServer, loadModule, openApp, signedIn, fakeSupabase, failRpc, hangRpc, answer, TEST_USER };
