@@ -8,11 +8,12 @@ const Usernames = (() => {
 
     const FORMAT = /^[A-Za-z0-9_]{3,20}$/;
 
-    // Matched anywhere in the name. Short or ambiguous stems are left out on purpose,
-    // so names like "grapefruit", "therapist" or "peacock" stay possible.
+    // Matched anywhere in the name. Stems that hit common names are left out on purpose
+    // ("nazi": Nazir, "twat": Atwater, "wank": Swanky); accepted false positives such as
+    // Scunthorpe or Yoshitaka are listed in tests/usernames.test.js (D-020).
     const BLOCKED = Object.freeze([
         'fuck', 'shit', 'cunt', 'bitch', 'nigg', 'faggot', 'retard', 'whore', 'slut', 'porn',
-        'penis', 'vagina', 'pussy', 'wank', 'twat', 'bastard', 'hitler', 'nazi', 'siegheil',
+        'penis', 'vagina', 'pussy', 'bastard', 'hitler', 'siegheil',
         'fotze', 'hurensohn', 'wichser', 'schlampe', 'missgeburt', 'arschloch', 'spast',
     ]);
 

@@ -17,7 +17,7 @@ language sql immutable set search_path = public as $$
     select exists (
         select 1 from n, unnest(array[
             'fuck', 'shit', 'cunt', 'bitch', 'nigg', 'faggot', 'retard', 'whore', 'slut', 'porn',
-            'penis', 'vagina', 'pussy', 'wank', 'twat', 'bastard', 'hitler', 'nazi', 'siegheil',
+            'penis', 'vagina', 'pussy', 'bastard', 'hitler', 'siegheil',
             'fotze', 'hurensohn', 'wichser', 'schlampe', 'missgeburt', 'arschloch', 'spast'
         ]) as w
         where position(w in n.s) > 0

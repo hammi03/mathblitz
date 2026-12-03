@@ -32,7 +32,7 @@ Test-IDs: `L-xx` in `lifecycle.test.js`, `V-xx`/`B-02` in `e2e.test.js`. „–�
 | Community (Web) | L-20 | – | – | gesperrt (L-20) | – | nie gewertet; App ohne Modus: L-21 |
 | Bot-Duell | V-03a/b | V-03c | V-03c | V-03e | L-16 | nie gewertet |
 
-Speicher voll/kaputt (B-26): L-18, L-19. Regelzeilen: L-22–L-24. Gast-Daily (E6): L-30 (Server-Set), L-31/L-32 (Practice daily offline bzw. ohne Antwort). UTC-Tag: L-40. Ohne Antwort vom Server: L-41 (Start), L-42 (Submit), L-43 (Daily-Start), L-44 (Leaderboard).
+Speicher voll/kaputt (B-26): L-18, L-19. Regelzeilen: L-22–L-24. Gast-Daily (E6): L-30 (Server-Set), L-31/L-32 (Practice daily offline bzw. ohne Antwort). UTC-Tag: L-40. Ohne Antwort vom Server: L-41 (Start), L-42 (Submit), L-43 (Daily-Start), L-44 (Leaderboard), L-45 (Community), A-04 (Kontolöschung).
 
 ### A.2 Sicherheit und Backend (Sprint 3)
 
@@ -48,7 +48,7 @@ Drei Ebenen, nicht austauschbar: **SQL lokal** = PGlite mit den echten SQL-Datei
 | Mehr als ein gewerteter Daily-Versuch | S-20, S-21 | L-09, L-10 | NOT RUN |
 | UTC-Tagesgrenze | S-22, S-23 | L-40 | NOT RUN |
 | Unvollständige / abgebrochene Session | S-14, S-15 | L-11, L-12, L-41 | NOT RUN |
-| Kontolöschung vollständig | S-50, S-52 | A-01, A-02 | NOT RUN (E2E gegen echte Instanz in Release-Checkliste §3) |
+| Kontolöschung vollständig | S-50, S-52 (PGlite: Funktionseigentümer ist Superuser, Supabase-Rechte nur lesend live geprüft) | A-01, A-02, A-04 | NOT RUN (E2E gegen echte Instanz in Release-Checkliste §3) |
 | Gast-Daily = Konto-Daily | S-40, S-41 | L-30 | NOT RUN (Migration nicht eingespielt) |
 | Namensfilter | S-60, S-61, U-04 | A-10 | Bestand gezählt: 0 von 5 Namen betroffen |
 | Sicherheitsinventar, wiederholbare Migrationen | S-70–S-72 | – | Funktionsnamen frei (lesend geprüft) |

@@ -79,6 +79,10 @@ Schwere: Critical / High / Medium / Low. Status: offen · ✔ erledigt (Commit) 
 | B-34 | Abmelden ohne erreichbaren Server schlug still fehl, der Spieler blieb angemeldet | Medium | WP3.7 | ✔ `3b1f9e8` (A-24, A-25, auf altem Code rot) |
 | B-35 | Folge von E6: Ein angemeldeter Spieler kann das Daily-Set vor seinem gewerteten Versuch über `get_daily_questions` sehen | Low | WP3.6 | akzeptiert (D-018) |
 | B-36 | Daily-Start ohne Antwort (Timeout) kann den Versuch serverseitig verbraucht haben; der nächste Start meldet „already played“ | Low | WP3.7 | akzeptiert (D-022) |
+| B-37 | Review Sprint 3: Community-Runde ohne Server-Antwort blieb als leerer Spielbildschirm ohne Ausweg stehen (Quit und Zurück wirkungslos) | Medium | WP3.7 | ✔ Review-Fix (L-45, auf altem Code rot) |
+| B-38 | Review Sprint 3: Kontolöschung ohne Antwort meldete „Couldn't delete“, obwohl der Server gelöscht haben kann; die Sitzung blieb | Low | WP3.3 | ✔ Review-Fix (A-04, auf altem Code rot) |
+| B-39 | Review Sprint 3: Datenschutzerklärung nannte den Supabase-Abruf der Gast-Daily nicht | Low | WP3.1 | ✔ Review-Fix (Text; Prüfung durch den Owner in WP6.3) |
+| B-40 | Review Sprint 3: Namensfilter traf häufige Vornamen (Nazir, Nazira) und Wörter (Swanky, Atwater); der Test hatte die Fälle verdeckt | Low | WP3.5 | ✔ Review-Fix (Liste gekürzt, Fehltreffer offen getestet, U-02) |
 
 ## Mobile-Architektur: Vergleich (Kurzfassung)
 

@@ -775,7 +775,12 @@ const App = (() => {
                 updateDailyButton();
                 gameSettings.predefinedQuestions = session.questions;
             } else if (settings.mode === 'community') {
-                const qs = await DB.getCommunityQuestions(20);
+                const qs = await DB.getCommunityQuestions(20).catch(() => null);
+                if (!qs) {
+                    UI.toast("Couldn't load the community problems. Check your connection and try again.");
+                    UI.showScreen('menu');
+                    return;
+                }
                 if (!qs.length) {
                     UI.toast('No community problems yet. Check back soon!');
                     UI.showScreen('menu');
@@ -1719,8 +1724,10 @@ const App = (() => {
         try {
             await DB.deleteAccount();
             UI.toast('Your account has been deleted.');
-        } catch {
-            UI.toast("Couldn't delete your account. Check your connection and try again.");
+        } catch (e) {
+            UI.toast(e?.message === 'timeout'
+                ? "No answer from the server: your account may already be deleted. You're signed out on this device."
+                : "Couldn't delete your account. Check your connection and try again.");
         }
     }
 
@@ -1794,7 +1801,7 @@ const App = (() => {
                 setTimeout(() => modal.classList.remove('active'), 1800);
             } catch (e) {
                 msgEl.style.color = 'var(--red)';
-                msgEl.textContent = e.message;
+                msgEl.textContent = NETWORK_ERROR.test(e?.message ?? '') ? NO_CONNECTION : e.message;
             }
         });
     }

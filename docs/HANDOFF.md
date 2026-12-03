@@ -11,7 +11,7 @@ Verbindlich: `AGENTS.md`, `MASTER_PROMPT.md`, `docs/PRODUCT_SPEC.md`, `ROADMAP.m
 | 0 ✅ | `d9c229c`, `d201cdc`, `efa8f9a` | Notizen gesichert, Tooling (`npm run check`), Projektdokumente, `.vercelignore` |
 | 1 ✅ | `1f200c6`, `423cdd0`, `8ef081d`, `5aab193` | Mathe-Engine `js/questions.js` mit Invarianten- und Paritätstests; gewertete Runden ohne Pause (B-02) |
 | 2 ✅ | `38b6432`, `03125f6`, `4d67156`, `1ebf9f5`, `f943cce`, `a1a8b68`, `a0628bc`, `cf58c9e`, `dcde076` | Lifecycle-Matrix, robuster Speicher, Zen-Finish, Hintergrund-Pause, Community-Flag, Regelzeilen |
-| 3 ✅ | `7a98438`, `1f6e693`, `29b6dab`, `e468cb6`, `5b746d9`, `3b1f9e8`, `d8975c6`, Docs-Commit | PGlite-SQL-Tests; Gast-Daily = Server-Set (WP2.4); Kontolöschung; Namensfilter und Melden; UTC-Tagesziel; Auth-Fehler, Timeouts, Abmelden offline; Rechte-Inventar |
+| 3 ✅ | `7a98438`, `1f6e693`, `29b6dab`, `e468cb6`, `5b746d9`, `3b1f9e8`, `d8975c6`, `916b09a`, Review-Fix-Commit | PGlite-SQL-Tests; Gast-Daily = Server-Set (WP2.4); Kontolöschung; Namensfilter und Melden; UTC-Tagesziel; Auth-Fehler, Timeouts, Abmelden offline; Rechte-Inventar |
 
 - **Produktion:** Web `a397a72` auf Vercel (unverändert). Supabase `luigbtlwavsdlzdbtbot` am 2026-12-03 kostenfrei reaktiviert, ACTIVE_HEALTHY. **Die drei Migrationen in `supabase/migrations/` sind nicht eingespielt** (Owner-Freigabe, Reihenfolge in `docs/RELEASE_CHECKLIST.md` §3).
 - **Budget:** 0 € ausgegeben. Kein Push, kein Deploy.
@@ -19,10 +19,11 @@ Verbindlich: `AGENTS.md`, `MASTER_PROMPT.md`, `docs/PRODUCT_SPEC.md`, `ROADMAP.m
 ## Teststand (2026-12-03, Sprint-3-Abschluss)
 
 `cd tests && npm run check`, tatsächlich ausgeführt:
-- `lint` 0 Befunde · `typecheck` 0 Fehler · `test` **175/175** bestanden, 0 fehlgeschlagen, 0 übersprungen (Sprint 2: 123)
+- `lint` 0 Befunde · `typecheck` 0 Fehler · `test` **177/177** bestanden, 0 fehlgeschlagen, 0 übersprungen (Sprint 2: 123)
 - Nach Ebene getrennt (`docs/QA_CHECKLIST.md` A.2): **SQL lokal** (PGlite, `sql.test.js` S-01–S-72, `usernames.test.js` U-04) · **Mock** (Browser gegen Fake-Supabase: `account.test.js` A-xx, `lifecycle.test.js` L-30–L-44) · **Live**: nur lesend (Advisors ohne ERROR, Grants/Policies/Funktionen abgeglichen, Namenskonflikte 0, betroffene Bestandsnamen 0 von 5).
 - Gegenproben: Alle neuen Browser- und SQL-Tests zu B-03, B-04, B-10, B-22, B-32–B-34 waren auf dem Code davor rot (A-03 ist ein Schutztest und war vorher schon grün).
-- **NOT RUN:** Live-Integrations- und Schreibtests (keine Testumgebung, keine Testkonten freigegeben, D-024) · Auth-Konfiguration (SMTP, Redirects, Passwortregeln; per MCP nicht lesbar) · Geräteprüfung (ab Sprint 5) · unabhängiges Audit (`spec-reviewer`) siehe Sprint-3-Bericht.
+- Unabhängige Prüfung: `spec-reviewer` über `dcde076..916b09a`, kein Muss-Befund; 5 Soll-Befunde behoben (B-37–B-40, S-72 prüft jetzt den ganzen Zustand), S-52 präzisiert. Offen als Hinweise: Gast-Daily nutzt das Datum des Geräts statt `shared.date`; kein Ladehinweis während der Gast-Daily-Anfrage; Abmelde-Knopf ohne Ladezustand (Sprint 4, Design).
+- **NOT RUN:** Live-Integrations- und Schreibtests (keine Testumgebung, keine Testkonten freigegeben, D-024) · Auth-Konfiguration (SMTP, Redirects, Passwortregeln; per MCP nicht lesbar) · Geräteprüfung (ab Sprint 5).
 
 ## Nächste Schritte
 

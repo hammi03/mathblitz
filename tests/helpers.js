@@ -117,7 +117,7 @@ async function signedIn(app, { rpc = {}, rest = {}, auth = {}, profile = {}, ses
             return json(single ? row : [row]);
         }
         const table = url.pathname.replace('/rest/v1/', '');
-        if (rest[table]) return json(rest[table]());
+        if (rest[table]) return reply(rest[table]());
         return json(single ? null : []);
     });
     if (withSession) {

@@ -67,6 +67,17 @@ test('A-02 WP3.3 deletion fails (no connection): a clear message, still signed i
     await context.close();
 });
 
+test('A-04 WP3.3 deletion without an answer: signed out on this device, the message says it may be deleted', async () => {
+    const { page, context } = await open({ clock: true, signed: { rpc: { delete_account: hangRpc } } });
+    await page.click('#account-btn');
+    await page.click('#profile-delete-btn');
+    await page.click('#app-dialog-secondary');
+    await page.clock.runFor(8500);
+    assert.match(await toastText(page), /may already be deleted/);
+    await page.waitForSelector('#user-guest:not(.hidden)');
+    await context.close();
+});
+
 test('A-03 WP3.3 another player\'s profile has no delete button', async () => {
     const { page, context } = await open({ signed: { rpc: { get_leaderboard: LEADERS } } });
     await page.click('#leaderboard-btn');

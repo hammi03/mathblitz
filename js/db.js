@@ -76,7 +76,11 @@ const DB = (() => {
     // the session on this device is dropped afterwards, the user no longer exists.
     async function deleteAccount() {
         if (!_client) throw new Error('Supabase not configured');
-        const { error } = await withTimeout(_client.rpc('delete_account'));
+        const { error } = await withTimeout(_client.rpc('delete_account')).catch(async e => {
+            // No answer: the account may be gone already, so the session ends here too
+            if (e?.message === 'timeout') await endSession('local');
+            throw e;
+        });
         if (error) throw error;
         await endSession('local');
     }
@@ -210,13 +214,13 @@ const DB = (() => {
 
     async function getCommunityQuestions(count = 20) {
         if (!_client) return [];
-        const { data, error } = await _client
+        const { data, error } = await withTimeout(_client
             .from('community_questions')
             .select('question_text, answer')
             .eq('approved', true)
             .order('created_at', { ascending: false })
-            .limit(200);
-        if (error) return [];
+            .limit(200));
+        if (error) throw error;
         const qs = (data ?? []).map(q => ({ display: q.question_text, answer: q.answer }));
         for (let i = qs.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
@@ -227,7 +231,7 @@ const DB = (() => {
 
     async function submitCommunityQuestion(a, b) {
         if (!_client) throw new Error('Supabase not configured');
-        const { error } = await _client.rpc('submit_community_question', { p_a: a, p_b: b });
+        const { error } = await withTimeout(_client.rpc('submit_community_question', { p_a: a, p_b: b }));
         if (error) throw error;
     }
 

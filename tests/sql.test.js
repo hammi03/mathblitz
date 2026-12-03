@@ -333,7 +333,7 @@ test('S-52 a deleted player\'s open session token can do nothing afterwards', as
     const s = await start(uid);
     await d.as(uid, 'select delete_account()');
     assert.match(await errorOf(submit(uid, s.session_id, s.questions.map(product))), /invalid_session/);
-    assert.match(await errorOf(call(uid, 'start_daily()')), /violates foreign key|not_authenticated|daily/);
+    assert.match(await errorOf(call(uid, 'start_daily()')), /violates foreign key constraint/);
 });
 
 // ── Migration: username filter (WP3.5, B-22) ────────────────────────────────
@@ -387,10 +387,17 @@ test('S-71 every table has RLS, every policy only reads, every security definer 
 test('S-72 the migrations can run a second time without error and change nothing', async () => {
     const db2 = await freshDb();
     try {
-        const before = { anon: await executable('anon') };
+        // Function bodies, settings and grants; policies; table grants and RLS
+        const state = async () => ({
+            functions: await db2.admin(`select p.proname, md5(p.prosrc) src, p.prosecdef, p.proconfig::text cfg, p.proacl::text acl
+                from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' order by 1, 2`),
+            policies: await db2.admin(`select tablename, policyname, cmd, roles::text, qual, with_check
+                from pg_policies where schemaname = 'public' order by 1, 2`),
+            tables: await db2.admin(`select c.relname, c.relacl::text acl, c.relrowsecurity
+                from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind = 'r' order by 1`),
+        });
+        const before = await state();
         for (const f of migrationFiles()) await db2.db.exec(fs.readFileSync(path.join(MIGRATIONS_DIR, f), 'utf8'));
-        const fns = await db2.admin(`select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-            where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute') order by 1`);
-        assert.deepEqual(fns.map(r => r.proname), before.anon);
+        assert.deepEqual(await state(), before);
     } finally { await db2.close(); }
 });

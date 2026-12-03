@@ -574,6 +574,18 @@ test('L-20 WP2.5 web: community mode is offered and plays 20 player problems as 
     await context.close();
 });
 
+test('L-45 WP3.7 community problems without an answer: back to the menu with a message, not a blank round', async () => {
+    const { page, context } = await open({ signed: { rest: { community_questions: hangRpc } } });
+    await choose(page, 'community');
+    await page.click('#start-btn');
+    await page.clock.runFor(3500);
+    await page.clock.runFor(8500);
+    await page.waitForSelector('#screen-menu.active');
+    await page.waitForSelector('#toast.show');
+    assert.match(await text(page, '#toast'), /Couldn't load the community problems/);
+    await context.close();
+});
+
 test('L-21 WP2.5 mobile app: no community mode, no problem submission, a remembered community choice falls back to classic', async () => {
     const { page, context } = await open({ init: () => {
         window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios' };

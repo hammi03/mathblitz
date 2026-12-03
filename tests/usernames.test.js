@@ -11,9 +11,11 @@ const Usernames = loadModule('usernames.js', 'Usernames');
 const plain = x => JSON.parse(JSON.stringify(x));
 
 const SAMPLES = {
-    ok: ['mathwizard42', 'Anna_99', 'grapefruit', 'therapist', 'peacock', 'Stafford', 'classic_fan',
-         'supporter_of_x'.replace('supporter', 'fan'), 'Hancock', 'assassin', 'cockpit', 'NaziraKhan'.replace('Nazi', 'Nad')],
-    blocked: ['fuck_you', 'FUCKER', 'f_u_c_k', 'sh1thead', 'b1tch', 'n1gg4', 'Hitler88', 'nazi_boy', 'Arschloch',
+    ok: ['mathwizard42', 'Anna_99', 'grapefruit', 'therapist', 'peacock', 'Stafford', 'classic_fan', 'Hancock',
+         'assassin', 'cockpit', 'NaziraKhan', 'Nazir_Ahmed', 'Swanky', 'Atwater'],
+    // Accepted false positives (D-020): rare in practice, the stem is too clear to drop
+    acceptedFalsePositives: ['Scunthorpe', 'Yoshitaka', 'Penistone', 'officially_me', 'supporter_of_x'],
+    blocked: ['fuck_you', 'FUCKER', 'f_u_c_k', 'sh1thead', 'b1tch', 'n1gg4', 'Hitler88', 'sieg_heil', 'Arschloch',
               'admin', 'Admin_Team', 'Moderator1', 'QuantQuizOfficial', 'support', 'official_qq', 'Wichser_3', 'p0rnstar'],
 };
 
@@ -28,6 +30,7 @@ test('U-01 format: 3-20 letters, digits or _', () => {
 test('U-02 offensive and official-looking names are blocked, ordinary ones are not', () => {
     for (const n of SAMPLES.blocked) assert.equal(Usernames.check(n), 'blocked', n);
     for (const n of SAMPLES.ok)      assert.equal(Usernames.check(n), 'ok', n);
+    for (const n of SAMPLES.acceptedFalsePositives) assert.equal(Usernames.check(n), 'blocked', n);
 });
 
 test('U-03 the client lists are the lists in the SQL migration', () => {
@@ -43,7 +46,7 @@ test('U-03 the client lists are the lists in the SQL migration', () => {
 test('U-04 client and database give the same verdict for every sample name', async () => {
     const d = await freshDb();
     try {
-        for (const n of [...SAMPLES.ok, ...SAMPLES.blocked]) {
+        for (const n of [...SAMPLES.ok, ...SAMPLES.blocked, ...SAMPLES.acceptedFalsePositives]) {
             const [{ b }] = await d.admin('select _username_blocked($1) as b', [n]);
             assert.equal(b, Usernames.isBlocked(n), n);
         }
