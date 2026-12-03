@@ -333,3 +333,21 @@ test('S-52 a deleted player\'s open session token can do nothing afterwards', as
     assert.match(await errorOf(submit(uid, s.session_id, s.questions.map(product))), /invalid_session/);
     assert.match(await errorOf(call(uid, 'start_daily()')), /violates foreign key|not_authenticated|daily/);
 });
+
+// ── Migration: username filter (WP3.5, B-22) ────────────────────────────────
+
+test('S-60 sign-up with an offensive or official-looking name gets the neutral player_ name', async () => {
+    for (const wanted of ['fuck_you', 'Admin_Team', 'n1gg4']) {
+        const uid = await d.signUp(wanted);
+        const [p] = await d.admin('select username from profiles where id = $1', [uid]);
+        assert.match(p.username, /^player_[0-9a-f]{8}$/, wanted);
+    }
+    const ok = await d.signUp('grapefruit');
+    assert.equal((await d.admin('select username from profiles where id = $1', [ok]))[0].username, 'grapefruit');
+});
+
+test('S-61 username_available says no for blocked names; the filter itself is not callable through the API', async () => {
+    assert.equal((await d.as(null, `select username_available('QuantQuizOfficial') as r`))[0].r, false);
+    assert.equal((await d.as(null, `select username_available('fresh_name_1') as r`))[0].r, true);
+    assert.match(await errorOf(d.as(null, `select _username_blocked('x')`)), /permission denied/);
+});

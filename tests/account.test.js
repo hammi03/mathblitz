@@ -71,3 +71,40 @@ test('A-03 WP3.3 another player\'s profile has no delete button', async () => {
     assert.equal(await page.isVisible('#profile-delete-btn'), false);
     await context.close();
 });
+
+// ── Usernames (WP3.5) ───────────────────────────────────────────────────────
+
+async function signUpWith(page, username) {
+    await page.click('#sign-in-menu-btn');
+    await page.click('[data-tab="signup"]');
+    await page.fill('#signup-username', username);
+    await page.fill('#signup-email', 'new@example.test');
+    await page.fill('#signup-password', 'longenough1');
+    await page.click('#signup-btn');
+}
+
+test('A-10 WP3.5 sign-up with an offensive or official-looking name: a clear message, nothing is sent', async () => {
+    const { page, context, log } = await open();
+    await signUpWith(page, 'Admin_Team');
+    await page.waitForFunction(() => document.getElementById('signup-error').textContent !== '');
+    assert.equal(await page.textContent('#signup-error'), "That username isn't allowed. Please choose another.");
+    assert.deepEqual(log.supabase.filter(u => /rpc|signup/.test(u)), [], 'not even the availability check goes out');
+    await context.close();
+});
+
+test('A-11 WP3.5 another player\'s profile has "Report this name" (mail with the name); your own has not', async () => {
+    const { page, context } = await open({ signed: { rpc: { get_leaderboard: LEADERS } } });
+    await page.click('#leaderboard-btn');
+    await page.click('.lb-name-link[data-username="someone"]');
+    await page.waitForSelector('#profile-modal.active');
+    assert.equal(await page.isVisible('#profile-report-link'), true);
+    const href = await page.getAttribute('#profile-report-link', 'href');
+    assert.match(href, /^mailto:[^?]+@[^?]+\?subject=/);
+    assert.match(decodeURIComponent(href), /Report username: someone/);
+    await page.click('#profile-close-btn');
+    await page.click('#lb-back');
+    await page.click('#account-btn');
+    await page.waitForSelector('#profile-modal.active');
+    assert.equal(await page.isVisible('#profile-report-link'), false);
+    await context.close();
+});

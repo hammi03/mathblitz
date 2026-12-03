@@ -238,8 +238,13 @@ const App = (() => {
             const errEl    = document.getElementById('signup-error');
             errEl.textContent = '';
             errEl.style.color = '';
-            if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) {
+            const nameCheck = Usernames.check(username);
+            if (nameCheck === 'format') {
                 errEl.textContent = 'Username: 3–20 characters, only letters, numbers and _.';
+                return;
+            }
+            if (nameCheck === 'blocked') {
+                errEl.textContent = "That username isn't allowed. Please choose another.";
                 return;
             }
             try {
@@ -1704,6 +1709,12 @@ const App = (() => {
     async function showProfile(username) {
         const own = !!currentUser && username === currentUsername;
         document.getElementById('profile-delete-btn').classList.toggle('hidden', !own);
+        // Reporting a name (WP3.5): a mail to the contact address; the owner renames by hand
+        const report = document.getElementById('profile-report-link');
+        const address = report.getAttribute('href').replace(/^mailto:/, '').split('?')[0];
+        report.href = `mailto:${address}?subject=${encodeURIComponent('Report username: ' + username)}` +
+                      `&body=${encodeURIComponent('Why this name should be changed: ')}`;
+        report.classList.toggle('hidden', own);
         document.getElementById('profile-username').textContent = username;
         document.getElementById('profile-xp').textContent      = '...';
         document.getElementById('profile-streak').textContent  = '...';

@@ -11,7 +11,7 @@ const appGlobals = {
     DUELS_ONLINE: 'readonly', PUSH_REMINDERS: 'readonly', COMMUNITY_MODE: 'readonly',
     // modules
     Analytics: 'readonly', track: 'readonly', DB: 'readonly', Sound: 'readonly',
-    Questions: 'readonly', Game: 'readonly', Daily: 'readonly', BotDuel: 'readonly',
+    Questions: 'readonly', Game: 'readonly', Daily: 'readonly', Usernames: 'readonly', BotDuel: 'readonly',
     DuelClient: 'readonly', UI: 'readonly', escapeHtml: 'readonly',
     ShareCard: 'readonly', RANKS: 'readonly', getRankForXP: 'readonly', App: 'readonly',
     // CDN libraries
