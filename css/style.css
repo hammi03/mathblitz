@@ -456,7 +456,8 @@ h2 {
 @media (hover: hover) { .daily-card:hover, .btn-duel:hover { filter: brightness(1.04); } }
 .daily-card.done { cursor: default; background: var(--surface); color: var(--muted); border-bottom-color: var(--surface-2); box-shadow: none; transform: none; }
 @media (hover: hover) { .daily-card.done:hover { filter: none; } }
-.daily-top   { display: flex; align-items: baseline; gap: 0.6rem; }
+.daily-top   { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.6rem; }
+.daily-title, .daily-date { white-space: nowrap; }   /* the date moves under the title, words never break */
 .daily-title {
     font-family: var(--font-plate);
     font-weight: 800;
@@ -1920,6 +1921,10 @@ h1[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
     .mode-btn        { grid-template-columns: 1fr 4.8rem; }
     .mode-led        { font-size: 1.5rem; padding-inline: 0.55rem; }
     .mode-led.led::before { right: 0.55rem; }
+    .daily-card      { padding-right: 4.9rem; }
+    .key-window      { min-width: 3.6rem; min-height: 2.4rem; padding: 0 0.5rem; font-size: 1.4rem; }
+    .key-window.led::before { right: 0.5rem; }
+    .daily-title, .btn-duel { font-size: 1.2rem; }
     .duel-pscore .duel-pts, .duel-timer { font-size: 1.4rem; }
 }
 @media (max-width: 340px) {

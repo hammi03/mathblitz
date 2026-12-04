@@ -206,22 +206,6 @@
             </div>
         </section>
 
-        <div class="section time-keys" id="time-section">
-            <h2>Time</h2>
-            <div class="pill-row">
-                <button class="pill-btn" data-time="30">30 s</button>
-                <button class="pill-btn active" data-time="60">60 s</button>
-                <button class="pill-btn" data-time="90">90 s</button>
-            </div>
-        </div>
-
-        <button id="start-btn" class="play-btn">
-            <span class="play-teaser" id="play-teaser" aria-hidden="true">47 × 8 = ?</span>
-            <span class="play-label">Play</span>
-            <span class="play-config" id="play-config">Classic, 60 seconds, easy</span>
-            <span class="play-best hidden" id="play-best">Best<strong id="best-display" class="led">—</strong></span>
-        </button>
-
         <button id="daily-mode-btn" class="daily-card">
             <span class="daily-top">
                 <span class="daily-title">Daily challenge</span>
@@ -239,6 +223,15 @@
             <span class="key-window led dim" aria-hidden="true">60</span>
         </button>
 
+        <div class="section time-keys" id="time-section">
+            <h2>Time</h2>
+            <div class="pill-row">
+                <button class="pill-btn" data-time="30">30 s</button>
+                <button class="pill-btn active" data-time="60">60 s</button>
+                <button class="pill-btn" data-time="90">90 s</button>
+            </div>
+        </div>
+
         <details class="options" id="options">
             <summary id="options-toggle">Difficulty</summary>
             <div class="options-body">
@@ -254,6 +247,14 @@
                 </div>
             </div>
         </details>
+
+        <!-- Play sits at the bottom, in the thumb zone, under everything that sets it up (owner, E8) -->
+        <button id="start-btn" class="play-btn">
+            <span class="play-teaser" id="play-teaser" aria-hidden="true">47 × 8 = ?</span>
+            <span class="play-label">Play</span>
+            <span class="play-config" id="play-config">Classic, 60 seconds, easy</span>
+            <span class="play-best hidden" id="play-best">Best<strong id="best-display" class="led">—</strong></span>
+        </button>
 
         <div class="menu-bottom">
             <div class="menu-bottom-btns">

@@ -67,7 +67,7 @@ Gedrückt sinkt eine Taste um 3 px, die Kante wird 1 px. Schatten haben immer Ve
 
 ## Bildschirme
 
-- Menü: Markenschild (Q-Fenster, Wortmarke, Ton, Konto), Tagesstreifen (Lampen + Tagesfenster), Modus-Zeilen (Schild + Fenster; gewählt = Bernstein-Schild mit Lampe vor dem Namen, Fenster hell), Zeittasten, grüne Play-Taste mit Bestwert-Fenster, Daily-Taste (Streak-Fenster) und Duell-Taste (Fenster 60), Schwierigkeit eingeklappt.
+- Menü: Markenschild (Q-Fenster, Wortmarke, Ton, Konto), Tagesstreifen (Lampen + Tagesfenster), Modus-Zeilen (Schild + Fenster; gewählt = Bernstein-Schild mit Lampe vor dem Namen, Fenster hell), Daily-Taste (Streak-Fenster), Duell-Taste (Fenster 60), Zeittasten, Schwierigkeit eingeklappt, darunter in Daumenreichweite die grüne Play-Taste mit Bestwert-Fenster (D-044), zuletzt Leaderboard und History.
 - Runde: Tastenreihe (Quit, Finish, Ton) oben, darunter die Tafel: je Zeile ein Schild (31 %, 29 % unter 380 px) und ein Fenster – TIME, PROBLEM (größtes Fenster, wächst auf hohen Handys), ANSWER, SCORE (Streak und Level als zweite Zeile auf dem Schild). Urteilsschild darunter, Numpad in Daumenreichweite; auf hohen Handys werden Zeilen und Tasten höher statt eine Lücke zu lassen.
 - Ergebnis: Titelschild mit Urteil links und Modus rechts (kein Eyebrow), Score-Fenster, Kennzahlen als Zeilen (Schild 34 %), MISSED in roten Segmenten, sobald etwas verpasst ist. Profil: der Name ist der Titel („Profile“ nur für Screenreader). Zerstörende Aktionen („Give up“, „Delete account“) in `--miss-ink`.
 - Duell: dieselben PROBLEM- und ANSWER-Zeilen wie die Runde, darüber YOU/VS/BOT-Fenster und die Zeitbalkenanzeige.
