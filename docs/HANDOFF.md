@@ -38,7 +38,7 @@ Verbindlich: `AGENTS.md`, `MASTER_PROMPT.md`, `docs/PRODUCT_SPEC.md`, `ROADMAP.m
 
 ## Nächste Schritte
 
-1. 🛑 Owner: visuelle Abnahme E8 von „Totem“ anhand des Abnahme-Sets. Offene Owner-Fragen (D-042): Play-Taste ans untere Ende (Daumen), XP-Fenster im Menü, Datum statt Streak im Daily-Fenster. Änderungswünsche → als WP4.1.5 umsetzen, Screenshots neu erzeugen. Danach Sprint 5 (Capacitor) nach Freigabe; dort `docs/` aus dem App-Webordner lassen (der Prototyp lädt Google Fonts).
+1. 🛑 Owner: visuelle Abnahme E8 von „Totem“ anhand des Abnahme-Sets. Die Owner-Fragen aus D-042 sind entschieden (D-044: Play unten, kein XP-Fenster, Streak im Daily-Fenster); offen ist nur die Abnahme selbst. Änderungswünsche → als WP4.1.5 umsetzen, Screenshots neu erzeugen. Danach Sprint 5 (Capacitor) nach Freigabe; dort `docs/` aus dem App-Webordner lassen (der Prototyp lädt Google Fonts).
 2. Owner: Bundle-ID und Marke (vor WP5.1; `quantquiz.com` ist vergeben), Datenschutztext prüfen (WP6.3; jetzt auch Resend als Mail-Dienstleister nennen), Entscheidung, ob `quantquiz.vercel.app` zum Release auf die neue Domain weiterleitet. Erledigt: Migrationen, Redirect-URLs, Passwortlänge, Pause-Strategie, Domain, SMTP, Confirm email.
 
 ## Offene externe Blocker
