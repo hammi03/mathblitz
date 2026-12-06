@@ -172,6 +172,20 @@ test('WP5.1 the iOS Swift package uses forward slashes, also when synced on Wind
     assert.deepEqual(paths.filter(p => p.includes('\\')), []);
 });
 
+test('WP5.6 iOS pins a Capacitor version that exists as a Swift package (Codemagic build)', () => {
+    // cap sync pins capacitor-swift-pm to exactly the installed @capacitor/ios version. Not every
+    // npm release has a tag there: 8.3.8 has none (checked with git ls-remote, 2026-12-06), and
+    // Xcode then cannot resolve the packages. The core packages move together.
+    const NO_SWIFT_TAG = ['8.3.8'];
+    const deps = JSON.parse(fs.readFileSync(path.join(ROOT, 'mobile/package.json'), 'utf8')).dependencies;
+    const devDeps = JSON.parse(fs.readFileSync(path.join(ROOT, 'mobile/package.json'), 'utf8')).devDependencies;
+    const ios = deps['@capacitor/ios'];
+    assert.deepEqual([deps['@capacitor/core'], deps['@capacitor/android'], devDeps['@capacitor/cli']], [ios, ios, ios]);
+    assert.ok(!NO_SWIFT_TAG.includes(ios), `capacitor-swift-pm has no tag ${ios}`);
+    const swift = fs.readFileSync(path.join(ROOT, 'mobile/ios/App/CapApp-SPM/Package.swift'), 'utf8');
+    assert.match(swift, new RegExp(`capacitor-swift-pm\\.git", exact: "${ios.replace(/\./g, '\\.')}"`));
+});
+
 // ── WP5.2 nothing from the web in the app ───────────────────────────────────
 
 test('WP5.2 the app loads only its own files: no analytics, no service worker, no socket.io, no CDN', async () => {

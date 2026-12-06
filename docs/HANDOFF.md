@@ -21,11 +21,11 @@ Verbindlich: `AGENTS.md`, `MASTER_PROMPT.md`, `docs/PRODUCT_SPEC.md`, `ROADMAP.m
 
 ## Teststand (2026-12-06, Sprint-5-Abschluss)
 
-`cd tests && npm run check`, tatsächlich ausgeführt: `lint` 0 · `typecheck` 0 · `test` **268/268** bestanden, 0 übersprungen (Sprint 4.1: 239). Service Worker `quantquiz-v20`.
+`cd tests && npm run check`, tatsächlich ausgeführt: `lint` 0 · `typecheck` 0 · `test` **269/269** bestanden, 0 übersprungen (Sprint 4.1: 239; +1 nach D-055). Service Worker `quantquiz-v20`.
 - Neu: `tests/app.test.js` (29 Tests) mit einer Fake-Capacitor-Brücke im Browser: Haptik statt Vibration, Teilen über Cache-Datei, Abbruch kopiert nichts, Hintergrund pausiert einmal, Android-Zurück für Dialog/Runde/Ergebnis/Menü, Sicherung und Wiederherstellung ohne Überschreiben, Statusleiste, randlose Insets, Reset-Link (Schema, Start-URL, abgelaufener und fremder Link), nur eigene Herkunft in App und Web.
 - **Emulator** (Android 16, API 36, `npm run android:debug`, Gast, keine Produktionsschreibzugriffe): App startet ohne JS-Fehler, alle 7 Plugins registriert; Haptik-Aufrufe im Log; Zurück öffnet den Verlassen-Dialog, ein zweites Zurück schließt ihn und die Runde läuft weiter, Zurück im Menü minimiert; `de.aziz.quantquiz://auth#error=…` öffnet die App und zeigt „This link has expired…“; System-Teilen zeigt Bild und Text, Schließen ergibt `cancelled`; im Flugmodus startet die App mit Schriften und Runde. Startbildschirm-Farbe dabei korrigiert (D-053).
 - **Unabhängige Prüfung:** `spec-reviewer` über `7751b4b..d00aa1a`: „fail“ mit M1 (Android-Zurück beim Laden einer gewerteten Runde zeigte das Menü über der laufenden Runde), S1–S4, C1–C9. Alle Muss- und Soll-Befunde und C1–C5, C7–C9 umgesetzt, jeder Fehler zuerst mit rotem Test (D-054). Offen: C6 (Datentypen im Privacy-Manifest, WP6.4). Nach den Fixes APK neu gebaut (BUILD SUCCESSFUL); Emulator-Rauchtest vor den Fixes.
-- **NOT RUN:** iOS-Build (Windows; der Codemagic-Workflow „checks“ baut ohne Signatur), echte Geräte, echte Reset-Mail mit Sitzung (Redirect-URL seit 2026-12-06 eingetragen, Ablauf noch nicht live getestet), Codemagic-Läufe, Markenrecherche.
+- **NOT RUN:** iOS-Build (Windows; der Codemagic-Workflow „checks“ baut ohne Signatur), echte Geräte, echte Reset-Mail mit Sitzung (Redirect-URL seit 2026-12-06 eingetragen, Ablauf noch nicht live getestet), Markenrecherche. Codemagic: erster Lauf „Checks and unsigned builds“ (Owner, 2026-12-06): Prüfungen grün, iOS brach bei der Paketauflösung ab (kein `capacitor-swift-pm` 8.3.8), behoben mit D-055; neuer Lauf steht aus.
 
 ### Sprint 4.1 (zur Historie, 2026-12-04)
 

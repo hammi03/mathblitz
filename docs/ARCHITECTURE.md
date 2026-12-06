@@ -88,7 +88,7 @@ Weitere Punkte:
 
 ## 7. Mobile (Sprint 5, E5)
 
-- `mobile/`: eigene `package.json` mit Capacitor 8.3.8 (D-047), `capacitor.config.json` (`de.aziz.quantquiz`, „QuantQuiz“), `copy-web.js` kopiert die Web-Dateien nach `mobile/www/` (gitignored), `android/` und `ios/` (Swift Package Manager) sind eingecheckt. `npm run sync` = kopieren + `cap sync`; `npm run assets` erzeugt Icons und Startbild aus `mobile/assets/` (Vorlagen aus `tests/make-icons.js mobile`).
+- `mobile/`: eigene `package.json` mit Capacitor 8.3.7 (D-047, D-055), `capacitor.config.json` (`de.aziz.quantquiz`, „QuantQuiz“), `copy-web.js` kopiert die Web-Dateien nach `mobile/www/` (gitignored), `android/` und `ios/` (Swift Package Manager) sind eingecheckt. `npm run sync` = kopieren + `cap sync`; `npm run assets` erzeugt Icons und Startbild aus `mobile/assets/` (Vorlagen aus `tests/make-icons.js mobile`).
 - `js/config.js` → `NATIVE_APP` (Capacitor-Brücke vorhanden). In der App: kein Service Worker, kein Vercel Analytics, kein Community-Modus (E4), keine Online-Duelle.
 - `js/platform.js`: Haptik, Teilen (Datei über Filesystem in den Cache, dann Share), Hintergrund, Android-Zurück, App-Links, Datensicherung, Statusleiste. Im Web fällt alles auf die Browser-APIs zurück. Tests: `tests/app.test.js` mit nachgebauter Brücke.
 - Passwort-Reset: `de.aziz.quantquiz://auth` (D-050), `DB.openAuthLink`.
