@@ -78,7 +78,8 @@ const DB = (() => {
         const refresh_token = params.get('refresh_token');
         if (!_client || !access_token || !refresh_token) return { recovery: false, error: null };
         const { error: sessionError } = await withTimeout(_client.auth.setSession({ access_token, refresh_token }));
-        if (sessionError) return { recovery: false, error: sessionError.message || 'session' };
+        // A network failure is "offline", not a bad link (supabase-js: AuthRetryableFetchError)
+        if (sessionError) return { recovery: false, error: sessionError.name === 'AuthRetryableFetchError' ? 'offline' : (sessionError.message || 'session') };
         return { recovery: params.get('type') === 'recovery', error: null };
     }
 

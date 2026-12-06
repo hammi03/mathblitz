@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and later: what Google's cloud backup and a device transfer take along.
+     The WebView's storage (app_webview) holds the sign-in session and stays on the device:
+     after a restore the player signs in again (D-049). The game data goes along through
+     the copy in Capacitor Preferences (shared_prefs) and is put back on the next start. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" path="app_webview/" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" path="app_webview/" />
+    </device-transfer>
+</data-extraction-rules>

@@ -10,9 +10,15 @@ const Sound = (() => {
 
     let ctx    = null;
     let master = null;
-    let enabled = (() => {
-        try { return localStorage.getItem(STORAGE_KEY) !== 'off'; } catch { return true; }
-    })();
+    // Read on first use, not when the script loads: in the app the saved settings are put
+    // back (Platform.ready) after the scripts ran (review S3)
+    let stored = null;
+    const enabledNow = () => {
+        if (stored === null) {
+            try { stored = localStorage.getItem(STORAGE_KEY) !== 'off'; } catch { stored = true; }
+        }
+        return stored;
+    };
 
     function getCtx() {
         if (!ctx) {
@@ -32,7 +38,7 @@ const Sound = (() => {
 
     // freq may be [from, to] for a pitch glide
     function tone(freq, type, duration, gainVal = 0.22, delay = 0) {
-        if (!enabled) return;
+        if (!enabledNow()) return;
         try {
             const c   = getCtx();
             const osc = c.createOscillator();
@@ -135,16 +141,16 @@ const Sound = (() => {
 
     // ── Mute switch ───────────────────────────────────────────────────────────
 
-    function isEnabled() { return enabled; }
+    function isEnabled() { return enabledNow(); }
 
     function setEnabled(on) {
-        enabled = !!on;
-        try { localStorage.setItem(STORAGE_KEY, enabled ? 'on' : 'off'); } catch { /* ignore */ }
-        if (enabled) tone(660, 'sine', 0.08, 0.15);   // audible confirmation
-        return enabled;
+        stored = !!on;
+        try { localStorage.setItem(STORAGE_KEY, stored ? 'on' : 'off'); } catch { /* ignore */ }
+        if (stored) tone(660, 'sine', 0.08, 0.15);   // audible confirmation
+        return stored;
     }
 
-    function toggle() { return setEnabled(!enabled); }
+    function toggle() { return setEnabled(!enabledNow()); }
 
     return { correct, wrong, streakMilestone, countdown, gameStart, gameEnd, tick, newBest, goal, rankUp, isEnabled, setEnabled, toggle };
 })();

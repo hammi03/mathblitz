@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
-const { ROOT, startServer, openApp, fakeSupabase, answer, loadModule } = require('./helpers');
+const { ROOT, startServer, openApp, fakeSupabase, signedIn, hangRpc, answer, loadModule } = require('./helpers');
 
 let server, browser;
 test.before(async () => { server = await startServer(); browser = await chromium.launch(); });
@@ -92,6 +92,86 @@ test('WP5.3 on the website vibrate is navigator.vibrate and nothing native is ca
     assert.deepEqual(JSON.parse(JSON.stringify(buzzed)), [[25, 40, 25]]);
 });
 
+// A Platform with a fake document and, if wanted, a fake bridge (for the unit tests below)
+function unitPlatform({ native = false, navigator = {} } = {}) {
+    const docListeners = {}, appListeners = {}, calls = [];
+    const doc = {
+        hidden: false,
+        addEventListener: (type, fn) => (docListeners[type] ||= []).push(fn),
+    };
+    const window = native ? { Capacitor: {
+        nativePromise: (plugin, method, options) => { calls.push(`${plugin}.${method}`); return Promise.resolve(undefined); },
+        addListener: (plugin, event, fn) => (appListeners[`${plugin}.${event}`] ||= []).push(fn),
+    } } : {};
+    const Platform = loadModule('platform.js', 'Platform', {
+        window, document: doc, navigator, localStorage: {}, sessionStorage: {}, NATIVE_APP: native,
+    });
+    const visibility = hidden => { doc.hidden = hidden; (docListeners.visibilitychange || []).forEach(fn => fn()); };
+    const appState = isActive => (appListeners['App.appStateChange'] || []).forEach(fn => fn({ isActive }));
+    return { Platform, visibility, appState, calls };
+}
+
+test('WP5.3 onBackground fires once per time in the background, whichever signal comes first, and again next time', () => {
+    const { Platform, visibility, appState } = unitPlatform({ native: true });
+    let n = 0;
+    Platform.onBackground(() => n++);
+    appState(false);
+    visibility(true);              // the same trip to the background
+    assert.equal(n, 1);
+    visibility(false);
+    appState(true);
+    appState(false);               // the next trip
+    assert.equal(n, 2);
+    appState(true);
+    visibility(true);              // the website's only signal works alone as well
+    assert.equal(n, 3);
+});
+
+test('WP5.3 web fallbacks: share uses the browser, no share means unavailable, nothing native is called', async () => {
+    const shared = [];
+    const file = { name: 'card.png' };
+    const web = unitPlatform({ navigator: {
+        canShare: () => false,                                  // no files: the text alone
+        share: async data => { shared.push(Object.keys(data).sort().join()); },
+    } });
+    assert.equal(await web.Platform.share({ text: 'hi', file }), 'shared');
+    assert.deepEqual(shared, ['text']);
+
+    const aborting = unitPlatform({ navigator: { share: async () => { const e = new Error('x'); e.name = 'AbortError'; throw e; } } });
+    assert.equal(await aborting.Platform.share({ text: 'hi' }), 'cancelled');
+
+    const none = unitPlatform();
+    assert.equal(await none.Platform.share({ text: 'hi' }), 'unavailable');
+    let linked = 0;
+    none.Platform.onAppLink(() => linked++);
+    await none.Platform.backup();
+    assert.equal(await none.Platform.restore(), 0);
+    await none.Platform.minimize();
+    assert.equal(linked, 0);
+    assert.deepEqual(none.calls, []);
+});
+
+test('WP5.7 the native start screen and icon colours are the --bg token (review C8)', () => {
+    const css = fs.readFileSync(path.join(ROOT, 'css/style.css'), 'utf8');
+    const bg = /:root\s*\{[^}]*--bg:\s*(#[0-9a-fA-F]{6})/.exec(css)[1].toUpperCase();
+    const read = f => fs.readFileSync(path.join(ROOT, 'mobile', f), 'utf8');
+    assert.equal(JSON.parse(read('capacitor.config.json')).plugins.SplashScreen.backgroundColor.toUpperCase(), bg);
+    const styles = /windowSplashScreenBackground">(#[0-9a-fA-F]{6})</.exec(read('android/app/src/main/res/values/styles.xml'))[1];
+    assert.equal(styles.toUpperCase(), bg);
+    const assets = JSON.parse(read('package.json')).scripts.assets;
+    const colours = assets.match(/#[0-9a-fA-F]{6}/g);
+    assert.equal(colours.length, 4);
+    assert.ok(colours.every(c => c.toUpperCase() === bg), assets);
+});
+
+test('WP5.1 the iOS Swift package uses forward slashes, also when synced on Windows (review)', () => {
+    // A backslash path is an invalid escape in Swift: Xcode on a Mac could not resolve the plugins
+    const swift = fs.readFileSync(path.join(ROOT, 'mobile/ios/App/CapApp-SPM/Package.swift'), 'utf8');
+    const paths = [...swift.matchAll(/path:\s*"([^"]+)"/g)].map(m => m[1]);
+    assert.ok(paths.length >= 7, 'one local package per plugin');
+    assert.deepEqual(paths.filter(p => p.includes('\\')), []);
+});
+
 // ── WP5.2 nothing from the web in the app ───────────────────────────────────
 
 test('WP5.2 the app loads only its own files: no analytics, no service worker, no socket.io, no CDN', async () => {
@@ -174,12 +254,8 @@ test('WP5.3 the app going to the background opens the leave dialog of a practice
     const left = await page.textContent('#timer-display');
     await page.clock.runFor(5000);
     assert.equal(await page.textContent('#timer-display'), left, 'the clock stands behind the dialog');
-    // visibilitychange right after does not open it a second time
-    await page.evaluate(() => {
-        Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
-        document.dispatchEvent(new Event('visibilitychange'));
-    });
-    assert.equal(await page.locator('#app-dialog.active').count(), 1);
+    // "Once per trip to the background" is a unit test above (review S4a: one dialog element
+    // cannot show a second dialog, so a count here could never fail)
     await context.close();
 });
 
@@ -206,6 +282,50 @@ test('WP5.3 Android back: dialog closes first, a round asks before leaving, othe
     await context.close();
 });
 
+test('WP5.3 Android back while a ranked round loads its problems never hides the round behind the menu (spec §3)', async () => {
+    // Review M1: back in the "Loading problems…" phase used up the history entry, and the next
+    // back fell through to the menu while the (practice) round kept running behind it
+    const a = await openApp(browser);
+    await signedIn(a, { rpc: { start_game: hangRpc } });
+    await a.page.addInitScript(fakeBridge, {});
+    await a.page.clock.install({ time: new Date('2026-11-20T12:00:00Z') });
+    await a.page.goto(server.url + '/');
+    await a.page.waitForSelector('#start-btn');
+    const { page, context } = a;
+    await page.waitForFunction(() => !document.getElementById('sign-in-menu-btn')?.offsetParent);   // signed in
+    await startClassic(page);                       // countdown over, start_game does not answer
+    await fire(page, 'App.backButton', { canGoBack: true });
+    await page.clock.runFor(300);
+    assert.equal(await activeScreen(page), 'screen-game', 'still on the round while it loads');
+    await page.clock.runFor(9000);                  // 8 s timeout: the round runs as practice
+    await page.waitForFunction(() => /\d/.test(document.getElementById('question-display').textContent));
+    await fire(page, 'App.backButton', { canGoBack: true });
+    await page.clock.runFor(300);
+    assert.equal(await activeScreen(page), 'screen-game', 'the round, not the menu');
+    assert.equal(await page.locator('#app-dialog.active').count(), 1, 'the leave dialog asks first');
+    await context.close();
+});
+
+test('WP5.3 Android back in a bot duel asks before giving up; on the history it leads to the menu', async () => {
+    const { page, context } = await app();
+    await page.click('#history-btn');
+    await page.waitForSelector('#screen-history.active');
+    await fire(page, 'App.backButton', { canGoBack: true });
+    await page.waitForSelector('#screen-menu.active');
+
+    await page.click('#duel-btn');
+    for (let i = 0; i < 100 && !(await page.isVisible('#duel-active')); i++) await page.clock.runFor(100);
+    await page.clock.runFor(2000);
+    await fire(page, 'App.backButton', { canGoBack: true });
+    await page.waitForSelector('#app-dialog.active');
+    assert.match(await page.textContent('#app-dialog-title'), /Give up this duel\?/);
+    await fire(page, 'App.backButton', { canGoBack: true });          // closes the dialog: the duel goes on
+    await page.waitForSelector('#app-dialog:not(.active)', { state: 'attached' });
+    assert.equal(await activeScreen(page), 'screen-duel');
+    assert.equal(await page.isVisible('#duel-active'), true);
+    await context.close();
+});
+
 test('WP5.3 results: Android back leads to the menu', async () => {
     const { page, context } = await app();
     await playSprint(page);
@@ -224,6 +344,9 @@ test('WP5.3 the local data comes back from the native backup if the WebView lost
     assert.equal(await page.evaluate(() => localStorage.getItem('quantquiz_best_classic_easy_60s')), '420');
     assert.equal((await page.textContent('#best-display')).trim(), '420', 'restored before the menu was drawn');
     assert.equal(await page.evaluate(() => localStorage.getItem('sb-other-key')), null, 'only the game\'s own keys');
+    // The restored mute switch counts from the first sound on (review S3)
+    assert.equal(await page.evaluate(() => Sound.isEnabled()), false, 'sound stays off');
+    assert.equal(await page.getAttribute('.sound-toggle', 'aria-pressed'), 'false');
     await context.close();
 
     // A value the WebView still has wins over the backup
@@ -234,6 +357,41 @@ test('WP5.3 the local data comes back from the native backup if the WebView lost
     await b.page.waitForSelector('#start-btn');
     assert.equal((await b.page.textContent('#best-display')).trim(), '500');
     await b.context.close();
+});
+
+test('WP5.3 a backup that cannot be written back (storage full) does not stop the app from starting', async () => {
+    // Review C3: Platform.ready() rejected, and App.init never ran
+    const a = await openApp(browser);
+    await a.page.addInitScript(() => {
+        const set = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (key, value) {
+            if (String(key).startsWith('quantquiz_')) throw new DOMException('full', 'QuotaExceededError');
+            return set.call(this, key, value);
+        };
+    });
+    await a.page.addInitScript(fakeBridge, { prefs: { quantquiz_backup: JSON.stringify({ quantquiz_best_classic_easy_60s: '420' }) } });
+    await a.page.goto(server.url + '/');
+    await a.page.waitForSelector('#start-btn');
+    await a.page.waitForTimeout(500);
+    // App.init ran: the numpads are built and the menu shows the play summary
+    assert.ok(await a.page.locator('.numpad button').count() > 0, 'the app was initialised');
+    await a.context.close();
+});
+
+test('WP5.4 a reset link without a connection says so, not "expired"', async () => {
+    // Review C2: a timeout or network error while setting the session showed the expired message
+    const a = await openApp(browser);
+    await signedIn(a, { session: false, auth: { user: hangRpc } });
+    await a.page.addInitScript(fakeBridge, {});
+    await a.page.clock.install({ time: new Date('2026-11-20T12:00:00Z') });
+    await a.page.goto(server.url + '/');
+    await a.page.waitForSelector('#start-btn');
+    await fire(a.page, 'App.appUrlOpen', { url: RESET_LINK });
+    await a.page.clock.runFor(9000);   // the 8 s limit of every backend request (D-022)
+    const toast = await a.page.textContent('#toast');
+    assert.match(toast, /connection/i);
+    assert.doesNotMatch(toast, /expired/i);
+    await a.context.close();
 });
 
 test('WP5.3 after a round and when the app goes to the background the game data is backed up', async () => {
@@ -296,14 +454,52 @@ test('WP5.4 the reset link that starts the app (launch URL) asks for the new pas
     await context.close();
 });
 
+test('WP5.4 a second reset link in the same app session asks for the new password again', async () => {
+    // Review S1: in the app the page stays loaded, so "shown once" must not mean "once per app run"
+    const { page, context } = await app({}, { supabase: true });
+    await fire(page, 'App.appUrlOpen', { url: RESET_LINK });
+    await page.waitForSelector('#app-dialog.active');
+    await page.click('#app-dialog-secondary');                          // Later
+    await page.waitForSelector('#app-dialog:not(.active)', { state: 'attached' });
+    await fire(page, 'App.appUrlOpen', { url: RESET_LINK.replace('test-refresh-token', 'second-refresh-token') });
+    await page.waitForSelector('#app-dialog.active');
+    assert.equal(await page.textContent('#app-dialog-title'), 'Set a new password');
+    await context.close();
+});
+
+test('WP5.4 the launch link is handled once: not again on the retained event, not again after a reload', async () => {
+    // Review S2: getLaunchUrl keeps returning the link that started the app, and Android and
+    // iOS also deliver it as a retained appUrlOpen
+    const { page, context } = await app({ launchUrl: RESET_LINK }, { supabase: true });
+    const sessions = [];
+    page.on('request', r => { if (/\/auth\/v1\/user/.test(r.url())) sessions.push(r.url()); });
+    await page.waitForSelector('#app-dialog.active');
+    await fire(page, 'App.appUrlOpen', { url: RESET_LINK });            // the same link once more
+    await page.clock.runFor(500);
+    await page.click('#app-dialog-secondary');                          // Later
+    await page.waitForSelector('#app-dialog:not(.active)', { state: 'attached' });
+    await page.clock.runFor(500);
+    assert.equal(await page.locator('#app-dialog.active').count(), 0, 'no second dialog for the same link');
+    const before = sessions.length;
+    await page.reload();                                                // e.g. back from the Impressum
+    await page.waitForSelector('#start-btn');
+    await page.clock.runFor(1000);
+    assert.equal(await page.locator('#app-dialog.active').count(), 0, 'not asked again after a reload');
+    assert.equal(sessions.length, before, 'the old tokens are not sent again');
+    await context.close();
+});
+
 test('WP5.4 an expired link that opens the app says so; other links are ignored', async () => {
     const { page, context } = await app({}, { supabase: true });
     await fire(page, 'App.appUrlOpen', { url: 'https://example.com/#access_token=x&refresh_token=y&type=recovery' });
     await page.clock.runFor(500);
     assert.equal(await page.locator('#app-dialog.active').count(), 0, 'not our link');
+    const sessions = [];
+    page.on('request', r => { if (/\/auth\/v1\/(user|token)/.test(r.url())) sessions.push(r.url()); });
     await fire(page, 'App.appUrlOpen', { url: 'de.aziz.quantquiz://auth#error=access_denied&error_code=otp_expired' });
     await page.waitForFunction(() => document.getElementById('toast').textContent.includes('expired'));
     assert.equal(await page.locator('#app-dialog.active').count(), 0);
+    assert.deepEqual(sessions, [], 'no session is set from an error link');
     await context.close();
 });
 

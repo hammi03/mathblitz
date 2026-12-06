@@ -145,11 +145,33 @@ const Platform = (() => {
     }
 
     // onAppLink(fn): fn(url) for a link that opened the app (password reset), both when
-    // it starts the app and when it arrives while the app is running
+    // it starts the app and when it arrives while the app is running. Each link once:
+    // getLaunchUrl returns the starting link again after every page load, and Android and
+    // iOS also deliver it as a retained appUrlOpen (review S2). Only a short hash of a
+    // handled link is kept (sessionStorage, gone with the app process), not its tokens.
+    const LINKS_KEY = 'qq_app_links';
+
+    function linkHash(url) {
+        let h = 0x811c9dc5;   // FNV-1a, 32 bit
+        for (let i = 0; i < url.length; i++) h = Math.imul(h ^ url.charCodeAt(i), 0x01000193);
+        return (h >>> 0).toString(36);
+    }
+
+    function firstTime(url) {
+        let seen;
+        try { seen = JSON.parse(sessionStorage.getItem(LINKS_KEY) || '[]'); } catch { seen = []; }
+        if (!Array.isArray(seen)) seen = [];
+        const h = linkHash(url);
+        if (seen.includes(h)) return false;
+        try { sessionStorage.setItem(LINKS_KEY, JSON.stringify([...seen, h].slice(-20))); } catch { /* still handled in this page */ }
+        return true;
+    }
+
     function onAppLink(fn) {
         if (!native) return;
-        listen('App', 'appUrlOpen', event => { if (event?.url) fn(event.url); });
-        call('App', 'getLaunchUrl').then(launch => { if (launch?.url) fn(launch.url); });
+        const handle = url => { if (url && firstTime(url)) fn(url); };
+        listen('App', 'appUrlOpen', event => handle(event?.url));
+        call('App', 'getLaunchUrl').then(launch => handle(launch?.url));
     }
 
     // ── Local data backup ─────────────────────────────────────────────────────
@@ -198,7 +220,9 @@ const Platform = (() => {
     async function ready() {
         if (!native) return;
         call('StatusBar', 'setStyle', { style: 'DARK' });
-        await restore();
+        // A backup that cannot be put back (storage full) must not keep the app from
+        // starting (review C3): the game then starts with what the WebView has
+        try { await restore(); } catch { /* start anyway */ }
         onBackground(backup);
     }
 

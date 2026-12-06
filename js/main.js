@@ -210,9 +210,15 @@ const App = (() => {
         Platform.onAppLink(async url => {
             if (!url.startsWith(APP_AUTH_LINK)) return;
             let link;
-            try { link = await DB.openAuthLink(url); } catch { link = { recovery: false, error: 'timeout' }; }
-            if (link.error) UI.toast('This link has expired or was already used. Please request a new one.');
-            else if (link.recovery) openNewPassword();
+            try { link = await DB.openAuthLink(url); } catch { link = { recovery: false, error: 'offline' }; }
+            // No answer is not an expired link (review C2): the link may still work later
+            if (link.error === 'offline') UI.toast(NO_CONNECTION);
+            else if (link.error) UI.toast('This link has expired or was already used. Please request a new one.');
+            else if (link.recovery) {
+                // The app's page stays loaded: every new reset link asks again (review S1)
+                recoveryShown = false;
+                openNewPassword();
+            }
         });
 
         document.querySelectorAll('.modal-tab').forEach(tab => {
@@ -1971,9 +1977,11 @@ const App = (() => {
                 return;
             }
 
-            if (active === 'screen-game' && (countdownActive || Game.isRunning())) {
+            // On the round's screen back never leaves it: countdown, loading the problems
+            // and the running round keep their history entry (review M1, spec §3)
+            if (active === 'screen-game') {
                 armPlay();
-                confirmLeaveRound();   // no-op during the 3-2-1 countdown
+                confirmLeaveRound();   // no-op during the countdown and while the problems load
                 return;
             }
             if (active === 'screen-duel') {
@@ -2003,6 +2011,10 @@ const App = (() => {
             history.back();
             return;
         }
+        // Without the history entry a round is still never left behind the menu (review M1):
+        // it asks first, like the Quit button
+        if (active === 'screen-game') { armPlay(); confirmLeaveRound(); return; }
+        if (active === 'screen-duel' && currentDuelPhase() === 'active') { armPlay(); confirmForfeit(); return; }
         if (active === 'screen-results') { document.getElementById('menu-btn').click(); return; }
         if (active === 'screen-duel') DuelClient.disconnect();
         UI.showScreen('menu');

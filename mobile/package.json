@@ -4,7 +4,7 @@
   "description": "Capacitor shell for the QuantQuiz web app (iOS and Android). The web root stays build-free; copy-web.js copies it into www/.",
   "scripts": {
     "copy": "node copy-web.js",
-    "sync": "node copy-web.js && cap sync",
+    "sync": "node copy-web.js && cap sync && node fix-spm-paths.js",
     "android:debug": "node copy-web.js && cap sync android && node build-android.js",
     "assets": "capacitor-assets generate --ios --android --iconBackgroundColor #1C4692 --iconBackgroundColorDark #1C4692 --splashBackgroundColor #1C4692 --splashBackgroundColorDark #1C4692"
   },

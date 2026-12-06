@@ -17,8 +17,9 @@ const DuelClient = (() => {
     let handlers  = {};
     let loading   = null;
 
-    // socket.io is only needed for online duels: loaded on the first connect, never in the
-    // app (which has no online duels in 1.0) and never while DUELS_ONLINE is false
+    // socket.io is only needed for online duels: loaded on the first connect. In 1.0 that never
+    // happens, on the web or in the app, because DUELS_ONLINE is false. Duels going online in
+    // the app later need socket.io in js/vendor/ instead of the CDN (D-048)
     const SOCKET_IO_SRC = 'https://cdn.jsdelivr.net/npm/socket.io-client@4/dist/socket.io.min.js';
     function loadSocketIo() {
         if (typeof io !== 'undefined') return Promise.resolve();
