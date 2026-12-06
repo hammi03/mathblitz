@@ -50,7 +50,7 @@ Ziel: eine nachweislich korrekte, einheitliche Multiplikations-Engine und faire 
 | WP3.6 | Wettbewerbsintegrität dokumentieren (B-12) | `docs/ARCHITECTURE.md` §4 aktuell · ✅ Docs-Commit |
 | WP3.7 | Auth-Flows: Reset-Redirect, Checkliste SMTP/Redirect-URLs, Bewertung Backend-Verfügbarkeit und Kosten (E7) (B-11); Fehlerverhalten bei Netz- und Backend-Ausfall | Checkliste in `docs/RELEASE_CHECKLIST.md` · ✅ `3b1f9e8` (B-32–B-34; A-20–A-25, L-41–L-44); SMTP/Redirect/Plan beim Owner (B-11, B-09) |
 
-## Sprint 4 – Arcade Night, UX, Barrierefreiheit ✅ technisch (`2d3e20d`–`801253d`) · 🛑 wartet auf visuelle Owner-Abnahme (E8)
+## Sprint 4 – Arcade Night, UX, Barrierefreiheit ✅ technisch (`2d3e20d`–`801253d`) · abgelöst durch Sprint 4.1 (Arcade Night ersetzt durch „Totem“, D-037)
 
 | WP | Inhalt | AK |
 |---|---|---|
@@ -59,9 +59,9 @@ Ziel: eine nachweislich korrekte, einheitliche Multiplikations-Engine und faire 
 | WP4.3 | Icons, OG-Bild F-06 | AK-06.1–06.3 · ✅ `290d362` (`icons.test.js`, Generator `make-icons.js`) |
 | WP4.4 | `--shadow-pop` reparieren, Alias-Tokens abbauen (B-16, B-25) | Token-Test grün; Schatten sichtbar · ✅ `2d3e20d` |
 | WP4.5 | Numpad-Qualität (u. a. Minus-Taste, B-27), Zahleneingabe in der App ohne OS-Tastatur | Touch-Ziele ≥ 44 px; kein Layout-Sprung · ✅ `1e1cd9b` (`numpad.test.js`) |
-| WP4.6 | Screenshot-Set und **visuelle Owner-Abnahme (E8)** | Set: `tests/acceptance-shots.js` → `tests/screenshots/acceptance/`; Funde behoben `385b95e`, `b0232a2`, Review `801253d` · 🛑 Freigabe des Owners offen |
+| WP4.6 | Screenshot-Set und **visuelle Owner-Abnahme (E8)** | Set: `tests/acceptance-shots.js` → `tests/screenshots/acceptance/`; Funde behoben `385b95e`, `b0232a2`, Review `801253d` · abgelöst: E8 gilt für Totem (Sprint 4.1) |
 
-## Sprint 4.1 – Gestalterische Neuausrichtung „Totem“ ✅ technisch · 🛑 wartet auf visuelle Owner-Abnahme (E8)
+## Sprint 4.1 – Gestalterische Neuausrichtung „Totem“ ✅ abgeschlossen · visuelle Owner-Abnahme E8 erteilt 2026-12-06 (D-045)
 
 | WP | Inhalt | AK |
 |---|---|---|
@@ -70,7 +70,7 @@ Ziel: eine nachweislich korrekte, einheitliche Multiplikations-Engine und faire 
 | WP4.1.3 | Totem in der ganzen App: alle Modi, Menüs, Dialoge, Auth, Verlauf, Leaderboard, Ergebnis, Duell, Share-Karte, Icons, OG-Bild; Design-System und Spec | ✅ `5014fbb` + Review-Fixes; 233/233 grün; Teständerungen begründet (D-037) |
 | WP4.1.4 | Abschlussprüfung: Detektor, Finish-Review, Spec-Review, Screenshot-Set | ✅ `77ec9ac`, `c8ba3be`, `25b81a8` + Spec-Review-Fixes; 239/239 grün; Details in `docs/HANDOFF.md` |
 
-## Sprint 5 – Capacitor und native Integration ⏳ 🛑
+## Sprint 5 – Capacitor und native Integration ⏳ 🛑 wartet auf Owner-Freigabe und Bundle-ID (E9)
 
 | WP | Inhalt | AK |
 |---|---|---|

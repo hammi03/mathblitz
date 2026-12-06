@@ -1,6 +1,6 @@
 # Übergabe – QuantQuiz (Claude Code ⇄ Codex ⇄ andere Agenten)
 
-**Zuletzt aktualisiert:** 2026-12-04 · **Sprints 0–3 abgeschlossen, Sprint 4 und Sprint 4.1 (Design „Totem“) technisch fertig**: 🛑 wartet auf die visuelle Owner-Abnahme E8. Sprint 5 bleibt gesperrt. Branch `release/1.0`.
+**Zuletzt aktualisiert:** 2026-12-06 · **Sprints 0–4.1 abgeschlossen**; visuelle Owner-Abnahme E8 für „Totem“ erteilt (D-045). Sprint 5 bleibt gesperrt bis zur Owner-Freigabe und Bundle-ID. Branch `release/1.0`, nichts gepusht.
 
 Verbindlich: `AGENTS.md`, `MASTER_PROMPT.md`, `docs/PRODUCT_SPEC.md`, `ROADMAP.md`, `docs/DECISIONS.md`. Befunde: `docs/audits/SPRINT_0_INVENTORY.md` (B-01–B-53 mit Status). Design: `docs/DESIGN_SYSTEM.md`, genehmigter Prototyp `docs/design/totem/`. Testabdeckung pro Modus: `docs/QA_CHECKLIST.md` A.1, Sicherheit und Backend nach Testebene: A.2.
 
@@ -11,8 +11,8 @@ Verbindlich: `AGENTS.md`, `MASTER_PROMPT.md`, `docs/PRODUCT_SPEC.md`, `ROADMAP.m
 | 0 ✅ | `d9c229c`, `d201cdc`, `efa8f9a` | Notizen gesichert, Tooling (`npm run check`), Projektdokumente, `.vercelignore` |
 | 1 ✅ | `1f200c6`, `423cdd0`, `8ef081d`, `5aab193` | Mathe-Engine `js/questions.js` mit Invarianten- und Paritätstests; gewertete Runden ohne Pause (B-02) |
 | 2 ✅ | `38b6432`, `03125f6`, `4d67156`, `1ebf9f5`, `f943cce`, `a1a8b68`, `a0628bc`, `cf58c9e`, `dcde076` | Lifecycle-Matrix, robuster Speicher, Zen-Finish, Hintergrund-Pause, Community-Flag, Regelzeilen |
-| 4 🛑 | `2d3e20d`, `2fc159c`, `290d362`, `1e1cd9b`, `385b95e`, `b0232a2`, `dc2f14b` (Doku), `801253d` (Review-Fixes) | Combo-Reiter, max. 3 Score-Pops, Reduced Motion V-04, Share-Karte auf Tokens, Icons/OG neu, `--shadow-pop` und Aliase, Numpad mit Clear und 44 px, Abnahme-Funde (Auflösung lesbar, Pop über der Uhr, Hover auf Touch, Duell-Zähler, Ladezustand, Abmelden) |
-| 4.1 🛑 | `5014fbb` (Totem), `77ec9ac` (B-53), `c8ba3be`, `25b81a8` (Finish-Review), Spec-Review-Fix-Commit | Neue Richtung „Totem“ (Owner-Wahl aus drei Prototypen, D-037): Emaille, Schilder, Siebensegment-Fenster (DSEG7), Runde als Schildtafel, gezeichnete Marken, Share-Karte, Icons, OG-Bild |
+| 4 ✅ (abgelöst durch 4.1) | `2d3e20d`, `2fc159c`, `290d362`, `1e1cd9b`, `385b95e`, `b0232a2`, `dc2f14b` (Doku), `801253d` (Review-Fixes) | Combo-Reiter, max. 3 Score-Pops, Reduced Motion V-04, Share-Karte auf Tokens, Icons/OG neu, `--shadow-pop` und Aliase, Numpad mit Clear und 44 px, Abnahme-Funde (Auflösung lesbar, Pop über der Uhr, Hover auf Touch, Duell-Zähler, Ladezustand, Abmelden) |
+| 4.1 ✅ | `5014fbb` (Totem), `77ec9ac` (B-53), `c8ba3be`, `25b81a8` (Finish-Review), `dfb8cdb` (Spec-Review), `5b251cf` (Play unten), E8 erteilt | Neue Richtung „Totem“ (Owner-Wahl aus drei Prototypen, D-037): Emaille, Schilder, Siebensegment-Fenster (DSEG7), Runde als Schildtafel, gezeichnete Marken, Share-Karte, Icons, OG-Bild |
 | 3 ✅ | `7a98438`, `1f6e693`, `29b6dab`, `e468cb6`, `5b746d9`, `3b1f9e8`, `d8975c6`, `916b09a`, Review-Fix-Commit | PGlite-SQL-Tests; Gast-Daily = Server-Set (WP2.4); Kontolöschung; Namensfilter und Melden; UTC-Tagesziel; Auth-Fehler, Timeouts, Abmelden offline; Rechte-Inventar |
 
 - **Produktion:** Web `a397a72` auf Vercel (unverändert). Supabase `luigbtlwavsdlzdbtbot` am 2026-12-03 kostenfrei reaktiviert, ACTIVE_HEALTHY. **Die drei Migrationen sind live** (D-025), Live-Sicherheitsproben T00–T33 grün und zurückgerollt. Keep-alive-Workflow auf `main` (`acb4a22`, D-026), einziger Push bisher; kein Vercel-Build dafür. Eigene Domain: Produktion zusätzlich unter **https://www.getquantquiz.com** (D-029); Auth-Mails über Resend von `noreply@getquantquiz.com`, live getestet (D-030).
@@ -38,7 +38,7 @@ Verbindlich: `AGENTS.md`, `MASTER_PROMPT.md`, `docs/PRODUCT_SPEC.md`, `ROADMAP.m
 
 ## Nächste Schritte
 
-1. 🛑 Owner: visuelle Abnahme E8 von „Totem“ anhand des Abnahme-Sets. Die Owner-Fragen aus D-042 sind entschieden (D-044: Play unten, kein XP-Fenster, Streak im Daily-Fenster); offen ist nur die Abnahme selbst. Änderungswünsche → als WP4.1.5 umsetzen, Screenshots neu erzeugen. Danach Sprint 5 (Capacitor) nach Freigabe; dort `docs/` aus dem App-Webordner lassen (der Prototyp lädt Google Fonts).
+1. 🛑 Owner: Freigabe für Sprint 5 (Capacitor) und Bundle-ID (E9, Vorschlag `com.getquantquiz.app`, vorher Markenprüfung). E8 ist erteilt (D-045). In Sprint 5 dort `docs/` aus dem App-Webordner lassen (der Prototyp lädt Google Fonts).
 2. Owner: Bundle-ID und Marke (vor WP5.1; `quantquiz.com` ist vergeben), Datenschutztext prüfen (WP6.3; jetzt auch Resend als Mail-Dienstleister nennen), Entscheidung, ob `quantquiz.vercel.app` zum Release auf die neue Domain weiterleitet. Erledigt: Migrationen, Redirect-URLs, Passwortlänge, Pause-Strategie, Domain, SMTP, Confirm email.
 
 ## Offene externe Blocker
