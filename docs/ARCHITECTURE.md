@@ -1,16 +1,20 @@
 # QuantQuiz – Architektur
 
-Stand 2026-12-03 (Sprint 0). Wird mit jedem Sprint fortgeschrieben. Geplante, noch nicht gebaute Teile sind mit **(geplant)** markiert.
+Stand 2026-12-06 (Sprint 5). Wird mit jedem Sprint fortgeschrieben. Geplante, noch nicht gebaute Teile sind mit **(geplant)** markiert.
 
 ## 1. Überblick
 
 ```
-Browser / Capacitor-WebView (geplant)
- ├─ index.html + css/style.css (Arcade Night, Tokens in :root)
+Browser / Capacitor-WebView (iOS, Android: mobile/)
+ ├─ index.html + css/style.css („Totem“, Tokens in :root)
+ ├─ js/vendor/supabase-js-2.120.0.js (eigene Herkunft, kein CDN)
  ├─ js/*.js (klassische Skripte, ein globaler Scope, Reihenfolge = index.html)
- │    config → analytics → db → sound → questions → game → daily → bot-duel → duel-client → ui → share-card → main
+ │    config → platform → analytics → db → sound → questions → game → daily → usernames → bot-duel
+ │    → duel-client → ui → share-card → main
  ├─ sw.js (Precache/Offline, nur Web)
- └─ localStorage (Gast-Daten, Verlauf, Bestwerte, Einstellungen)
+ ├─ localStorage (Gast-Daten, Verlauf, Bestwerte, Einstellungen)
+ └─ App: native Plugins über die Capacitor-Brücke (Haptics, Share, Filesystem, App, StatusBar,
+    Preferences, SplashScreen), nur über js/platform.js
         │ HTTPS (supabase-js, RPCs)
         ▼
 Supabase (Projekt luigbtlwavsdlzdbtbot, eu-west-1, Free-Tier)
@@ -76,18 +80,20 @@ Weitere Punkte:
 
 ## 5. Persistenz (Gerät)
 
-`localStorage`-Schlüssel: `quantquiz_guest_daily` (Gast-Daily), `quantquiz_history` (letzte 20 Runden), `quantquiz_sound`, `quantquiz_prefs` (Menü-Einstellungen), `quantquiz_progress` (Tagesziel und Spiel-Streak), `quantquiz_best_<mode>_<diff>[_<time>s]` (Bestwerte). Supabase-Session über supabase-js (localStorage). In der App (geplant) prüfen wir, ob WKWebView-localStorage ausreicht oder Capacitor Preferences nötig ist (iOS kann WebView-Speicher bei Speicherdruck räumen).
+`localStorage`-Schlüssel: `quantquiz_guest_daily` (Gast-Daily), `quantquiz_history` (letzte 20 Runden), `quantquiz_sound`, `quantquiz_prefs` (Menü-Einstellungen), `quantquiz_progress` (Tagesziel und Spiel-Streak), `quantquiz_best_<mode>_<diff>[_<time>s]` (Bestwerte). Supabase-Session über supabase-js (localStorage). In der App zusätzlich eine Sicherung aller `quantquiz_*`-Werte in nativen Preferences (`quantquiz_backup`), geschrieben nach jeder Runde und beim Wechsel in den Hintergrund, beim Start vor `App.init` zurückgespielt, ohne vorhandene Werte zu überschreiben (D-049). Die Sitzung wird nicht gesichert.
 
 ## 6. Online-Duelle (deaktiviert)
 
 `server/server.js` + `server/duel.js`: Express und Socket.io, Matchmaking-Warteschlange, Bot nach 8 s, Challenge-Codes (10 min), serverseitige Wertung, Prüfung des Supabase-Tokens, Mindestabstand zwischen Antworten. Zustand nur im Speicher, eine Instanz, keine Wiederverbindung. Für 1.0 aus (E11). Der Wiedereinstieg ist ein eigener Meilenstein (Härtung, Hosting-Kosten, Datenschutz).
 
-## 7. Mobile (geplant, Sprint 5, E5)
+## 7. Mobile (Sprint 5, E5)
 
-- `mobile/` mit eigener `package.json` (Capacitor). Ein Kopierskript kopiert die statischen Web-Dateien nach `mobile/www`. Die Web-Root bleibt ohne Build.
-- `js/platform.js` als Adapter: Web-Fallback (navigator.vibrate/share) oder Capacitor-Plugins (Haptics, Share, Filesystem, App, StatusBar, Preferences).
-- In der App: `supabase-js` lokal gebündelt (`js/vendor/`), kein socket.io, kein Service Worker, kein Vercel Analytics.
-- Deep Link für den Passwort-Reset. iOS-Build über einen Codemagic-Workflow nach dem Muster PrayerApp, Android lokal.
+- `mobile/`: eigene `package.json` mit Capacitor 8.3.8 (D-047), `capacitor.config.json` (`de.aziz.quantquiz`, „QuantQuiz“), `copy-web.js` kopiert die Web-Dateien nach `mobile/www/` (gitignored), `android/` und `ios/` (Swift Package Manager) sind eingecheckt. `npm run sync` = kopieren + `cap sync`; `npm run assets` erzeugt Icons und Startbild aus `mobile/assets/` (Vorlagen aus `tests/make-icons.js mobile`).
+- `js/config.js` → `NATIVE_APP` (Capacitor-Brücke vorhanden). In der App: kein Service Worker, kein Vercel Analytics, kein Community-Modus (E4), keine Online-Duelle.
+- `js/platform.js`: Haptik, Teilen (Datei über Filesystem in den Cache, dann Share), Hintergrund, Android-Zurück, App-Links, Datensicherung, Statusleiste. Im Web fällt alles auf die Browser-APIs zurück. Tests: `tests/app.test.js` mit nachgebauter Brücke.
+- Passwort-Reset: `de.aziz.quantquiz://auth` (D-050), `DB.openAuthLink`.
+- Nur iPhone, nur Hochformat (D-051). Android randlos; Abstände über `--safe-*` (D-049).
+- Builds: Android-Debug lokal (`cd mobile && npm run android:debug`, JDK aus Android Studio). iOS und signierte Builds über `codemagic.yaml` (D-052).
 
 ## 8. Tests und Qualität
 

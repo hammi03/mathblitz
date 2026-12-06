@@ -8,9 +8,9 @@ Vier getrennte Reife-Stufen. Eine Stufe gilt erst als erreicht, wenn alle Punkte
 - [ ] `cd tests && npm run check` grün (Ausgabe in `docs/HANDOFF.md`)
 - [ ] Keine offenen Critical/High-Befunde in `docs/audits/`
 - [ ] Mathe-Engine: Invarianten- und Paritätstests grün
-- [ ] Android-Debug-Build lokal gebaut; `npx cap sync` fehlerfrei
+- [ ] Android-Debug-Build lokal gebaut; `npx cap sync` fehlerfrei (Sprint 5, Stand in `docs/HANDOFF.md`)
 - [ ] App-Bundle ohne externe CDN-Skripte, ohne privilegierte Schlüssel (Suche nach `service_role`, `sb_secret` und JWT-Rollen)
-- [ ] Visuelle Abnahme Arcade Night durch den Owner (E8)
+- [x] Visuelle Abnahme durch den Owner (E8, Design „Totem“, D-045)
 - [ ] Unabhängiges Audit durch einen anderen Agenten ohne offene Muss-Befunde
 
 ## 2. Mobile Geräteabnahme (Owner und Agent)
@@ -30,7 +30,8 @@ Vier getrennte Reife-Stufen. Eine Stufe gilt erst als erreicht, wenn alle Punkte
   Danach Advisors erneut (✔ kein ERROR). Die Web-Version mit den neuen Funktionen kommt mit dem Release; die jetzige Produktion ist mit den Migrationen verträglich.
 - [x] Advisors (Security) ohne ERROR (2026-12-03, nach den Migrationen)
 - [x] Eigenes SMTP für Auth-Mails eingerichtet (D-028–D-030; Bestätigungsmail live getestet, Posteingang). Noch offen: Reset-Mail live testen nach dem Release-Deploy. Ursprüngliche Schritte: Schritte: Domain kaufen (Owner) → Resend-Domain anlegen, Region EU (Owner) → DNS-Einträge und DMARC bei Vercel (Agent) → Verify in Resend → SMTP in Supabase (Host `smtp.resend.com`, Port 465, Benutzer `resend`, Passwort = API-Key, Absender `noreply@<domain>`) (Owner) → Test-Registrierung
-- [x] (laut Owner, 2026-12-03) Auth-Redirect-URLs: Site-URL `https://www.getquantquiz.com`, Redirects `https://www.getquantquiz.com/` und `https://quantquiz.vercel.app/` (der Reset-Link nutzt `location.origin + '/'`), später der App-Deep-Link (WP5.4)
+- [x] (laut Owner, 2026-12-03) Auth-Redirect-URLs: Site-URL `https://www.getquantquiz.com`, Redirects `https://www.getquantquiz.com/` und `https://quantquiz.vercel.app/` (der Reset-Link nutzt `location.origin + '/'`)
+- [ ] **Owner:** App-Link `de.aziz.quantquiz://auth` unter Authentication → URL Configuration → Redirect URLs ergänzen (D-050). Ohne den Eintrag schickt Supabase den Reset-Link aus der App an die Site-URL (Website).
 - [x] (laut Owner, 2026-12-03) Auth-Einstellung „Minimum password length“ auf 8 (Client verlangt 8, D-023); E-Mail-Bestätigung an
 - [ ] Auth-Konfiguration ist per MCP nicht lesbar: SMTP, Redirects und Passwortregeln hat der Agent **nicht** geprüft (NOT RUN)
 - [ ] „Leaked password protection“ geprüft (Plan-Abhängigkeit beachten)
@@ -43,7 +44,8 @@ Vier getrennte Reife-Stufen. Eine Stufe gilt erst als erreicht, wenn alle Punkte
 ## 4. App-Store-Reife (Owner)
 
 **Beide Stores**
-- [ ] Bundle-ID/Package-Name festgelegt (E9) und Marke „QuantQuiz“ geprüft
+- [x] Bundle-ID/Package-Name `de.aziz.quantquiz` (D-046)
+- [ ] Marke „QuantQuiz“ geprüft (DPMA/EUIPO; im App Store ist der Name vergeben → Store-Name `QuantQuiz: Mental Math`)
 - [ ] Datenschutzerklärung für die App unter öffentlicher URL (Supabase als Auftragsverarbeiter, keine Analytics in der App, Kontolöschung beschrieben)
 - [ ] Support-URL/Kontakt, Impressum
 - [ ] App-Icons, Screenshots (iPhone 6,9"/6,5", ggf. iPad; Android Phone), Kurz- und Langbeschreibung (Englisch)
@@ -52,11 +54,12 @@ Vier getrennte Reife-Stufen. Eine Stufe gilt erst als erreicht, wenn alle Punkte
 - [ ] Keine Monetarisierung, keine Tracking-SDKs (E10)
 
 **Apple App Store**
-- [ ] Apple-Developer-Konto aktiv (vorhanden), App in App Store Connect angelegt
+- [ ] Apple-Developer-Konto aktiv (vorhanden); App ID `de.aziz.quantquiz` (keine zusätzlichen Capabilities; Associated Domains erst mit Universal Links, D-050) und App in App Store Connect angelegt (Owner, Anleitung im Chat 2026-12-06)
 - [ ] App-Privacy-Angaben (Daten: E-Mail, Benutzername, Spielergebnisse, an das Konto gebunden, kein Tracking)
-- [ ] Privacy-Manifest (`PrivacyInfo.xcprivacy`) inklusive Required-Reason-APIs der Capacitor-Plugins
-- [ ] Altersfreigabe-Fragebogen; Export-Compliance (nur Standard-HTTPS)
+- [x] Privacy-Manifest `mobile/ios/App/App/PrivacyInfo.xcprivacy`: kein Tracking; UserDefaults CA92.1 (Preferences), File Timestamp C617.1 (Filesystem). Offen für WP6.4: `NSPrivacyCollectedDataTypes` ist noch leer; mit den App-Privacy-Angaben (E-Mail, Benutzername, Spielergebnisse) abgleichen (Review C6)
+- [ ] Altersfreigabe-Fragebogen; Export-Compliance: `ITSAppUsesNonExemptEncryption = false` steht im Info.plist (D-051)
 - [ ] Review-Notizen: Demo-Konto oder Gastmodus-Hinweis; native Funktionen erklären (Regel 4.2)
+- [ ] Codemagic: Repo `hammi03/mathblitz` verbinden (nach freigegebenem Push), Workflow „iOS TestFlight“ von Hand starten; Integration `pxlprayer_asc` wird mitbenutzt (D-052)
 - [ ] TestFlight-Build durch den Owner abgenommen
 
 **Google Play**
@@ -64,4 +67,4 @@ Vier getrennte Reife-Stufen. Eine Stufe gilt erst als erreicht, wenn alle Punkte
 - [ ] Bei privatem Entwicklerkonto: geschlossener Test mit mindestens 12 Testern über 14 Tage vor der Produktion
 - [ ] Data-Safety-Formular, Content-Rating, Zielgruppe (nicht „für Kinder“)
 - [ ] Ziel-API-Level gemäß aktueller Play-Vorgaben
-- [ ] Signierschlüssel nur in Codemagic bzw. lokal sicher, nie im Repo; Play App Signing aktiv
+- [ ] Signierschlüssel nur in Codemagic (`quantquiz_keystore` unter Code signing identities) bzw. lokal sicher, nie im Repo; Play App Signing aktiv

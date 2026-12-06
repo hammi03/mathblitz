@@ -1,6 +1,6 @@
 # Übergabe – QuantQuiz (Claude Code ⇄ Codex ⇄ andere Agenten)
 
-**Zuletzt aktualisiert:** 2026-12-06 · **Sprints 0–4.1 abgeschlossen**; visuelle Owner-Abnahme E8 für „Totem“ erteilt (D-045). Sprint 5 bleibt gesperrt bis zur Owner-Freigabe und Bundle-ID. Branch `release/1.0`, nichts gepusht.
+**Zuletzt aktualisiert:** 2026-12-06 · **Sprints 0–5 abgeschlossen** (Sprint 5 lokal: Android-APK läuft auf dem Emulator; iOS-Build und echte Geräte NOT RUN). Sprint 6 wartet auf die Owner-Freigabe. Branch `release/1.0`, nichts gepusht.
 
 Verbindlich: `AGENTS.md`, `MASTER_PROMPT.md`, `docs/PRODUCT_SPEC.md`, `ROADMAP.md`, `docs/DECISIONS.md`. Befunde: `docs/audits/SPRINT_0_INVENTORY.md` (B-01–B-53 mit Status). Design: `docs/DESIGN_SYSTEM.md`, genehmigter Prototyp `docs/design/totem/`. Testabdeckung pro Modus: `docs/QA_CHECKLIST.md` A.1, Sicherheit und Backend nach Testebene: A.2.
 
@@ -13,12 +13,22 @@ Verbindlich: `AGENTS.md`, `MASTER_PROMPT.md`, `docs/PRODUCT_SPEC.md`, `ROADMAP.m
 | 2 ✅ | `38b6432`, `03125f6`, `4d67156`, `1ebf9f5`, `f943cce`, `a1a8b68`, `a0628bc`, `cf58c9e`, `dcde076` | Lifecycle-Matrix, robuster Speicher, Zen-Finish, Hintergrund-Pause, Community-Flag, Regelzeilen |
 | 4 ✅ (abgelöst durch 4.1) | `2d3e20d`, `2fc159c`, `290d362`, `1e1cd9b`, `385b95e`, `b0232a2`, `dc2f14b` (Doku), `801253d` (Review-Fixes) | Combo-Reiter, max. 3 Score-Pops, Reduced Motion V-04, Share-Karte auf Tokens, Icons/OG neu, `--shadow-pop` und Aliase, Numpad mit Clear und 44 px, Abnahme-Funde (Auflösung lesbar, Pop über der Uhr, Hover auf Touch, Duell-Zähler, Ladezustand, Abmelden) |
 | 4.1 ✅ | `5014fbb` (Totem), `77ec9ac` (B-53), `c8ba3be`, `25b81a8` (Finish-Review), `dfb8cdb` (Spec-Review), `5b251cf` (Play unten), E8 erteilt | Neue Richtung „Totem“ (Owner-Wahl aus drei Prototypen, D-037): Emaille, Schilder, Siebensegment-Fenster (DSEG7), Runde als Schildtafel, gezeichnete Marken, Share-Karte, Icons, OG-Bild |
+| 5 ✅ | `62879a6` (Web-Seite WP5.2–5.4), `163acd9` (native Projekte WP5.1, 5.5–5.7), `d00aa1a` (gradlew ausführbar), Review-Fix-Commit, Doku-Commit | Capacitor 8 in `mobile/` (`de.aziz.quantquiz`), `js/platform.js` (Haptik, Teilen, Preferences-Sicherung, Hintergrund, Android-Zurück, Statusleiste, randlos), supabase-js lokal, kein SW/Analytics/socket.io in der App, Reset-Link `de.aziz.quantquiz://auth`, Icons/Startbildschirm, `codemagic.yaml` |
 | 3 ✅ | `7a98438`, `1f6e693`, `29b6dab`, `e468cb6`, `5b746d9`, `3b1f9e8`, `d8975c6`, `916b09a`, Review-Fix-Commit | PGlite-SQL-Tests; Gast-Daily = Server-Set (WP2.4); Kontolöschung; Namensfilter und Melden; UTC-Tagesziel; Auth-Fehler, Timeouts, Abmelden offline; Rechte-Inventar |
 
 - **Produktion:** Web `a397a72` auf Vercel (unverändert). Supabase `luigbtlwavsdlzdbtbot` am 2026-12-03 kostenfrei reaktiviert, ACTIVE_HEALTHY. **Die drei Migrationen sind live** (D-025), Live-Sicherheitsproben T00–T33 grün und zurückgerollt. Keep-alive-Workflow auf `main` (`acb4a22`, D-026), einziger Push bisher; kein Vercel-Build dafür. Eigene Domain: Produktion zusätzlich unter **https://www.getquantquiz.com** (D-029); Auth-Mails über Resend von `noreply@getquantquiz.com`, live getestet (D-030).
 - **Budget:** 0 € ausgegeben. Kein Push, kein Deploy.
 
-## Teststand (2026-12-04, Sprint-4.1-Abschluss)
+## Teststand (2026-12-06, Sprint-5-Abschluss)
+
+`cd tests && npm run check`, tatsächlich ausgeführt: `lint` 0 · `typecheck` 0 · `test` **268/268** bestanden, 0 übersprungen (Sprint 4.1: 239). Service Worker `quantquiz-v20`.
+- Neu: `tests/app.test.js` (29 Tests) mit einer Fake-Capacitor-Brücke im Browser: Haptik statt Vibration, Teilen über Cache-Datei, Abbruch kopiert nichts, Hintergrund pausiert einmal, Android-Zurück für Dialog/Runde/Ergebnis/Menü, Sicherung und Wiederherstellung ohne Überschreiben, Statusleiste, randlose Insets, Reset-Link (Schema, Start-URL, abgelaufener und fremder Link), nur eigene Herkunft in App und Web.
+- **Emulator** (Android 16, API 36, `npm run android:debug`, Gast, keine Produktionsschreibzugriffe): App startet ohne JS-Fehler, alle 7 Plugins registriert; Haptik-Aufrufe im Log; Zurück öffnet den Verlassen-Dialog, ein zweites Zurück schließt ihn und die Runde läuft weiter, Zurück im Menü minimiert; `de.aziz.quantquiz://auth#error=…` öffnet die App und zeigt „This link has expired…“; System-Teilen zeigt Bild und Text, Schließen ergibt `cancelled`; im Flugmodus startet die App mit Schriften und Runde. Startbildschirm-Farbe dabei korrigiert (D-053).
+- **Unabhängige Prüfung:** `spec-reviewer` über `7751b4b..d00aa1a`: „fail“ mit M1 (Android-Zurück beim Laden einer gewerteten Runde zeigte das Menü über der laufenden Runde), S1–S4, C1–C9. Alle Muss- und Soll-Befunde und C1–C5, C7–C9 umgesetzt, jeder Fehler zuerst mit rotem Test (D-054). Offen: C6 (Datentypen im Privacy-Manifest, WP6.4). Nach den Fixes APK neu gebaut (BUILD SUCCESSFUL); Emulator-Rauchtest vor den Fixes.
+- **NOT RUN:** iOS-Build (Windows; der Codemagic-Workflow „checks“ baut ohne Signatur), echte Geräte, echte Reset-Mail mit Sitzung (Redirect-URL in Supabase noch nicht eingetragen), Codemagic-Läufe, Markenrecherche.
+
+### Sprint 4.1 (zur Historie, 2026-12-04)
+
 
 `cd tests && npm run check`, tatsächlich ausgeführt: `lint` 0 · `typecheck` 0 · `test` **239/239** bestanden, 0 übersprungen (Sprint 4: 212).
 - Neu in 4.1: B-53 (Ergebnis nach Runde aus gescrolltem Menü, 360/320), rote Zerstörungsaktionen, kein Score-Pop neben einem Fehler bzw. beim Tippen, sichtbares Bot-Schild (U-05), 44-px-Ziele für Verlauf und Leaderboard-Namen, Schriftbudget gesamt ≤ 120 kB, Reduced Motion über die neuen Fenster. Jeder gefundene Fehler hatte zuerst einen roten Test (Gegenprobe ausgeführt).
@@ -38,16 +48,17 @@ Verbindlich: `AGENTS.md`, `MASTER_PROMPT.md`, `docs/PRODUCT_SPEC.md`, `ROADMAP.m
 
 ## Nächste Schritte
 
-1. 🛑 Owner: Freigabe für Sprint 5 (Capacitor) und Bundle-ID (E9, Vorschlag `com.getquantquiz.app`, vorher Markenprüfung). E8 ist erteilt (D-045). In Sprint 5 dort `docs/` aus dem App-Webordner lassen (der Prototyp lädt Google Fonts).
-2. Owner: Bundle-ID und Marke (vor WP5.1; `quantquiz.com` ist vergeben), Datenschutztext prüfen (WP6.3; jetzt auch Resend als Mail-Dienstleister nennen), Entscheidung, ob `quantquiz.vercel.app` zum Release auf die neue Domain weiterleitet. Erledigt: Migrationen, Redirect-URLs, Passwortlänge, Pause-Strategie, Domain, SMTP, Confirm email.
+1. 🛑 Owner: Freigabe für Sprint 6 (QA, Security-Review, Datenschutz für die App, Store-Texte, Audit-Übergabe).
+2. Owner (siehe `docs/RELEASE_CHECKLIST.md`): `de.aziz.quantquiz://auth` in Supabase als Redirect-URL eintragen (D-050); App-ID `de.aziz.quantquiz` und App „QuantQuiz: Mental Math“ in App Store Connect anlegen; Push freigeben, damit Codemagic bauen kann; in Codemagic Repo verbinden, Keystore `quantquiz_keystore` hochladen; Datenschutztext (jsDelivr streichen, Resend nennen; WP6.3); Markenrecherche; Entscheidung, ob `quantquiz.vercel.app` zum Release auf die neue Domain weiterleitet.
+3. Lokal bauen: `cd mobile && npm ci && npm run android:debug` (JDK aus Android Studio, `JAVA_HOME` setzen). Nach Änderungen am Web: `npm run sync`. Icons neu: `node tests/make-icons.js mobile`, dann `npm run assets` in `mobile/`.
 
 ## Offene externe Blocker
 
-Reset-Mail live testen (nach Release-Deploy) · Bundle-ID und Marke · Codemagic-Konto und App-Store-Connect-Integration · Google-Play-Konto (25 $) und geschlossener Test · Datenschutzerklärung für die App · echte Testgeräte.
+Reset-Mail live testen (nach Release-Deploy, Web und App) · Marke · iOS-Build (Codemagic) · Codemagic-Konto und App-Store-Connect-Integration · Google-Play-Konto (25 $) und geschlossener Test · Datenschutzerklärung für die App · echte Testgeräte.
 
 ## Hinweise für den nächsten Agenten
 
-- Klassische Skripte in einem globalen Scope. Neue Module brauchen einen `<script>`-Tag in der richtigen Reihenfolge, einen Eintrag in `sw.js` (Precache und `CACHE`-Version, derzeit v19), in den ESLint-Globals (`tests/eslint.config.js`) und, wenn reine Logik, in `tests/tsconfig.json`. Neue Konstanten in `config.js` ebenso in die ESLint-Globals.
+- Klassische Skripte in einem globalen Scope. Neue Module brauchen einen `<script>`-Tag in der richtigen Reihenfolge, einen Eintrag in `sw.js` (Precache und `CACHE`-Version, derzeit v20), in den ESLint-Globals (`tests/eslint.config.js`) und, wenn reine Logik, in `tests/tsconfig.json`. Neue Konstanten in `config.js` ebenso in die ESLint-Globals.
 - `loadModule()` lädt `js/questions.js` automatisch vor dem jeweiligen Modul. Werte aus dem vm-Sandbox vor `deepEqual` per JSON kopieren (`plain()` in `questions.test.js`).
 - Angemeldete Abläufe: `signedIn(app, { rpc, rest, auth })` vor `page.goto`; Gast mit erreichbarem Backend: `fakeSupabase(app, …)`; `failRpc(status)` für Fehler, `hangRpc()` für keine Antwort (mit Fake-Uhr 8,5 s laufen lassen); `app.log.rpc` enthält alle RPC-Aufrufe.
 - SQL-Tests: `freshDb()` aus `tests/sql-helpers.js`; `d.as(uid|null, sql)` als API-Rolle, `d.admin(sql)` als Superuser, `d.signUp(name)`. Neue Migration = Datei in `supabase/migrations/` mit Zeitstempel-Präfix, wiederholt ausführbar (S-72 prüft das), und S-70 anpassen, wenn sie Rechte ändert.
@@ -57,3 +68,5 @@ Reset-Mail live testen (nach Release-Deploy) · Bundle-ID und Marke · Codemagic
 - Reduced Motion setzt `animation: none`: Code, der auf `animationend` wartet, braucht einen Zeit-Fallback (Score-Pop, Reaktionen).
 - graphify indexiert weder CSS noch SQL. Nach Codeänderungen `graphify update .`.
 - Totem: Ziffern sind echter Text in DSEG7; unbeleuchtete Segmente kommen aus `data-ghost` (MutationObserver in `ui.js`). ✓/✗/↗ bleiben als Glyphe im Text und werden per `.mark` (CSS-Maske) gezeichnet: Texte mit Marke per `innerHTML` mit `UI.mark()`/`withMarks()` setzen, nicht per `textContent`. Playwrights Fake-Uhr steuert keine CSS-Animationen: Screenshots nach Übergängen kurz in Echtzeit warten.
+- App: Alles Native läuft über `js/platform.js` (Brücke `Capacitor.nativePromise`/`addListener`, keine Plugin-Pakete im Web). `NATIVE_APP` (config.js) unterscheidet App und Web. Im Browser-Test simuliert `fakeBridge` in `tests/app.test.js` die Brücke. `mobile/www/` und `android/app/src/main/assets/public` sind erzeugt und gitignored; `copy-web.js` bestimmt, was in die App kommt (kein `docs/`, kein OG-Bild).
+- Windows: `gradlew.bat` nur mit vollem Pfad aufrufen (`build-android.js`); `@capacitor/assets` bricht manchmal mit EBUSY ab, dann erneut starten. XML-Kommentare dürfen kein `--` enthalten.

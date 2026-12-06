@@ -88,7 +88,7 @@ Für Classic (30/60/90), Sprint, Zen, Daily, Bot-Duell jeweils:
 |---|---|---|---|
 | iPhone des Owners | iOS aktuell | – | ⏳ |
 | iPhone SE (Simulator, falls verfügbar) | iOS min. Version | 4,7" | ⏳ |
-| Android-Emulator Pixel | Android 14/15 | 6,1" | ⏳ |
+| Android-Emulator „Medium Phone“ | Android 16 (API 36) | 1080×2400 | 🟡 2026-12-06 Rauchtest Sprint 5 (Start, Menü, Runde, Haptik-Aufrufe, Zurück, Teilen, Reset-Link, Flugmodus) ✅; volle Matrix in Sprint 6 |
 | Android-Emulator klein | Android min. API | 5" | ⏳ |
 | Desktop Chrome/Firefox/Safari | aktuell | – | ⏳ |
 

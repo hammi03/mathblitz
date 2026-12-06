@@ -70,17 +70,17 @@ Ziel: eine nachweislich korrekte, einheitliche Multiplikations-Engine und faire 
 | WP4.1.3 | Totem in der ganzen App: alle Modi, Menüs, Dialoge, Auth, Verlauf, Leaderboard, Ergebnis, Duell, Share-Karte, Icons, OG-Bild; Design-System und Spec | ✅ `5014fbb` + Review-Fixes; 233/233 grün; Teständerungen begründet (D-037) |
 | WP4.1.4 | Abschlussprüfung: Detektor, Finish-Review, Spec-Review, Screenshot-Set | ✅ `77ec9ac`, `c8ba3be`, `25b81a8` + Spec-Review-Fixes; 239/239 grün; Details in `docs/HANDOFF.md` |
 
-## Sprint 5 – Capacitor und native Integration ⏳ 🛑 wartet auf Owner-Freigabe und Bundle-ID (E9)
+## Sprint 5 – Capacitor und native Integration ✅ (lokal; iOS-Build und echte Geräte NOT RUN)
 
 | WP | Inhalt | AK |
 |---|---|---|
-| WP5.1 | `mobile/` mit Capacitor-Projekt, Kopierskript (🛑 Bundle-ID nach E9) | `npx cap sync` fehlerfrei |
-| WP5.2 | supabase-js lokal gebündelt, kein socket.io, kein Service Worker und kein Analytics in der App (B-18, B-19, B-24) | App lädt ohne Netz; keine externen Origins außer Supabase |
-| WP5.3 | `js/platform.js`: Haptik, Share, Speicher, App-State-Pause, Zurück-Taste, StatusBar (B-06, B-17) | Unit-Tests für den Web-Fallback; Typecheck |
-| WP5.4 | Deep Link für den Passwort-Reset | Dokumentierter Ablauf; NOT RUN ohne Gerät |
-| WP5.5 | Android-Debug-Build lokal | APK baut |
-| WP5.6 | `codemagic.yaml` für iOS und Android (vorbereitet, nicht angestoßen) | Workflow vollständig, Geheimnisse nur in Codemagic |
-| WP5.7 | App-Icons und Splash aus den Totem-Icons | alle Größen erzeugt |
+| WP5.1 ✅ `163acd9` | `mobile/` mit Capacitor-8-Projekt `de.aziz.quantquiz` (D-046, D-047), Kopierskript | `npx cap sync` fehlerfrei → ✅ (Windows-Pfade in `Package.swift` korrigiert `fix-spm-paths.js` nach jedem Sync) |
+| WP5.2 ✅ `62879a6` | supabase-js lokal gebündelt, kein socket.io, kein Service Worker und kein Analytics in der App (B-18, B-19, B-24; D-048) | App lädt ohne Netz; keine externen Origins außer Supabase → ✅ Emulator im Flugmodus; Test `app.test.js` |
+| WP5.3 ✅ `62879a6` | `js/platform.js`: Haptik, Share, Speicher, App-State-Pause, Zurück-Taste, StatusBar (B-06, B-17; D-049) | Unit-Tests für den Web-Fallback; Typecheck → ✅ Unit-Tests (Vibration, Teilen, Hintergrund, Links/Sicherung im Web) und Browser-Tests mit Fake-Brücke; Emulator mit der echten Brücke |
+| WP5.4 ✅ `62879a6` | Deep Link `de.aziz.quantquiz://auth` für den Passwort-Reset (D-050) | Dokumentierter Ablauf; NOT RUN ohne Gerät → ✅ D-050, Tests mit Fake-Brücke, Emulator öffnet den Link; echte Reset-Mail NOT RUN (Redirect-URL beim Owner) |
+| WP5.5 ✅ `163acd9` | Android-Debug-Build lokal (`npm run android:debug`) | APK baut → ✅, läuft auf dem Emulator (API 36) |
+| WP5.6 ✅ `163acd9`, `d00aa1a` | `codemagic.yaml` für iOS und Android (vorbereitet, nicht angestoßen; D-052) | Workflow vollständig, Geheimnisse nur in Codemagic → ✅; Lauf NOT RUN |
+| WP5.7 ✅ `163acd9` | App-Icons und Splash aus den Totem-Icons | alle Größen erzeugt → ✅; Startbildschirm auf dem Emulator geprüft |
 
 ## Sprint 6 – QA, Härtung, Release-Vorbereitung ⏳
 
