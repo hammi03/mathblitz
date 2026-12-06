@@ -1,6 +1,6 @@
 # Übergabe – QuantQuiz (Claude Code ⇄ Codex ⇄ andere Agenten)
 
-**Zuletzt aktualisiert:** 2026-12-06 · **Sprints 0–5 abgeschlossen** (Sprint 5 lokal: Android-APK läuft auf dem Emulator; iOS-Build und echte Geräte NOT RUN). Sprint 6 wartet auf die Owner-Freigabe. Branch `release/1.0`, nichts gepusht.
+**Zuletzt aktualisiert:** 2026-12-06 · **Sprints 0–5 abgeschlossen** (Sprint 5 lokal: Android-APK läuft auf dem Emulator; iOS-Build und echte Geräte NOT RUN). Sprint 6 wartet auf die Owner-Freigabe. Branch `release/1.0`, auf GitHub gepusht (Owner-Freigabe 2026-12-06); `main` unverändert.
 
 Verbindlich: `AGENTS.md`, `MASTER_PROMPT.md`, `docs/PRODUCT_SPEC.md`, `ROADMAP.md`, `docs/DECISIONS.md`. Befunde: `docs/audits/SPRINT_0_INVENTORY.md` (B-01–B-53 mit Status). Design: `docs/DESIGN_SYSTEM.md`, genehmigter Prototyp `docs/design/totem/`. Testabdeckung pro Modus: `docs/QA_CHECKLIST.md` A.1, Sicherheit und Backend nach Testebene: A.2.
 
@@ -49,7 +49,7 @@ Verbindlich: `AGENTS.md`, `MASTER_PROMPT.md`, `docs/PRODUCT_SPEC.md`, `ROADMAP.m
 ## Nächste Schritte
 
 1. 🛑 Owner: Freigabe für Sprint 6 (QA, Security-Review, Datenschutz für die App, Store-Texte, Audit-Übergabe).
-2. Owner (siehe `docs/RELEASE_CHECKLIST.md`): Push freigeben, damit Codemagic bauen kann; in Codemagic Repo verbinden, Keystore `quantquiz_keystore` hochladen; Datenschutztext (jsDelivr streichen, Resend nennen; WP6.3); Markenrecherche; Entscheidung, ob `quantquiz.vercel.app` zum Release auf die neue Domain weiterleitet.
+2. Owner (siehe `docs/RELEASE_CHECKLIST.md`): Push von `release/1.0` erteilt und ausgeführt (2026-12-06, Branch auf GitHub; `main` und Produktion unverändert); in Codemagic Repo verbinden, Keystore `quantquiz_keystore` hochladen; Datenschutztext (jsDelivr streichen, Resend nennen; WP6.3); Markenrecherche; Entscheidung, ob `quantquiz.vercel.app` zum Release auf die neue Domain weiterleitet.
 3. Lokal bauen: `cd mobile && npm ci && npm run android:debug` (JDK aus Android Studio, `JAVA_HOME` setzen). Nach Änderungen am Web: `npm run sync`. Icons neu: `node tests/make-icons.js mobile`, dann `npm run assets` in `mobile/`.
 
 ## Offene externe Blocker
