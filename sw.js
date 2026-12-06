@@ -3,7 +3,7 @@
  * Handles push notifications. Requires HTTPS to activate.
  */
 
-const CACHE = 'quantquiz-v19';
+const CACHE = 'quantquiz-v20';
 
 // Cache core files on install
 self.addEventListener('install', event => {
@@ -14,7 +14,7 @@ self.addEventListener('install', event => {
             '/icons/qq.svg', '/icons/qq-mark.svg', '/icons/icon-192.png',
             '/fonts/dseg7-classic-bold.woff2', '/fonts/barlow-400.woff2', '/fonts/barlow-600.woff2',
             '/fonts/barlow-condensed-600.woff2', '/fonts/barlow-condensed-800.woff2', '/fonts/barlow-condensed-800-italic.woff2',
-            '/js/config.js', '/js/analytics.js', '/js/db.js', '/js/sound.js',
+            '/js/vendor/supabase-js-2.120.0.js', '/js/config.js', '/js/platform.js', '/js/analytics.js', '/js/db.js', '/js/sound.js',
             '/js/questions.js', '/js/game.js', '/js/daily.js', '/js/usernames.js', '/js/bot-duel.js', '/js/duel-client.js',
             '/js/ui.js', '/js/share-card.js', '/js/main.js',
         ]).catch(() => {}))

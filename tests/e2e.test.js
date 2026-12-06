@@ -407,11 +407,13 @@ test('V-03f AK-04.8 double Enter grades one answer only', async () => {
 
 // ── V-06 ────────────────────────────────────────────────────────────────────
 
-test('V-06 AK-05.3/05.4 requests only go to our origin, jsdelivr, Supabase (blocked) or /_vercel/', async () => {
+// WP5.2: supabase-js is served from our origin and socket.io only loads for online duels, so
+// jsDelivr left the allowed list (stricter than before; /_vercel/ is our origin)
+test('V-06 AK-05.3/05.4 requests only go to our origin (incl. /_vercel/) or Supabase (blocked)', async () => {
     const { page, context, log } = await fresh();
     await chooseSprint(page);
     await playSprint(page);
-    const allowed = new Set([server.url, 'https://cdn.jsdelivr.net']);
+    const allowed = new Set([server.url]);
     const stray = [...log.origins].filter(o => !allowed.has(o) && !/\.supabase\.co$/.test(new URL(o).hostname));
     assert.deepEqual(stray, []);
     await context.close();
@@ -419,8 +421,8 @@ test('V-06 AK-05.3/05.4 requests only go to our origin, jsdelivr, Supabase (bloc
 
 // ── Found while building the tests ──────────────────────────────────────────
 
-test('AK-05.4 supabase-js CDN unreachable: guest still plays a sprint and can share the result', async () => {
-    const app = await openApp(browser, { blockCdn: true });
+test('AK-05.4 supabase-js does not load: guest still plays a sprint and can share the result', async () => {
+    const app = await openApp(browser, { blockSupabaseJs: true });
     const { page, context, log } = app;
     await page.addInitScript(stubs({ share: true, canShare: false, clipboard: true }));
     await page.clock.install({ time: new Date('2026-11-20T12:00:00Z') });

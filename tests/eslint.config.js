@@ -9,12 +9,13 @@ const appGlobals = {
     // js/config.js
     SUPABASE_URL: 'readonly', SUPABASE_KEY: 'readonly', DUEL_SERVER_URL: 'readonly',
     DUELS_ONLINE: 'readonly', PUSH_REMINDERS: 'readonly', COMMUNITY_MODE: 'readonly',
+    NATIVE_APP: 'readonly', APP_AUTH_LINK: 'readonly',
     // modules
-    Analytics: 'readonly', track: 'readonly', DB: 'readonly', Sound: 'readonly',
+    Platform: 'readonly', Analytics: 'readonly', track: 'readonly', DB: 'readonly', Sound: 'readonly',
     Questions: 'readonly', Game: 'readonly', Daily: 'readonly', Usernames: 'readonly', BotDuel: 'readonly',
     DuelClient: 'readonly', UI: 'readonly', escapeHtml: 'readonly',
     ShareCard: 'readonly', RANKS: 'readonly', getRankForXP: 'readonly', App: 'readonly',
-    // CDN libraries
+    // Libraries: supabase-js (js/vendor), socket.io (loaded for online duels only)
     supabase: 'readonly', io: 'readonly',
 };
 
@@ -44,7 +45,7 @@ module.exports = [
         languageOptions: { sourceType: 'script', globals: globals.serviceworker },
     },
     {
-        files: ['server/**/*.js', 'tests/**/*.js'],
+        files: ['server/**/*.js', 'tests/**/*.js', 'mobile/*.js'],
         languageOptions: { ecmaVersion: 2022, sourceType: 'commonjs', globals: { ...globals.node } },
         rules: { 'no-unused-vars': ['error', { args: 'none', caughtErrors: 'none' }] },
     },

@@ -206,6 +206,15 @@ const App = (() => {
             clearAuthHash();
         }
 
+        // App: the reset email opens the app through its URL scheme (WP5.4)
+        Platform.onAppLink(async url => {
+            if (!url.startsWith(APP_AUTH_LINK)) return;
+            let link;
+            try { link = await DB.openAuthLink(url); } catch { link = { recovery: false, error: 'timeout' }; }
+            if (link.error) UI.toast('This link has expired or was already used. Please request a new one.');
+            else if (link.recovery) openNewPassword();
+        });
+
         document.querySelectorAll('.modal-tab').forEach(tab => {
             tab.addEventListener('click', () => {
                 document.querySelectorAll('.modal-tab').forEach(t => t.classList.remove('active'));
@@ -703,6 +712,8 @@ const App = (() => {
     // ── Push notifications ────────────────────────────────────────────────────
 
     function initServiceWorker() {
+        // The app ships its files inside the package: nothing to cache or update (WP5.2)
+        if (NATIVE_APP) return;
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('/sw.js').catch(() => {
                 // Fails silently on file:// — will work when hosted on HTTPS
@@ -1008,6 +1019,7 @@ const App = (() => {
         UI.showResults(state, elapsed, { isNewBest, prevBest, celebrate });
         if (progress?.goalJustMet) setTimeout(() => Sound.goal(), celebrate ? 1100 : 600);
         refreshToday();
+        Platform.backup();   // app: history, bests and streak also in native storage
         updateResultButtons(state.mode, isNewBest ? null : prevBest);
         prepareShareCard();
 
@@ -1579,14 +1591,14 @@ const App = (() => {
     // Web Share API with clipboard fallback → 'shared' | 'copied' | 'failed'.
     // allowPrompt: as a last resort show the text in a copy dialog (only after a tap).
     async function shareOrCopy(text, { allowPrompt = true } = {}) {
-        if (navigator.share) {
-            try {
-                await navigator.share({ text });
-                return 'shared';
-            } catch (e) {
-                if (e?.name === 'AbortError') return 'failed';   // user closed the share sheet
-            }
-        }
+        const shared = await Platform.share({ text });   // share sheet of the browser or the phone
+        if (shared === 'shared') return 'shared';
+        if (shared === 'cancelled') return 'failed';      // user closed the share sheet
+        return copyText(text, { allowPrompt });
+    }
+
+    // Clipboard, else (after a tap) the text in a copy dialog → 'copied' | 'failed'
+    async function copyText(text, { allowPrompt = true } = {}) {
         try {
             await navigator.clipboard.writeText(text);
             return 'copied';
@@ -1725,15 +1737,10 @@ const App = (() => {
             const file = lastResult.cardFile;
             track('share_clicked', { mode: lastResult.state.mode, image: !!file });
 
-            if (file && navigator.canShare?.({ files: [file] })) {
-                try {
-                    await navigator.share({ files: [file], text });
-                    return;
-                } catch (e) {
-                    if (e?.name === 'AbortError') return;   // closed the share sheet
-                }
-            }
-            const result = await shareOrCopy(text);
+            // The card as an image where the share sheet takes files, else the text alone
+            const shared = await Platform.share({ text, file });
+            if (shared !== 'unavailable') return;   // shared, or the sheet was closed
+            const result = await copyText(text);
             if (result === 'copied') {
                 btn.innerHTML = withMarks('Copied! ✓');
                 setTimeout(() => { btn.innerHTML = SHARE_LABEL; }, 2000);
@@ -1924,7 +1931,7 @@ const App = (() => {
     }
 
     function initBackground() {
-        document.addEventListener('visibilitychange', () => { if (document.hidden) pauseForBackground(); });
+        Platform.onBackground(pauseForBackground);   // tab hidden, or the app sent to the background
     }
 
     // ── Browser back / swipe back during play ─────────────────────────────────
@@ -1979,6 +1986,28 @@ const App = (() => {
         });
     }
 
+    // ── Android back button (app) ─────────────────────────────────────────────
+    // A dialog closes first. During a round or duel back works like the browser's back
+    // (popstate above: leave dialog, search cancelled). Other screens lead to the menu,
+    // and back on the menu sends the app to the background.
+
+    function handleAppBack() {
+        const overlay = document.querySelector('.modal-overlay.active');
+        if (overlay) {
+            document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+            return;
+        }
+        const active = document.querySelector('.screen.active')?.id;
+        if (active === 'screen-menu') { Platform.minimize(); return; }
+        if ((active === 'screen-game' || active === 'screen-duel') && history.state?.qq === PLAY_STATE) {
+            history.back();
+            return;
+        }
+        if (active === 'screen-results') { document.getElementById('menu-btn').click(); return; }
+        if (active === 'screen-duel') DuelClient.disconnect();
+        UI.showScreen('menu');
+    }
+
     // ── Navigation ────────────────────────────────────────────────────────────
 
     function initNav() {
@@ -2013,6 +2042,7 @@ const App = (() => {
         initAnswerInput();
         initNav();
         initBackButton();
+        Platform.onBackButton(handleAppBack);
         initBackground();
         initAuth();
         initLeaderboard();
@@ -2035,4 +2065,5 @@ const App = (() => {
     return { init };
 })();
 
-document.addEventListener('DOMContentLoaded', App.init);
+// In the app the local data backup is put back first (Platform.ready); on the web it is immediate
+document.addEventListener('DOMContentLoaded', () => { Platform.ready().then(App.init); });

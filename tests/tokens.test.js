@@ -83,9 +83,13 @@ test('AK-01.6 manifest and theme-color match --bg', () => {
 });
 
 // B-16 / B-25 / WP4.4: every token in use exists, none refers to itself, no legacy aliases
-const SOURCES = ['css/style.css', 'index.html', ...fs.readdirSync(path.join(ROOT, 'js')).map(f => 'js/' + f)];
-// Custom properties that are set per element by script (confetti), not tokens
-const LOCAL_PROPS = new Set(['--dx', '--dy', '--rot']);
+// Our own scripts: js/*.js (js/vendor/ holds third-party libraries since WP5.2, no tokens there)
+const SOURCES = ['css/style.css', 'index.html',
+    ...fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js')).map(f => 'js/' + f)];
+// Custom properties that are set from outside the stylesheet, not tokens: per element by script
+// (confetti), and the safe-area insets Capacitor's Android WebView sets on the page (WP5.3)
+const LOCAL_PROPS = new Set(['--dx', '--dy', '--rot',
+    '--safe-area-inset-top', '--safe-area-inset-right', '--safe-area-inset-bottom', '--safe-area-inset-left']);
 
 test('WP4.4 every var(--token) used in CSS, HTML and JS is defined in :root', () => {
     const { root } = splitRoot(css);

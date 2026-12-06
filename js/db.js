@@ -60,8 +60,26 @@ const DB = (() => {
     // address has an account, so the caller can't (and shouldn't) tell.
     async function requestPasswordReset(email) {
         if (!_client) throw new Error('Supabase not configured');
-        const { error } = await withTimeout(_client.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/' }));
+        // The website gets the link back on its own address, the app through its URL scheme
+        const redirectTo = NATIVE_APP ? APP_AUTH_LINK : location.origin + '/';
+        const { error } = await withTimeout(_client.auth.resetPasswordForEmail(email, { redirectTo }));
         if (error) throw error;
+    }
+
+    // A link that opened the app (de.aziz.quantquiz://auth#access_token=…&type=recovery):
+    // on the website supabase-js reads the same from the address bar by itself.
+    // → { recovery, error }; with tokens the user is signed in afterwards.
+    async function openAuthLink(url) {
+        const at = url.indexOf('#') >= 0 ? url.indexOf('#') : url.indexOf('?');
+        const params = new URLSearchParams(at >= 0 ? url.slice(at + 1) : '');
+        const error = params.get('error_code') || params.get('error');
+        if (error) return { recovery: false, error };
+        const access_token  = params.get('access_token');
+        const refresh_token = params.get('refresh_token');
+        if (!_client || !access_token || !refresh_token) return { recovery: false, error: null };
+        const { error: sessionError } = await withTimeout(_client.auth.setSession({ access_token, refresh_token }));
+        if (sessionError) return { recovery: false, error: sessionError.message || 'session' };
+        return { recovery: params.get('type') === 'recovery', error: null };
     }
 
     // After the reset link the user is signed in with a recovery session
@@ -270,7 +288,7 @@ const DB = (() => {
     return {
         isConfigured: SUPABASE_CONFIGURED,
         signUp, signIn, signOut, deleteAccount, getUser, getProfile, onAuthChange,
-        requestPasswordReset, updatePassword, authLink: AUTH_LINK,
+        requestPasswordReset, updatePassword, authLink: AUTH_LINK, openAuthLink,
         getAccessToken, isUsernameAvailable,
         startGame, startDaily, submitGame,
         getDailyQuestions, getDailyLeaderboard, hasUserCompletedDaily,

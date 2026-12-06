@@ -52,12 +52,13 @@ function loadModule(file, name, globals = {}) {
 const SUPABASE = /^https?:\/\/[^/]*\.supabase\.co\//;
 
 // New page: guest, mobile viewport, Supabase blocked. Records request origins, blocked calls, console errors.
-async function openApp(browser, { viewport = { width: 390, height: 844 }, blockCdn = false, ...ctxOpts } = {}) {
+async function openApp(browser, { viewport = { width: 390, height: 844 }, blockSupabaseJs = false, ...ctxOpts } = {}) {
     const context = await browser.newContext({ viewport, hasTouch: true, serviceWorkers: 'block', ...ctxOpts });
     const log = { origins: new Set(), supabase: [], errors: [] };
     await context.route(SUPABASE, route => { log.supabase.push(route.request().url()); route.abort(); });
-    // Only for the "CDN is down" test; otherwise the real supabase-js loads and its calls are blocked above.
-    if (blockCdn) await context.route(/cdn\.jsdelivr\.net/, route => route.abort());
+    // Only for the "supabase-js did not load" test; otherwise the real supabase-js loads and its
+    // calls are blocked above. supabase-js comes from our own origin since WP5.2 (was jsDelivr).
+    if (blockSupabaseJs) await context.route(/\/js\/vendor\/supabase-js/, route => route.abort());
     const page = await context.newPage();
     page.on('request', r => { try { log.origins.add(new URL(r.url()).origin); } catch { /* data: urls */ } });
     page.on('pageerror', e => log.errors.push(String(e)));

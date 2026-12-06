@@ -520,9 +520,10 @@
     </footer>
 
     <!-- Scripts — order matters -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="https://cdn.jsdelivr.net/npm/socket.io-client@4/dist/socket.io.min.js"></script>
+    <!-- supabase-js is served from our own origin (web and app); socket.io loads only for online duels -->
+    <script src="js/vendor/supabase-js-2.120.0.js"></script>
     <script src="js/config.js"></script>
+    <script src="js/platform.js"></script>
     <script src="js/analytics.js"></script>
     <script src="js/db.js"></script>
     <script src="js/sound.js"></script>
@@ -535,7 +536,5 @@
     <script src="js/ui.js"></script>
     <script src="js/share-card.js"></script>
     <script src="js/main.js"></script>
-    <!-- Vercel Web Analytics: cookieless; answers once enabled in the Vercel dashboard -->
-    <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

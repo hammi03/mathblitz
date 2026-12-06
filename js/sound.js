@@ -25,8 +25,9 @@ const Sound = (() => {
         return ctx;
     }
 
+    // navigator.vibrate on the web, native taps in the app (iOS has no navigator.vibrate)
     function vibrate(pattern) {
-        if ('vibrate' in navigator) navigator.vibrate(pattern);
+        Platform.vibrate(pattern);
     }
 
     // freq may be [from, to] for a pitch glide

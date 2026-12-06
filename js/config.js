@@ -14,7 +14,16 @@ const DUELS_ONLINE = false;
 // something that never arrives.
 const PUSH_REMINDERS = false;
 
+// ── App or website ────────────────────────────────────────────────────────────
+// true inside the iOS/Android app: Capacitor injects window.Capacitor before the page's
+// scripts run. The app has no service worker, no web analytics and no online duels.
+const NATIVE_APP = !!(window.Capacitor?.isNativePlatform?.());
+
 // Community problems are offered on the web only. The mobile app hides the mode until
 // there is a pool of problems and a review process for them (owner decision E4).
-// Capacitor injects window.Capacitor before the page's scripts run.
-const COMMUNITY_MODE = !(window.Capacitor?.isNativePlatform?.());
+const COMMUNITY_MODE = !NATIVE_APP;
+
+// Where the password-reset email leads inside the app (custom URL scheme of the app,
+// registered in the iOS and Android projects). Supabase only redirects there once it is
+// in the project's Redirect URLs (Authentication → URL Configuration).
+const APP_AUTH_LINK = 'de.aziz.quantquiz://auth';

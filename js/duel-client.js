@@ -15,6 +15,22 @@ const DuelClient = (() => {
 
     let socket    = null;
     let handlers  = {};
+    let loading   = null;
+
+    // socket.io is only needed for online duels: loaded on the first connect, never in the
+    // app (which has no online duels in 1.0) and never while DUELS_ONLINE is false
+    const SOCKET_IO_SRC = 'https://cdn.jsdelivr.net/npm/socket.io-client@4/dist/socket.io.min.js';
+    function loadSocketIo() {
+        if (typeof io !== 'undefined') return Promise.resolve();
+        loading = loading || new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = SOCKET_IO_SRC;
+            script.onload = resolve;
+            script.onerror = () => { loading = null; reject(new Error('socket.io did not load')); };
+            document.head.appendChild(script);
+        });
+        return loading;
+    }
 
     function on(event, fn) { handlers[event] = fn; }
 
@@ -24,8 +40,12 @@ const DuelClient = (() => {
 
     function isOnline() { return ONLINE; }
 
-    function connect() {
+    // Resolves once a socket exists (connected or still connecting); a library that
+    // does not load ends as connect_error, like a server that does not answer
+    async function connect() {
         if (!ONLINE || socket?.connected) return;
+        try { await loadSocketIo(); } catch (err) { _dispatch('connect_error', err); throw err; }
+        if (socket?.connected) return;
 
         // Default transports: starts with HTTP long-polling and upgrades to
         // WebSocket, so it also works on networks that block WebSockets.
@@ -53,20 +73,17 @@ const DuelClient = (() => {
     // token = Supabase access token (null for guests); the server derives the name from it
     function findMatch(token, difficulty) {
         if (!ONLINE) { BotDuel.start(difficulty, _dispatch); return; }
-        connect();
-        socket.emit('find_match', { token, difficulty });
+        connect().then(() => socket.emit('find_match', { token, difficulty }), () => {});
     }
 
     function createChallenge(token, difficulty) {
         if (!ONLINE) return;
-        connect();
-        socket.emit('create_challenge', { token, difficulty });
+        connect().then(() => socket.emit('create_challenge', { token, difficulty }), () => {});
     }
 
     function joinChallenge(token, code) {
         if (!ONLINE) return;
-        connect();
-        socket.emit('join_challenge', { token, code });
+        connect().then(() => socket.emit('join_challenge', { token, code }), () => {});
     }
 
     function cancelMatch() {
