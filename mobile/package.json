@@ -1,0 +1,27 @@
+{
+  "name": "quantquiz-mobile",
+  "private": true,
+  "description": "Capacitor shell for the QuantQuiz web app (iOS and Android). The web root stays build-free; copy-web.js copies it into www/.",
+  "scripts": {
+    "copy": "node copy-web.js",
+    "sync": "node copy-web.js && cap sync",
+    "android:debug": "node copy-web.js && cap sync android && node build-android.js",
+    "assets": "capacitor-assets generate --ios --android --iconBackgroundColor #1C4692 --iconBackgroundColorDark #1C4692 --splashBackgroundColor #1C4692 --splashBackgroundColorDark #1C4692"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.3.8",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.3.8",
+    "@capacitor/filesystem": "8.1.6",
+    "@capacitor/haptics": "8.0.2",
+    "@capacitor/ios": "8.3.8",
+    "@capacitor/preferences": "8.0.1",
+    "@capacitor/share": "8.0.3",
+    "@capacitor/splash-screen": "8.0.2",
+    "@capacitor/status-bar": "8.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "8.3.8"
+  }
+}

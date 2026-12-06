@@ -1,6 +1,8 @@
 // Makes the PNG icons and the OG image from icons/qq.svg and icons/qq-mark.svg in the
 // design tokens of css/style.css (F-06). Run from tests/: node make-icons.js
 // Same file names and sizes as before (AK-06.1); tests/icons.test.js checks the result.
+// node make-icons.js mobile: only the app sources in mobile/assets/ (WP5.7), from which
+// @capacitor/assets makes every iOS and Android size (cd mobile && npm run assets).
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
@@ -47,11 +49,23 @@ const JOBS = [
       </div>` },
 ];
 
+// Sources for @capacitor/assets: iOS takes icon-only (no transparency, iOS rounds the corners);
+// Android's adaptive icon is the mark in the inner safe zone on the enamel background
+const MOBILE_JOBS = [
+    { dir: 'mobile/assets', file: 'icon-only.png',       w: 1024, h: 1024, body: centred(1024, 728, BG) },
+    { dir: 'mobile/assets', file: 'icon-foreground.png', w: 1024, h: 1024, body: centred(1024, 680, 'transparent') },
+    { dir: 'mobile/assets', file: 'icon-background.png', w: 1024, h: 1024, body: `<div style="width:1024px;height:1024px;background:${BG}"></div>` },
+    { dir: 'mobile/assets', file: 'splash.png',          w: 2732, h: 2732, body: centred(2732, 520, BG) },
+    { dir: 'mobile/assets', file: 'splash-dark.png',     w: 2732, h: 2732, body: centred(2732, 520, BG) },
+];
+
 (async () => {
+    const onlyMobile = process.argv[2] === 'mobile';
+    const jobs = onlyMobile ? MOBILE_JOBS : JOBS;
     const server  = await startServer();
     const browser = await chromium.launch();
     try {
-        for (const job of JOBS) {
+        for (const job of jobs) {
             const p = await browser.newPage({ viewport: { width: job.w, height: job.h }, deviceScaleFactor: 1 });
             // Served from the app's own origin: fonts from another origin would need CORS
             const html = page(server.url, job.w, job.h, job.body);
@@ -65,7 +79,8 @@ const JOBS = [
                 return document.fonts.check('italic 800 150px "Barlow Condensed"') && document.fonts.check('700 64px "DSEG7 Classic"', '0');
             });
             if (!loaded) throw new Error('Barlow Condensed or DSEG7 did not load');
-            const out = path.join(ROOT, 'icons', job.file);
+            fs.mkdirSync(path.join(ROOT, job.dir || 'icons'), { recursive: true });
+            const out = path.join(ROOT, job.dir || 'icons', job.file);
             await p.screenshot({ path: out, omitBackground: true, clip: { x: 0, y: 0, width: job.w, height: job.h } });
             console.log('wrote', job.file);
             await p.close();

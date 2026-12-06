@@ -1,0 +1,121 @@
+# Codemagic CI for the QuantQuiz app (Sprint 5, WP5.6). Prepared in the repo; the owner
+# connects the repo in Codemagic and starts the builds. Secrets (App Store Connect API key,
+# Android keystore) live only in Codemagic, never in the repo. Steps: docs/RELEASE_CHECKLIST.md.
+# Free tier: mac_mini_m2, 500 build minutes a month.
+
+definitions:
+  instance: &instance
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+  environment: &environment
+    node: 22
+    java: 21
+    xcode: latest
+  scripts:
+    - &install
+      name: Install the test and app tools
+      script: |
+        set -e
+        (cd tests && npm ci && npx playwright install chromium)
+        (cd mobile && npm ci)
+    - &checks
+      name: Lint, typecheck and all tests
+      script: |
+        set -e
+        cd tests
+        npm run check
+    - &sync
+      name: Copy the web app into the native projects
+      script: |
+        set -e
+        cd mobile
+        npm run sync
+
+workflows:
+  # Every push to main: all checks, an Android debug APK and an iOS build without signing.
+  checks:
+    name: Checks and unsigned builds
+    <<: *instance
+    environment:
+      <<: *environment
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+      cancel_previous_builds: true
+    scripts:
+      - *install
+      - *checks
+      - *sync
+      - name: Android debug build
+        script: |
+          set -e
+          cd mobile/android
+          ./gradlew assembleDebug
+      - name: iOS build without signing
+        script: |
+          set -e
+          xcodebuild -project mobile/ios/App/App.xcodeproj -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
+    artifacts:
+      - mobile/android/app/build/outputs/apk/debug/*.apk
+
+  # Started by hand: signed iOS build and upload to TestFlight.
+  # Needs: the App Store Connect integration "pxlprayer_asc" in Codemagic (the team's API key,
+  # also valid for this app) and the App ID de.aziz.quantquiz with the app in App Store Connect.
+  ios-testflight:
+    name: iOS TestFlight
+    <<: *instance
+    integrations:
+      app_store_connect: pxlprayer_asc
+    environment:
+      <<: *environment
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: de.aziz.quantquiz
+    scripts:
+      - *install
+      - *checks
+      - *sync
+      - name: Use the signing profiles
+        script: xcode-project use-profiles
+      - name: Build the IPA
+        script: |
+          set -e
+          # BUILD_NUMBER comes from Codemagic (rising per workflow); TestFlight only needs
+          # rising numbers, so no Apple ID has to be kept in the repo for it.
+          xcode-project build-ipa \
+            --project mobile/ios/App/App.xcodeproj \
+            --scheme App \
+            --archive-xcargs "CURRENT_PROJECT_VERSION=$BUILD_NUMBER"
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        # Internal testers need no beta review by Apple; the upload is enough.
+        submit_to_testflight: false
+
+  # Started by hand: signed Android release (APK and bundle for Google Play).
+  # Needs: a keystore "quantquiz_keystore" under Codemagic → Code signing identities.
+  android-release:
+    name: Android release (signed)
+    <<: *instance
+    environment:
+      <<: *environment
+      android_signing:
+        - quantquiz_keystore
+    scripts:
+      - *install
+      - *checks
+      - *sync
+      - name: Signed release build
+        script: |
+          set -e
+          cd mobile/android
+          ./gradlew assembleRelease bundleRelease -PversionCode="$BUILD_NUMBER"
+    artifacts:
+      - mobile/android/app/build/outputs/apk/release/*.apk
+      - mobile/android/app/build/outputs/bundle/release/*.aab

@@ -1,0 +1,16 @@
+{
+  "appId": "de.aziz.quantquiz",
+  "appName": "QuantQuiz",
+  "webDir": "www",
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 400,
+      "launchAutoHide": true,
+      "backgroundColor": "#1C4692",
+      "showSpinner": false
+    },
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
+}
