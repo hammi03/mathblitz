@@ -31,7 +31,7 @@ Vier getrennte Reife-Stufen. Eine Stufe gilt erst als erreicht, wenn alle Punkte
 - [x] Advisors (Security) ohne ERROR (2026-12-03, nach den Migrationen)
 - [x] Eigenes SMTP für Auth-Mails eingerichtet (D-028–D-030; Bestätigungsmail live getestet, Posteingang). Noch offen: Reset-Mail live testen nach dem Release-Deploy. Ursprüngliche Schritte: Schritte: Domain kaufen (Owner) → Resend-Domain anlegen, Region EU (Owner) → DNS-Einträge und DMARC bei Vercel (Agent) → Verify in Resend → SMTP in Supabase (Host `smtp.resend.com`, Port 465, Benutzer `resend`, Passwort = API-Key, Absender `noreply@<domain>`) (Owner) → Test-Registrierung
 - [x] (laut Owner, 2026-12-03) Auth-Redirect-URLs: Site-URL `https://www.getquantquiz.com`, Redirects `https://www.getquantquiz.com/` und `https://quantquiz.vercel.app/` (der Reset-Link nutzt `location.origin + '/'`)
-- [ ] **Owner:** App-Link `de.aziz.quantquiz://auth` unter Authentication → URL Configuration → Redirect URLs ergänzen (D-050). Ohne den Eintrag schickt Supabase den Reset-Link aus der App an die Site-URL (Website).
+- [x] App-Link `de.aziz.quantquiz://auth` unter Authentication → URL Configuration → Redirect URLs ergänzt (D-050; 2026-12-06 auf Owner-Anweisung vom Agenten im Dashboard eingetragen, danach 4 Einträge: vercel.app/**, localhost:3000, www.getquantquiz.com, App-Link). Echte Reset-Mail in der App: NOT RUN.
 - [x] (laut Owner, 2026-12-03) Auth-Einstellung „Minimum password length“ auf 8 (Client verlangt 8, D-023); E-Mail-Bestätigung an
 - [ ] Auth-Konfiguration ist per MCP nicht lesbar: SMTP, Redirects und Passwortregeln hat der Agent **nicht** geprüft (NOT RUN)
 - [ ] „Leaked password protection“ geprüft (Plan-Abhängigkeit beachten)
@@ -54,7 +54,7 @@ Vier getrennte Reife-Stufen. Eine Stufe gilt erst als erreicht, wenn alle Punkte
 - [ ] Keine Monetarisierung, keine Tracking-SDKs (E10)
 
 **Apple App Store**
-- [ ] Apple-Developer-Konto aktiv (vorhanden); App ID `de.aziz.quantquiz` (keine zusätzlichen Capabilities; Associated Domains erst mit Universal Links, D-050) und App in App Store Connect angelegt (Owner, Anleitung im Chat 2026-12-06)
+- [x] Apple-Developer-Konto aktiv (vorhanden); App ID `de.aziz.quantquiz` (keine zusätzlichen Capabilities; Associated Domains erst mit Universal Links, D-050) und App in App Store Connect angelegt (laut Owner erledigt, 2026-12-06)
 - [ ] App-Privacy-Angaben (Daten: E-Mail, Benutzername, Spielergebnisse, an das Konto gebunden, kein Tracking)
 - [x] Privacy-Manifest `mobile/ios/App/App/PrivacyInfo.xcprivacy`: kein Tracking; UserDefaults CA92.1 (Preferences), File Timestamp C617.1 (Filesystem). Offen für WP6.4: `NSPrivacyCollectedDataTypes` ist noch leer; mit den App-Privacy-Angaben (E-Mail, Benutzername, Spielergebnisse) abgleichen (Review C6)
 - [ ] Altersfreigabe-Fragebogen; Export-Compliance: `ITSAppUsesNonExemptEncryption = false` steht im Info.plist (D-051)
